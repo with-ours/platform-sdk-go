@@ -282,7 +282,11 @@ func TestFunnelResultsWithOptionalParams(t *testing.T) {
 		oursprivacy.FunnelResultsParams{
 			From:                        "2026-06-01",
 			To:                          "2026-06-30",
+			Breakdown:                   oursprivacy.String("breakdown"),
+			Comparison:                  oursprivacy.String("comparison"),
 			ExpectedDefinitionUpdatedAt: oursprivacy.Time(time.Now()),
+			IncludeSamples:              oursprivacy.Bool(true),
+			Refresh:                     oursprivacy.Bool(true),
 		},
 	)
 	if err != nil {
