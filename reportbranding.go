@@ -36,11 +36,13 @@ func NewReportBrandingService(opts ...option.RequestOption) (r ReportBrandingSer
 	return
 }
 
-// Get the organization logo shown on Dashboards and Dashboard PDFs. Returns {
-// logo: null } when no logo is set. Pass includeDataUrl=false to omit the image
-// data and read only its format, dimensions, size, and update time. Requires
-// Analytics Suite access. Requires API-key scope or current OAuth user permission:
-// web-analytics:view
+// Get the organization report branding: the logo shown on Dashboards,
+// presentations, and PDF reports, and the brand color printed on PDF reports.
+// Returns logo null when no logo is set and brandColor null when PDFs use the
+// default navy. Pass includeDataUrl=false to omit the image data and read only its
+// format, dimensions, size, and update time. Change the color with PATCH
+// /rest/v1/report-branding/colors. Requires API-key scope or current OAuth user
+// permission: web-analytics:view or organization:manage-report-branding
 func (r *ReportBrandingService) Get(ctx context.Context, query ReportBrandingGetParams, opts ...option.RequestOption) (res *ReportBrandingGetResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	path := "rest/v1/report-branding/logo"
@@ -48,12 +50,12 @@ func (r *ReportBrandingService) Get(ctx context.Context, query ReportBrandingGet
 	return res, err
 }
 
-// Replace the organization logo used on Dashboards and Dashboard PDFs. Send
-// contentType and base64 data for a PNG, JPEG, or WebP image of at most 524288
-// bytes and 4096 pixels in each dimension. The bytes must match contentType; SVG
-// is not accepted, so rasterize vector logos first. Requires Analytics Suite
-// access and organization:manage-report-branding. Requires API-key scope or
-// current OAuth user permission: organization:manage-report-branding
+// Replace the organization logo used on Dashboards, presentations, and PDF
+// reports. Send contentType and base64 data for a PNG, JPEG, or WebP image of at
+// most 524288 bytes and 4096 pixels in each dimension. The bytes must match
+// contentType; SVG is not accepted, so rasterize vector logos first. The brand
+// color is unchanged. Requires API-key scope or current OAuth user permission:
+// organization:manage-report-branding
 func (r *ReportBrandingService) Replace(ctx context.Context, body ReportBrandingReplaceParams, opts ...option.RequestOption) (res *ReportBrandingReplaceResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	path := "rest/v1/report-branding/logo"
@@ -61,10 +63,10 @@ func (r *ReportBrandingService) Replace(ctx context.Context, body ReportBranding
 	return res, err
 }
 
-// Remove the organization logo from Dashboards and Dashboard PDFs. Succeeds when
-// no logo is set. Requires Analytics Suite access and
-// organization:manage-report-branding. Requires API-key scope or current OAuth
-// user permission: organization:manage-report-branding
+// Remove the organization logo from Dashboards, presentations, and PDF reports.
+// Succeeds when no logo is set. The brand color is kept; clear it with PATCH
+// /rest/v1/report-branding/colors and brandColor null. Requires API-key scope or
+// current OAuth user permission: organization:manage-report-branding
 func (r *ReportBrandingService) Delete(ctx context.Context, opts ...option.RequestOption) (res *ReportBrandingDeleteResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	path := "rest/v1/report-branding/logo"
@@ -72,12 +74,32 @@ func (r *ReportBrandingService) Delete(ctx context.Context, opts ...option.Reque
 	return res, err
 }
 
+// Set the brand color printed on PDF reports for the header rule, table headers,
+// summary band, and (when dark enough for text) headings. Send brandColor as
+// #RRGGBB in either case (it is stored and returned lowercase), or null to return
+// to the Ours Privacy default navy; the logo is unchanged. New PDFs use the color
+// right away. Read it back with GET /rest/v1/report-branding/logo. Requires
+// API-key scope or current OAuth user permission:
+// organization:manage-report-branding
+func (r *ReportBrandingService) Update(ctx context.Context, body ReportBrandingUpdateParams, opts ...option.RequestOption) (res *ReportBrandingUpdateResponse, err error) {
+	opts = slices.Concat(r.Options, opts)
+	path := "rest/v1/report-branding/colors"
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPatch, path, body, &res, opts...)
+	return res, err
+}
+
 type ReportBrandingGetResponse struct {
-	// Organization logo shown on Dashboards and Dashboard PDFs, or null when none is
-	// set.
+	// Brand color as lowercase #rrggbb, printed on PDF reports for the header rule,
+	// table headers, summary band, and (when dark enough for text) headings, or null
+	// when PDFs use the Ours Privacy default navy. Independent of the logo: removing
+	// the logo keeps it.
+	BrandColor string `json:"brandColor" api:"required"`
+	// Organization logo shown on Dashboards, presentations, and PDF reports, or null
+	// when none is set.
 	Logo ReportBrandingGetResponseLogo `json:"logo" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
+		BrandColor  respjson.Field
 		Logo        respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
@@ -90,8 +112,8 @@ func (r *ReportBrandingGetResponse) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Organization logo shown on Dashboards and Dashboard PDFs, or null when none is
-// set.
+// Organization logo shown on Dashboards, presentations, and PDF reports, or null
+// when none is set.
 type ReportBrandingGetResponseLogo struct {
 	// Decoded image size in bytes.
 	ByteSize int64 `json:"byteSize" api:"required"`
@@ -127,11 +149,17 @@ func (r *ReportBrandingGetResponseLogo) UnmarshalJSON(data []byte) error {
 }
 
 type ReportBrandingReplaceResponse struct {
-	// Organization logo shown on Dashboards and Dashboard PDFs, or null when none is
-	// set.
+	// Brand color as lowercase #rrggbb, printed on PDF reports for the header rule,
+	// table headers, summary band, and (when dark enough for text) headings, or null
+	// when PDFs use the Ours Privacy default navy. Independent of the logo: removing
+	// the logo keeps it.
+	BrandColor string `json:"brandColor" api:"required"`
+	// Organization logo shown on Dashboards, presentations, and PDF reports, or null
+	// when none is set.
 	Logo ReportBrandingReplaceResponseLogo `json:"logo" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
+		BrandColor  respjson.Field
 		Logo        respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
@@ -144,8 +172,8 @@ func (r *ReportBrandingReplaceResponse) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Organization logo shown on Dashboards and Dashboard PDFs, or null when none is
-// set.
+// Organization logo shown on Dashboards, presentations, and PDF reports, or null
+// when none is set.
 type ReportBrandingReplaceResponseLogo struct {
 	// Decoded image size in bytes.
 	ByteSize int64 `json:"byteSize" api:"required"`
@@ -181,11 +209,17 @@ func (r *ReportBrandingReplaceResponseLogo) UnmarshalJSON(data []byte) error {
 }
 
 type ReportBrandingDeleteResponse struct {
-	// Organization logo shown on Dashboards and Dashboard PDFs, or null when none is
-	// set.
+	// Brand color as lowercase #rrggbb, printed on PDF reports for the header rule,
+	// table headers, summary band, and (when dark enough for text) headings, or null
+	// when PDFs use the Ours Privacy default navy. Independent of the logo: removing
+	// the logo keeps it.
+	BrandColor string `json:"brandColor" api:"required"`
+	// Organization logo shown on Dashboards, presentations, and PDF reports, or null
+	// when none is set.
 	Logo ReportBrandingDeleteResponseLogo `json:"logo" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
+		BrandColor  respjson.Field
 		Logo        respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
@@ -198,8 +232,8 @@ func (r *ReportBrandingDeleteResponse) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Organization logo shown on Dashboards and Dashboard PDFs, or null when none is
-// set.
+// Organization logo shown on Dashboards, presentations, and PDF reports, or null
+// when none is set.
 type ReportBrandingDeleteResponseLogo struct {
 	// Decoded image size in bytes.
 	ByteSize int64 `json:"byteSize" api:"required"`
@@ -231,6 +265,66 @@ type ReportBrandingDeleteResponseLogo struct {
 // Returns the unmodified JSON received from the API
 func (r ReportBrandingDeleteResponseLogo) RawJSON() string { return r.JSON.raw }
 func (r *ReportBrandingDeleteResponseLogo) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ReportBrandingUpdateResponse struct {
+	// Brand color as lowercase #rrggbb, printed on PDF reports for the header rule,
+	// table headers, summary band, and (when dark enough for text) headings, or null
+	// when PDFs use the Ours Privacy default navy. Independent of the logo: removing
+	// the logo keeps it.
+	BrandColor string `json:"brandColor" api:"required"`
+	// Organization logo shown on Dashboards, presentations, and PDF reports, or null
+	// when none is set.
+	Logo ReportBrandingUpdateResponseLogo `json:"logo" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		BrandColor  respjson.Field
+		Logo        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ReportBrandingUpdateResponse) RawJSON() string { return r.JSON.raw }
+func (r *ReportBrandingUpdateResponse) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Organization logo shown on Dashboards, presentations, and PDF reports, or null
+// when none is set.
+type ReportBrandingUpdateResponseLogo struct {
+	// Decoded image size in bytes.
+	ByteSize int64 `json:"byteSize" api:"required"`
+	// Any of "image/png", "image/jpeg", "image/webp".
+	ContentType string `json:"contentType" api:"required"`
+	// Image height in pixels.
+	Height          int64     `json:"height" api:"required"`
+	UpdatedAt       time.Time `json:"updatedAt" api:"required" format:"date-time"`
+	UpdatedByUserID string    `json:"updatedByUserId" api:"required"`
+	// Image width in pixels.
+	Width int64 `json:"width" api:"required"`
+	// data: URL containing the base64 image. Returned by GET unless includeDataUrl is
+	// false; omitted from write responses.
+	DataURL string `json:"dataUrl"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ByteSize        respjson.Field
+		ContentType     respjson.Field
+		Height          respjson.Field
+		UpdatedAt       respjson.Field
+		UpdatedByUserID respjson.Field
+		Width           respjson.Field
+		DataURL         respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ReportBrandingUpdateResponseLogo) RawJSON() string { return r.JSON.raw }
+func (r *ReportBrandingUpdateResponseLogo) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -279,3 +373,20 @@ const (
 	ReportBrandingReplaceParamsContentTypeImageJpeg ReportBrandingReplaceParamsContentType = "image/jpeg"
 	ReportBrandingReplaceParamsContentTypeImageWebp ReportBrandingReplaceParamsContentType = "image/webp"
 )
+
+type ReportBrandingUpdateParams struct {
+	// Brand color as #RRGGBB in either case; it is stored and returned lowercase.
+	// Needs at least 3:1 contrast against white so it stays readable on the page;
+	// lighter colors are rejected. Send null to return to the Ours Privacy default
+	// navy; omit it to leave the color unchanged.
+	BrandColor param.Opt[string] `json:"brandColor,omitzero"`
+	paramObj
+}
+
+func (r ReportBrandingUpdateParams) MarshalJSON() (data []byte, err error) {
+	type shadow ReportBrandingUpdateParams
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ReportBrandingUpdateParams) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}

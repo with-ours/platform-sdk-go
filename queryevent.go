@@ -311,6 +311,9 @@ type QueryEventCatalogResponseEntry struct {
 	Provider string `json:"provider" api:"required"`
 	// Whether the field belongs to the event or to its session.
 	Scope string `json:"scope" api:"required"`
+	// False when the field identifies a person, so reports can filter on it but not
+	// break down by it.
+	SupportsBreakdown bool `json:"supportsBreakdown" api:"required"`
 	// Value type the filter compares against.
 	Type string `json:"type" api:"required"`
 	// Value types allowed for a path-based field.
@@ -319,17 +322,18 @@ type QueryEventCatalogResponseEntry struct {
 	RequiresPath bool `json:"requiresPath" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		ID              respjson.Field
-		Label           respjson.Field
-		MissingBehavior respjson.Field
-		Operators       respjson.Field
-		Provider        respjson.Field
-		Scope           respjson.Field
-		Type            respjson.Field
-		AllowedTypes    respjson.Field
-		RequiresPath    respjson.Field
-		ExtraFields     map[string]respjson.Field
-		raw             string
+		ID                respjson.Field
+		Label             respjson.Field
+		MissingBehavior   respjson.Field
+		Operators         respjson.Field
+		Provider          respjson.Field
+		Scope             respjson.Field
+		SupportsBreakdown respjson.Field
+		Type              respjson.Field
+		AllowedTypes      respjson.Field
+		RequiresPath      respjson.Field
+		ExtraFields       map[string]respjson.Field
+		raw               string
 	} `json:"-"`
 }
 
@@ -372,17 +376,21 @@ type QueryEventPropertySuggestionsResponseEntity struct {
 	//
 	// Any of "event.properties", "event.visitor_properties".
 	Property string `json:"property" api:"required"`
+	// False when the path identifies a person, so reports can filter on it but not
+	// break down by it.
+	SupportsBreakdown bool `json:"supportsBreakdown" api:"required"`
 	// Value type observed at this path.
 	//
 	// Any of "string", "number", "boolean".
 	Type string `json:"type" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Path        respjson.Field
-		Property    respjson.Field
-		Type        respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		Path              respjson.Field
+		Property          respjson.Field
+		SupportsBreakdown respjson.Field
+		Type              respjson.Field
+		ExtraFields       map[string]respjson.Field
+		raw               string
 	} `json:"-"`
 }
 

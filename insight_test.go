@@ -303,6 +303,7 @@ func TestInsightResultsWithOptionalParams(t *testing.T) {
 		"182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
 		oursprivacy.InsightResultsParams{
 			ExpectedRevision:        "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+			Breakdown:               oursprivacy.String("breakdown"),
 			Comparison:              oursprivacy.String("comparison"),
 			CumulativeOverride:      oursprivacy.Bool(true),
 			ReportContextOverride:   oursprivacy.String("reportContextOverride"),

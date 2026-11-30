@@ -633,8 +633,12 @@ func TestJourneyFlowResultsWithOptionalParams(t *testing.T) {
 		"182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
 		oursprivacy.JourneyFlowResultsParams{
 			ExpectedRevision:      "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+			Breakdown:             oursprivacy.String("breakdown"),
+			Comparison:            oursprivacy.String("comparison"),
+			IncludeSamples:        oursprivacy.Bool(true),
 			Refresh:               oursprivacy.Bool(true),
 			ReportContextOverride: oursprivacy.String("reportContextOverride"),
+			TopPathsLimit:         oursprivacy.Float(0),
 		},
 	)
 	if err != nil {
@@ -663,8 +667,12 @@ func TestJourneyFlowExportWithOptionalParams(t *testing.T) {
 		"182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
 		oursprivacy.JourneyFlowExportParams{
 			ExpectedRevision:      "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+			Breakdown:             oursprivacy.String("breakdown"),
+			Comparison:            oursprivacy.String("comparison"),
+			IncludeSamples:        oursprivacy.Bool(true),
 			Refresh:               oursprivacy.Bool(true),
 			ReportContextOverride: oursprivacy.String("reportContextOverride"),
+			TopPathsLimit:         oursprivacy.Float(0),
 		},
 	)
 	if err != nil {

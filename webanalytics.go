@@ -173,6 +173,7 @@ type WebAnalyticsOverviewInsightResponseScope struct {
 	// Any of "UTC".
 	TimeZone   string                                             `json:"timeZone" api:"required"`
 	To         string                                             `json:"to" api:"required"`
+	Breakdown  WebAnalyticsOverviewInsightResponseScopeBreakdown  `json:"breakdown" api:"nullable"`
 	Comparison WebAnalyticsOverviewInsightResponseScopeComparison `json:"comparison" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -183,6 +184,7 @@ type WebAnalyticsOverviewInsightResponseScope struct {
 		SourceCompleteness respjson.Field
 		TimeZone           respjson.Field
 		To                 respjson.Field
+		Breakdown          respjson.Field
 		Comparison         respjson.Field
 		ExtraFields        map[string]respjson.Field
 		raw                string
@@ -192,6 +194,55 @@ type WebAnalyticsOverviewInsightResponseScope struct {
 // Returns the unmodified JSON received from the API
 func (r WebAnalyticsOverviewInsightResponseScope) RawJSON() string { return r.JSON.raw }
 func (r *WebAnalyticsOverviewInsightResponseScope) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type WebAnalyticsOverviewInsightResponseScopeBreakdown struct {
+	AtAnchorID string                                                    `json:"atAnchorId" api:"required"`
+	Limit      int64                                                     `json:"limit" api:"required"`
+	Property   WebAnalyticsOverviewInsightResponseScopeBreakdownProperty `json:"property" api:"required"`
+	StepNumber int64                                                     `json:"stepNumber" api:"required"`
+	Truncated  bool                                                      `json:"truncated" api:"required"`
+	ValueCount int64                                                     `json:"valueCount" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		AtAnchorID  respjson.Field
+		Limit       respjson.Field
+		Property    respjson.Field
+		StepNumber  respjson.Field
+		Truncated   respjson.Field
+		ValueCount  respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r WebAnalyticsOverviewInsightResponseScopeBreakdown) RawJSON() string { return r.JSON.raw }
+func (r *WebAnalyticsOverviewInsightResponseScopeBreakdown) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type WebAnalyticsOverviewInsightResponseScopeBreakdownProperty struct {
+	Property string `json:"property" api:"required"`
+	// Any of "string", "number", "boolean".
+	Type string   `json:"type" api:"required"`
+	Path []string `json:"path"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Property    respjson.Field
+		Type        respjson.Field
+		Path        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r WebAnalyticsOverviewInsightResponseScopeBreakdownProperty) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *WebAnalyticsOverviewInsightResponseScopeBreakdownProperty) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -227,6 +278,7 @@ type WebAnalyticsOverviewInsightResponseSeries struct {
 	MetricID   string                                           `json:"metricId" api:"required" format:"uuid"`
 	Points     []WebAnalyticsOverviewInsightResponseSeriesPoint `json:"points" api:"required"`
 	RangeValue float64                                          `json:"rangeValue" api:"required"`
+	Segment    WebAnalyticsOverviewInsightResponseSeriesSegment `json:"segment" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Aggregation     respjson.Field
@@ -237,6 +289,7 @@ type WebAnalyticsOverviewInsightResponseSeries struct {
 		MetricID        respjson.Field
 		Points          respjson.Field
 		RangeValue      respjson.Field
+		Segment         respjson.Field
 		ExtraFields     map[string]respjson.Field
 		raw             string
 	} `json:"-"`
@@ -289,6 +342,31 @@ type WebAnalyticsOverviewInsightResponseSeriesPoint struct {
 // Returns the unmodified JSON received from the API
 func (r WebAnalyticsOverviewInsightResponseSeriesPoint) RawJSON() string { return r.JSON.raw }
 func (r *WebAnalyticsOverviewInsightResponseSeriesPoint) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type WebAnalyticsOverviewInsightResponseSeriesSegment struct {
+	Key string `json:"key" api:"required"`
+	// Any of "value", "other", "not_set".
+	Kind  string `json:"kind" api:"required"`
+	Label string `json:"label" api:"required"`
+	Rank  int64  `json:"rank" api:"required"`
+	Value string `json:"value" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Key         respjson.Field
+		Kind        respjson.Field
+		Label       respjson.Field
+		Rank        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r WebAnalyticsOverviewInsightResponseSeriesSegment) RawJSON() string { return r.JSON.raw }
+func (r *WebAnalyticsOverviewInsightResponseSeriesSegment) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
