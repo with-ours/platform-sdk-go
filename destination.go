@@ -176,16 +176,17 @@ type DestinationListResponse struct {
 	// "GA4MeasurementProtocol", "GA4ServerProxy", "Google", "GoogleAds360",
 	// "GoogleAdsServerContainer", "GoogleAudience", "GoogleBigQuery",
 	// "GoogleBigQueryWarehouse", "GoogleDataManagerEventIngest", "GooglePubSub",
-	// "GoogleStorage", "GravityCAPI", "HTTPCustomRequest", "HTTPDestination",
-	// "Hubspot", "IHeartMediaMagellan", "Impact", "Iterable", "Klaviyo",
-	// "LeadSquared", "LinkedInAdsCAPI", "LiveIntent", "LiveRampWarehouse", "MNTN",
-	// "MNTNAudience", "Mailchimp", "MailchimpAudience", "MicrosoftCAPI", "Mixpanel",
-	// "NextdoorAds", "OpenAIAds", "OursSyntheticData", "Outbrain", "Partnerize",
-	// "Pinterest", "Plausible", "Podscribe", "PostHog", "QuantcastCAPI", "QuoraAds",
-	// "Reddit", "RedditCapiV3", "Rokt", "RokuCAPI", "SnapchatAdsCapi", "Spotify",
-	// "StackAdaptAPI", "Taboola", "Tatari", "TatariCAPI", "TheTradeDesk", "TikTok",
-	// "Trybe", "UniversalAds", "VWO", "Viant", "ViantCAPI", "Vibe", "VibeAudience",
-	// "Woopra", "XAds", "XAdsV2", "YelpCAPI", "Zendesk", "ZohoCRM", "ZoomInfo".
+	// "GoogleStorage", "GravityCAPI", "GrowthChannel", "HTTPCustomRequest",
+	// "HTTPDestination", "Hubspot", "IHeartMediaMagellan", "Impact", "Iterable",
+	// "Katalys", "Klaviyo", "LeadSquared", "LinkedInAdsCAPI", "LiveIntent",
+	// "LiveRampWarehouse", "MNTN", "MNTNAudience", "Mailchimp", "MailchimpAudience",
+	// "MicrosoftCAPI", "Mixpanel", "NextdoorAds", "OpenAIAds", "OursSyntheticData",
+	// "Outbrain", "Partnerize", "Pinterest", "Plausible", "Podscribe", "PostHog",
+	// "QuantcastCAPI", "QuoraAds", "Reddit", "RedditCapiV3", "Renshu", "Rokt",
+	// "RokuCAPI", "SnapchatAdsCapi", "Spotify", "StackAdaptAPI", "Taboola", "Tatari",
+	// "TatariCAPI", "TheTradeDesk", "TikTok", "Trybe", "UniversalAds", "VWO", "Viant",
+	// "ViantCAPI", "Vibe", "VibeAudience", "Woopra", "XAds", "XAdsV2", "YelpCAPI",
+	// "Zendesk", "ZohoCRM", "ZoomInfo".
 	Type               DestinationListResponseType                    `json:"type" api:"required"`
 	HashingSalt        string                                         `json:"hashingSalt" api:"nullable"`
 	LimitedToSourceIDs []string                                       `json:"limitedToSourceIds" api:"nullable"`
@@ -273,12 +274,14 @@ const (
 	DestinationListResponseTypeGooglePubSub                 DestinationListResponseType = "GooglePubSub"
 	DestinationListResponseTypeGoogleStorage                DestinationListResponseType = "GoogleStorage"
 	DestinationListResponseTypeGravityCapi                  DestinationListResponseType = "GravityCAPI"
+	DestinationListResponseTypeGrowthChannel                DestinationListResponseType = "GrowthChannel"
 	DestinationListResponseTypeHTTPCustomRequest            DestinationListResponseType = "HTTPCustomRequest"
 	DestinationListResponseTypeHTTPDestination              DestinationListResponseType = "HTTPDestination"
 	DestinationListResponseTypeHubspot                      DestinationListResponseType = "Hubspot"
 	DestinationListResponseTypeIHeartMediaMagellan          DestinationListResponseType = "IHeartMediaMagellan"
 	DestinationListResponseTypeImpact                       DestinationListResponseType = "Impact"
 	DestinationListResponseTypeIterable                     DestinationListResponseType = "Iterable"
+	DestinationListResponseTypeKatalys                      DestinationListResponseType = "Katalys"
 	DestinationListResponseTypeKlaviyo                      DestinationListResponseType = "Klaviyo"
 	DestinationListResponseTypeLeadSquared                  DestinationListResponseType = "LeadSquared"
 	DestinationListResponseTypeLinkedInAdsCapi              DestinationListResponseType = "LinkedInAdsCAPI"
@@ -303,6 +306,7 @@ const (
 	DestinationListResponseTypeQuoraAds                     DestinationListResponseType = "QuoraAds"
 	DestinationListResponseTypeReddit                       DestinationListResponseType = "Reddit"
 	DestinationListResponseTypeRedditCapiV3                 DestinationListResponseType = "RedditCapiV3"
+	DestinationListResponseTypeRenshu                       DestinationListResponseType = "Renshu"
 	DestinationListResponseTypeRokt                         DestinationListResponseType = "Rokt"
 	DestinationListResponseTypeRokuCapi                     DestinationListResponseType = "RokuCAPI"
 	DestinationListResponseTypeSnapchatAdsCapi              DestinationListResponseType = "SnapchatAdsCapi"
@@ -408,16 +412,17 @@ type DestinationNewResponse struct {
 	// "GA4MeasurementProtocol", "GA4ServerProxy", "Google", "GoogleAds360",
 	// "GoogleAdsServerContainer", "GoogleAudience", "GoogleBigQuery",
 	// "GoogleBigQueryWarehouse", "GoogleDataManagerEventIngest", "GooglePubSub",
-	// "GoogleStorage", "GravityCAPI", "HTTPCustomRequest", "HTTPDestination",
-	// "Hubspot", "IHeartMediaMagellan", "Impact", "Iterable", "Klaviyo",
-	// "LeadSquared", "LinkedInAdsCAPI", "LiveIntent", "LiveRampWarehouse", "MNTN",
-	// "MNTNAudience", "Mailchimp", "MailchimpAudience", "MicrosoftCAPI", "Mixpanel",
-	// "NextdoorAds", "OpenAIAds", "OursSyntheticData", "Outbrain", "Partnerize",
-	// "Pinterest", "Plausible", "Podscribe", "PostHog", "QuantcastCAPI", "QuoraAds",
-	// "Reddit", "RedditCapiV3", "Rokt", "RokuCAPI", "SnapchatAdsCapi", "Spotify",
-	// "StackAdaptAPI", "Taboola", "Tatari", "TatariCAPI", "TheTradeDesk", "TikTok",
-	// "Trybe", "UniversalAds", "VWO", "Viant", "ViantCAPI", "Vibe", "VibeAudience",
-	// "Woopra", "XAds", "XAdsV2", "YelpCAPI", "Zendesk", "ZohoCRM", "ZoomInfo".
+	// "GoogleStorage", "GravityCAPI", "GrowthChannel", "HTTPCustomRequest",
+	// "HTTPDestination", "Hubspot", "IHeartMediaMagellan", "Impact", "Iterable",
+	// "Katalys", "Klaviyo", "LeadSquared", "LinkedInAdsCAPI", "LiveIntent",
+	// "LiveRampWarehouse", "MNTN", "MNTNAudience", "Mailchimp", "MailchimpAudience",
+	// "MicrosoftCAPI", "Mixpanel", "NextdoorAds", "OpenAIAds", "OursSyntheticData",
+	// "Outbrain", "Partnerize", "Pinterest", "Plausible", "Podscribe", "PostHog",
+	// "QuantcastCAPI", "QuoraAds", "Reddit", "RedditCapiV3", "Renshu", "Rokt",
+	// "RokuCAPI", "SnapchatAdsCapi", "Spotify", "StackAdaptAPI", "Taboola", "Tatari",
+	// "TatariCAPI", "TheTradeDesk", "TikTok", "Trybe", "UniversalAds", "VWO", "Viant",
+	// "ViantCAPI", "Vibe", "VibeAudience", "Woopra", "XAds", "XAdsV2", "YelpCAPI",
+	// "Zendesk", "ZohoCRM", "ZoomInfo".
 	Type               DestinationNewResponseType                    `json:"type" api:"required"`
 	HashingSalt        string                                        `json:"hashingSalt" api:"nullable"`
 	LimitedToSourceIDs []string                                      `json:"limitedToSourceIds" api:"nullable"`
@@ -505,12 +510,14 @@ const (
 	DestinationNewResponseTypeGooglePubSub                 DestinationNewResponseType = "GooglePubSub"
 	DestinationNewResponseTypeGoogleStorage                DestinationNewResponseType = "GoogleStorage"
 	DestinationNewResponseTypeGravityCapi                  DestinationNewResponseType = "GravityCAPI"
+	DestinationNewResponseTypeGrowthChannel                DestinationNewResponseType = "GrowthChannel"
 	DestinationNewResponseTypeHTTPCustomRequest            DestinationNewResponseType = "HTTPCustomRequest"
 	DestinationNewResponseTypeHTTPDestination              DestinationNewResponseType = "HTTPDestination"
 	DestinationNewResponseTypeHubspot                      DestinationNewResponseType = "Hubspot"
 	DestinationNewResponseTypeIHeartMediaMagellan          DestinationNewResponseType = "IHeartMediaMagellan"
 	DestinationNewResponseTypeImpact                       DestinationNewResponseType = "Impact"
 	DestinationNewResponseTypeIterable                     DestinationNewResponseType = "Iterable"
+	DestinationNewResponseTypeKatalys                      DestinationNewResponseType = "Katalys"
 	DestinationNewResponseTypeKlaviyo                      DestinationNewResponseType = "Klaviyo"
 	DestinationNewResponseTypeLeadSquared                  DestinationNewResponseType = "LeadSquared"
 	DestinationNewResponseTypeLinkedInAdsCapi              DestinationNewResponseType = "LinkedInAdsCAPI"
@@ -535,6 +542,7 @@ const (
 	DestinationNewResponseTypeQuoraAds                     DestinationNewResponseType = "QuoraAds"
 	DestinationNewResponseTypeReddit                       DestinationNewResponseType = "Reddit"
 	DestinationNewResponseTypeRedditCapiV3                 DestinationNewResponseType = "RedditCapiV3"
+	DestinationNewResponseTypeRenshu                       DestinationNewResponseType = "Renshu"
 	DestinationNewResponseTypeRokt                         DestinationNewResponseType = "Rokt"
 	DestinationNewResponseTypeRokuCapi                     DestinationNewResponseType = "RokuCAPI"
 	DestinationNewResponseTypeSnapchatAdsCapi              DestinationNewResponseType = "SnapchatAdsCapi"
@@ -640,16 +648,17 @@ type DestinationGetResponse struct {
 	// "GA4MeasurementProtocol", "GA4ServerProxy", "Google", "GoogleAds360",
 	// "GoogleAdsServerContainer", "GoogleAudience", "GoogleBigQuery",
 	// "GoogleBigQueryWarehouse", "GoogleDataManagerEventIngest", "GooglePubSub",
-	// "GoogleStorage", "GravityCAPI", "HTTPCustomRequest", "HTTPDestination",
-	// "Hubspot", "IHeartMediaMagellan", "Impact", "Iterable", "Klaviyo",
-	// "LeadSquared", "LinkedInAdsCAPI", "LiveIntent", "LiveRampWarehouse", "MNTN",
-	// "MNTNAudience", "Mailchimp", "MailchimpAudience", "MicrosoftCAPI", "Mixpanel",
-	// "NextdoorAds", "OpenAIAds", "OursSyntheticData", "Outbrain", "Partnerize",
-	// "Pinterest", "Plausible", "Podscribe", "PostHog", "QuantcastCAPI", "QuoraAds",
-	// "Reddit", "RedditCapiV3", "Rokt", "RokuCAPI", "SnapchatAdsCapi", "Spotify",
-	// "StackAdaptAPI", "Taboola", "Tatari", "TatariCAPI", "TheTradeDesk", "TikTok",
-	// "Trybe", "UniversalAds", "VWO", "Viant", "ViantCAPI", "Vibe", "VibeAudience",
-	// "Woopra", "XAds", "XAdsV2", "YelpCAPI", "Zendesk", "ZohoCRM", "ZoomInfo".
+	// "GoogleStorage", "GravityCAPI", "GrowthChannel", "HTTPCustomRequest",
+	// "HTTPDestination", "Hubspot", "IHeartMediaMagellan", "Impact", "Iterable",
+	// "Katalys", "Klaviyo", "LeadSquared", "LinkedInAdsCAPI", "LiveIntent",
+	// "LiveRampWarehouse", "MNTN", "MNTNAudience", "Mailchimp", "MailchimpAudience",
+	// "MicrosoftCAPI", "Mixpanel", "NextdoorAds", "OpenAIAds", "OursSyntheticData",
+	// "Outbrain", "Partnerize", "Pinterest", "Plausible", "Podscribe", "PostHog",
+	// "QuantcastCAPI", "QuoraAds", "Reddit", "RedditCapiV3", "Renshu", "Rokt",
+	// "RokuCAPI", "SnapchatAdsCapi", "Spotify", "StackAdaptAPI", "Taboola", "Tatari",
+	// "TatariCAPI", "TheTradeDesk", "TikTok", "Trybe", "UniversalAds", "VWO", "Viant",
+	// "ViantCAPI", "Vibe", "VibeAudience", "Woopra", "XAds", "XAdsV2", "YelpCAPI",
+	// "Zendesk", "ZohoCRM", "ZoomInfo".
 	Type               DestinationGetResponseType                    `json:"type" api:"required"`
 	HashingSalt        string                                        `json:"hashingSalt" api:"nullable"`
 	LimitedToSourceIDs []string                                      `json:"limitedToSourceIds" api:"nullable"`
@@ -737,12 +746,14 @@ const (
 	DestinationGetResponseTypeGooglePubSub                 DestinationGetResponseType = "GooglePubSub"
 	DestinationGetResponseTypeGoogleStorage                DestinationGetResponseType = "GoogleStorage"
 	DestinationGetResponseTypeGravityCapi                  DestinationGetResponseType = "GravityCAPI"
+	DestinationGetResponseTypeGrowthChannel                DestinationGetResponseType = "GrowthChannel"
 	DestinationGetResponseTypeHTTPCustomRequest            DestinationGetResponseType = "HTTPCustomRequest"
 	DestinationGetResponseTypeHTTPDestination              DestinationGetResponseType = "HTTPDestination"
 	DestinationGetResponseTypeHubspot                      DestinationGetResponseType = "Hubspot"
 	DestinationGetResponseTypeIHeartMediaMagellan          DestinationGetResponseType = "IHeartMediaMagellan"
 	DestinationGetResponseTypeImpact                       DestinationGetResponseType = "Impact"
 	DestinationGetResponseTypeIterable                     DestinationGetResponseType = "Iterable"
+	DestinationGetResponseTypeKatalys                      DestinationGetResponseType = "Katalys"
 	DestinationGetResponseTypeKlaviyo                      DestinationGetResponseType = "Klaviyo"
 	DestinationGetResponseTypeLeadSquared                  DestinationGetResponseType = "LeadSquared"
 	DestinationGetResponseTypeLinkedInAdsCapi              DestinationGetResponseType = "LinkedInAdsCAPI"
@@ -767,6 +778,7 @@ const (
 	DestinationGetResponseTypeQuoraAds                     DestinationGetResponseType = "QuoraAds"
 	DestinationGetResponseTypeReddit                       DestinationGetResponseType = "Reddit"
 	DestinationGetResponseTypeRedditCapiV3                 DestinationGetResponseType = "RedditCapiV3"
+	DestinationGetResponseTypeRenshu                       DestinationGetResponseType = "Renshu"
 	DestinationGetResponseTypeRokt                         DestinationGetResponseType = "Rokt"
 	DestinationGetResponseTypeRokuCapi                     DestinationGetResponseType = "RokuCAPI"
 	DestinationGetResponseTypeSnapchatAdsCapi              DestinationGetResponseType = "SnapchatAdsCapi"
@@ -872,16 +884,17 @@ type DestinationUpdateResponse struct {
 	// "GA4MeasurementProtocol", "GA4ServerProxy", "Google", "GoogleAds360",
 	// "GoogleAdsServerContainer", "GoogleAudience", "GoogleBigQuery",
 	// "GoogleBigQueryWarehouse", "GoogleDataManagerEventIngest", "GooglePubSub",
-	// "GoogleStorage", "GravityCAPI", "HTTPCustomRequest", "HTTPDestination",
-	// "Hubspot", "IHeartMediaMagellan", "Impact", "Iterable", "Klaviyo",
-	// "LeadSquared", "LinkedInAdsCAPI", "LiveIntent", "LiveRampWarehouse", "MNTN",
-	// "MNTNAudience", "Mailchimp", "MailchimpAudience", "MicrosoftCAPI", "Mixpanel",
-	// "NextdoorAds", "OpenAIAds", "OursSyntheticData", "Outbrain", "Partnerize",
-	// "Pinterest", "Plausible", "Podscribe", "PostHog", "QuantcastCAPI", "QuoraAds",
-	// "Reddit", "RedditCapiV3", "Rokt", "RokuCAPI", "SnapchatAdsCapi", "Spotify",
-	// "StackAdaptAPI", "Taboola", "Tatari", "TatariCAPI", "TheTradeDesk", "TikTok",
-	// "Trybe", "UniversalAds", "VWO", "Viant", "ViantCAPI", "Vibe", "VibeAudience",
-	// "Woopra", "XAds", "XAdsV2", "YelpCAPI", "Zendesk", "ZohoCRM", "ZoomInfo".
+	// "GoogleStorage", "GravityCAPI", "GrowthChannel", "HTTPCustomRequest",
+	// "HTTPDestination", "Hubspot", "IHeartMediaMagellan", "Impact", "Iterable",
+	// "Katalys", "Klaviyo", "LeadSquared", "LinkedInAdsCAPI", "LiveIntent",
+	// "LiveRampWarehouse", "MNTN", "MNTNAudience", "Mailchimp", "MailchimpAudience",
+	// "MicrosoftCAPI", "Mixpanel", "NextdoorAds", "OpenAIAds", "OursSyntheticData",
+	// "Outbrain", "Partnerize", "Pinterest", "Plausible", "Podscribe", "PostHog",
+	// "QuantcastCAPI", "QuoraAds", "Reddit", "RedditCapiV3", "Renshu", "Rokt",
+	// "RokuCAPI", "SnapchatAdsCapi", "Spotify", "StackAdaptAPI", "Taboola", "Tatari",
+	// "TatariCAPI", "TheTradeDesk", "TikTok", "Trybe", "UniversalAds", "VWO", "Viant",
+	// "ViantCAPI", "Vibe", "VibeAudience", "Woopra", "XAds", "XAdsV2", "YelpCAPI",
+	// "Zendesk", "ZohoCRM", "ZoomInfo".
 	Type               DestinationUpdateResponseType                    `json:"type" api:"required"`
 	HashingSalt        string                                           `json:"hashingSalt" api:"nullable"`
 	LimitedToSourceIDs []string                                         `json:"limitedToSourceIds" api:"nullable"`
@@ -969,12 +982,14 @@ const (
 	DestinationUpdateResponseTypeGooglePubSub                 DestinationUpdateResponseType = "GooglePubSub"
 	DestinationUpdateResponseTypeGoogleStorage                DestinationUpdateResponseType = "GoogleStorage"
 	DestinationUpdateResponseTypeGravityCapi                  DestinationUpdateResponseType = "GravityCAPI"
+	DestinationUpdateResponseTypeGrowthChannel                DestinationUpdateResponseType = "GrowthChannel"
 	DestinationUpdateResponseTypeHTTPCustomRequest            DestinationUpdateResponseType = "HTTPCustomRequest"
 	DestinationUpdateResponseTypeHTTPDestination              DestinationUpdateResponseType = "HTTPDestination"
 	DestinationUpdateResponseTypeHubspot                      DestinationUpdateResponseType = "Hubspot"
 	DestinationUpdateResponseTypeIHeartMediaMagellan          DestinationUpdateResponseType = "IHeartMediaMagellan"
 	DestinationUpdateResponseTypeImpact                       DestinationUpdateResponseType = "Impact"
 	DestinationUpdateResponseTypeIterable                     DestinationUpdateResponseType = "Iterable"
+	DestinationUpdateResponseTypeKatalys                      DestinationUpdateResponseType = "Katalys"
 	DestinationUpdateResponseTypeKlaviyo                      DestinationUpdateResponseType = "Klaviyo"
 	DestinationUpdateResponseTypeLeadSquared                  DestinationUpdateResponseType = "LeadSquared"
 	DestinationUpdateResponseTypeLinkedInAdsCapi              DestinationUpdateResponseType = "LinkedInAdsCAPI"
@@ -999,6 +1014,7 @@ const (
 	DestinationUpdateResponseTypeQuoraAds                     DestinationUpdateResponseType = "QuoraAds"
 	DestinationUpdateResponseTypeReddit                       DestinationUpdateResponseType = "Reddit"
 	DestinationUpdateResponseTypeRedditCapiV3                 DestinationUpdateResponseType = "RedditCapiV3"
+	DestinationUpdateResponseTypeRenshu                       DestinationUpdateResponseType = "Renshu"
 	DestinationUpdateResponseTypeRokt                         DestinationUpdateResponseType = "Rokt"
 	DestinationUpdateResponseTypeRokuCapi                     DestinationUpdateResponseType = "RokuCAPI"
 	DestinationUpdateResponseTypeSnapchatAdsCapi              DestinationUpdateResponseType = "SnapchatAdsCapi"
@@ -1119,7 +1135,7 @@ type DestinationTypesResponseEntity struct {
 	// "Attentive", "Admitad", "Plausible", "PostHog", "RokuCAPI", "Everflow",
 	// "BeeswaxPostback", "AdobeAnalytics", "UniversalAds", "OpenAIAds", "YelpCAPI",
 	// "AdRollCAPI", "MNTN", "ZohoCRM", "Rokt", "Fullstory", "GravityCAPI",
-	// "LeadSquared", "Trybe", "Affiliatly".
+	// "LeadSquared", "Trybe", "Affiliatly", "Katalys", "GrowthChannel", "Renshu".
 	ID           string                                       `json:"id" api:"required"`
 	Capabilities DestinationTypesResponseEntityCapabilities   `json:"capabilities" api:"required"`
 	Label        string                                       `json:"label" api:"required"`
@@ -1490,16 +1506,17 @@ type DestinationListParams struct {
 	// "GA4MeasurementProtocol", "GA4ServerProxy", "Google", "GoogleAds360",
 	// "GoogleAdsServerContainer", "GoogleAudience", "GoogleBigQuery",
 	// "GoogleBigQueryWarehouse", "GoogleDataManagerEventIngest", "GooglePubSub",
-	// "GoogleStorage", "GravityCAPI", "HTTPCustomRequest", "HTTPDestination",
-	// "Hubspot", "IHeartMediaMagellan", "Impact", "Iterable", "Klaviyo",
-	// "LeadSquared", "LinkedInAdsCAPI", "LiveIntent", "LiveRampWarehouse", "MNTN",
-	// "MNTNAudience", "Mailchimp", "MailchimpAudience", "MicrosoftCAPI", "Mixpanel",
-	// "NextdoorAds", "OpenAIAds", "OursSyntheticData", "Outbrain", "Partnerize",
-	// "Pinterest", "Plausible", "Podscribe", "PostHog", "QuantcastCAPI", "QuoraAds",
-	// "Reddit", "RedditCapiV3", "Rokt", "RokuCAPI", "SnapchatAdsCapi", "Spotify",
-	// "StackAdaptAPI", "Taboola", "Tatari", "TatariCAPI", "TheTradeDesk", "TikTok",
-	// "Trybe", "UniversalAds", "VWO", "Viant", "ViantCAPI", "Vibe", "VibeAudience",
-	// "Woopra", "XAds", "XAdsV2", "YelpCAPI", "Zendesk", "ZohoCRM", "ZoomInfo".
+	// "GoogleStorage", "GravityCAPI", "GrowthChannel", "HTTPCustomRequest",
+	// "HTTPDestination", "Hubspot", "IHeartMediaMagellan", "Impact", "Iterable",
+	// "Katalys", "Klaviyo", "LeadSquared", "LinkedInAdsCAPI", "LiveIntent",
+	// "LiveRampWarehouse", "MNTN", "MNTNAudience", "Mailchimp", "MailchimpAudience",
+	// "MicrosoftCAPI", "Mixpanel", "NextdoorAds", "OpenAIAds", "OursSyntheticData",
+	// "Outbrain", "Partnerize", "Pinterest", "Plausible", "Podscribe", "PostHog",
+	// "QuantcastCAPI", "QuoraAds", "Reddit", "RedditCapiV3", "Renshu", "Rokt",
+	// "RokuCAPI", "SnapchatAdsCapi", "Spotify", "StackAdaptAPI", "Taboola", "Tatari",
+	// "TatariCAPI", "TheTradeDesk", "TikTok", "Trybe", "UniversalAds", "VWO", "Viant",
+	// "ViantCAPI", "Vibe", "VibeAudience", "Woopra", "XAds", "XAdsV2", "YelpCAPI",
+	// "Zendesk", "ZohoCRM", "ZoomInfo".
 	Type DestinationListParamsType `query:"type,omitzero" json:"-"`
 	paramObj
 }
@@ -1571,12 +1588,14 @@ const (
 	DestinationListParamsTypeGooglePubSub                 DestinationListParamsType = "GooglePubSub"
 	DestinationListParamsTypeGoogleStorage                DestinationListParamsType = "GoogleStorage"
 	DestinationListParamsTypeGravityCapi                  DestinationListParamsType = "GravityCAPI"
+	DestinationListParamsTypeGrowthChannel                DestinationListParamsType = "GrowthChannel"
 	DestinationListParamsTypeHTTPCustomRequest            DestinationListParamsType = "HTTPCustomRequest"
 	DestinationListParamsTypeHTTPDestination              DestinationListParamsType = "HTTPDestination"
 	DestinationListParamsTypeHubspot                      DestinationListParamsType = "Hubspot"
 	DestinationListParamsTypeIHeartMediaMagellan          DestinationListParamsType = "IHeartMediaMagellan"
 	DestinationListParamsTypeImpact                       DestinationListParamsType = "Impact"
 	DestinationListParamsTypeIterable                     DestinationListParamsType = "Iterable"
+	DestinationListParamsTypeKatalys                      DestinationListParamsType = "Katalys"
 	DestinationListParamsTypeKlaviyo                      DestinationListParamsType = "Klaviyo"
 	DestinationListParamsTypeLeadSquared                  DestinationListParamsType = "LeadSquared"
 	DestinationListParamsTypeLinkedInAdsCapi              DestinationListParamsType = "LinkedInAdsCAPI"
@@ -1601,6 +1620,7 @@ const (
 	DestinationListParamsTypeQuoraAds                     DestinationListParamsType = "QuoraAds"
 	DestinationListParamsTypeReddit                       DestinationListParamsType = "Reddit"
 	DestinationListParamsTypeRedditCapiV3                 DestinationListParamsType = "RedditCapiV3"
+	DestinationListParamsTypeRenshu                       DestinationListParamsType = "Renshu"
 	DestinationListParamsTypeRokt                         DestinationListParamsType = "Rokt"
 	DestinationListParamsTypeRokuCapi                     DestinationListParamsType = "RokuCAPI"
 	DestinationListParamsTypeSnapchatAdsCapi              DestinationListParamsType = "SnapchatAdsCapi"
@@ -1650,7 +1670,7 @@ type DestinationNewParams struct {
 	// "Attentive", "Admitad", "Plausible", "PostHog", "RokuCAPI", "Everflow",
 	// "BeeswaxPostback", "AdobeAnalytics", "UniversalAds", "OpenAIAds", "YelpCAPI",
 	// "AdRollCAPI", "MNTN", "ZohoCRM", "Rokt", "Fullstory", "GravityCAPI",
-	// "LeadSquared", "Trybe", "Affiliatly".
+	// "LeadSquared", "Trybe", "Affiliatly", "Katalys", "GrowthChannel", "Renshu".
 	Type DestinationNewParamsType `json:"type,omitzero" api:"required"`
 	// Human-readable label shown in dashboards. Defaults to the type name when
 	// omitted.
@@ -1774,6 +1794,9 @@ const (
 	DestinationNewParamsTypeLeadSquared                  DestinationNewParamsType = "LeadSquared"
 	DestinationNewParamsTypeTrybe                        DestinationNewParamsType = "Trybe"
 	DestinationNewParamsTypeAffiliatly                   DestinationNewParamsType = "Affiliatly"
+	DestinationNewParamsTypeKatalys                      DestinationNewParamsType = "Katalys"
+	DestinationNewParamsTypeGrowthChannel                DestinationNewParamsType = "GrowthChannel"
+	DestinationNewParamsTypeRenshu                       DestinationNewParamsType = "Renshu"
 )
 
 // Only one field can be non-zero.

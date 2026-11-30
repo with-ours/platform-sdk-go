@@ -7482,6 +7482,10 @@ type DashboardPreviewResponseUnionResult struct {
 	// This field is from variant [DashboardPreviewResponseObject2Result].
 	TotalVisitors int64 `json:"totalVisitors"`
 	// This field is from variant [DashboardPreviewResponseObject2Result].
+	Breakdown DashboardPreviewResponseObject2ResultBreakdown `json:"breakdown"`
+	// This field is from variant [DashboardPreviewResponseObject2Result].
+	Comparison DashboardPreviewResponseObject2ResultComparison `json:"comparison"`
+	// This field is from variant [DashboardPreviewResponseObject2Result].
 	OverallAvgTimeToConversion float64 `json:"overallAvgTimeToConversion"`
 	// This field is from variant [DashboardPreviewResponseObject3Result].
 	DefinitionHash string `json:"definitionHash"`
@@ -7513,6 +7517,8 @@ type DashboardPreviewResponseUnionResult struct {
 		OverallConversionRate      respjson.Field
 		Steps                      respjson.Field
 		TotalVisitors              respjson.Field
+		Breakdown                  respjson.Field
+		Comparison                 respjson.Field
 		OverallAvgTimeToConversion respjson.Field
 		DefinitionHash             respjson.Field
 		EffectiveContext           respjson.Field
@@ -7552,6 +7558,8 @@ type DashboardPreviewResponseUnionResultScope struct {
 	// This field is from variant [DashboardPreviewResponseObjectResultScope].
 	To string `json:"to"`
 	// This field is from variant [DashboardPreviewResponseObjectResultScope].
+	Breakdown DashboardPreviewResponseObjectResultScopeBreakdown `json:"breakdown"`
+	// This field is from variant [DashboardPreviewResponseObjectResultScope].
 	Comparison DashboardPreviewResponseObjectResultScopeComparison `json:"comparison"`
 	// This field is from variant [DashboardPreviewResponseObject2ResultScope].
 	EntryFrom string `json:"entryFrom"`
@@ -7579,6 +7587,7 @@ type DashboardPreviewResponseUnionResultScope struct {
 		SourceCompleteness  respjson.Field
 		TimeZone            respjson.Field
 		To                  respjson.Field
+		Breakdown           respjson.Field
 		Comparison          respjson.Field
 		EntryFrom           respjson.Field
 		EntryTo             respjson.Field
@@ -8571,6 +8580,7 @@ type DashboardPreviewResponseObjectResultScope struct {
 	// Any of "UTC".
 	TimeZone   string                                              `json:"timeZone" api:"required"`
 	To         string                                              `json:"to" api:"required"`
+	Breakdown  DashboardPreviewResponseObjectResultScopeBreakdown  `json:"breakdown" api:"nullable"`
 	Comparison DashboardPreviewResponseObjectResultScopeComparison `json:"comparison" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -8581,6 +8591,7 @@ type DashboardPreviewResponseObjectResultScope struct {
 		SourceCompleteness respjson.Field
 		TimeZone           respjson.Field
 		To                 respjson.Field
+		Breakdown          respjson.Field
 		Comparison         respjson.Field
 		ExtraFields        map[string]respjson.Field
 		raw                string
@@ -8590,6 +8601,55 @@ type DashboardPreviewResponseObjectResultScope struct {
 // Returns the unmodified JSON received from the API
 func (r DashboardPreviewResponseObjectResultScope) RawJSON() string { return r.JSON.raw }
 func (r *DashboardPreviewResponseObjectResultScope) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardPreviewResponseObjectResultScopeBreakdown struct {
+	AtAnchorID string                                                     `json:"atAnchorId" api:"required"`
+	Limit      int64                                                      `json:"limit" api:"required"`
+	Property   DashboardPreviewResponseObjectResultScopeBreakdownProperty `json:"property" api:"required"`
+	StepNumber int64                                                      `json:"stepNumber" api:"required"`
+	Truncated  bool                                                       `json:"truncated" api:"required"`
+	ValueCount int64                                                      `json:"valueCount" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		AtAnchorID  respjson.Field
+		Limit       respjson.Field
+		Property    respjson.Field
+		StepNumber  respjson.Field
+		Truncated   respjson.Field
+		ValueCount  respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardPreviewResponseObjectResultScopeBreakdown) RawJSON() string { return r.JSON.raw }
+func (r *DashboardPreviewResponseObjectResultScopeBreakdown) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardPreviewResponseObjectResultScopeBreakdownProperty struct {
+	Property string `json:"property" api:"required"`
+	// Any of "string", "number", "boolean".
+	Type string   `json:"type" api:"required"`
+	Path []string `json:"path"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Property    respjson.Field
+		Type        respjson.Field
+		Path        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardPreviewResponseObjectResultScopeBreakdownProperty) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *DashboardPreviewResponseObjectResultScopeBreakdownProperty) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -8625,6 +8685,7 @@ type DashboardPreviewResponseObjectResultSeries struct {
 	MetricID   string                                            `json:"metricId" api:"required" format:"uuid"`
 	Points     []DashboardPreviewResponseObjectResultSeriesPoint `json:"points" api:"required"`
 	RangeValue float64                                           `json:"rangeValue" api:"required"`
+	Segment    DashboardPreviewResponseObjectResultSeriesSegment `json:"segment" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Aggregation     respjson.Field
@@ -8635,6 +8696,7 @@ type DashboardPreviewResponseObjectResultSeries struct {
 		MetricID        respjson.Field
 		Points          respjson.Field
 		RangeValue      respjson.Field
+		Segment         respjson.Field
 		ExtraFields     map[string]respjson.Field
 		raw             string
 	} `json:"-"`
@@ -8687,6 +8749,31 @@ type DashboardPreviewResponseObjectResultSeriesPoint struct {
 // Returns the unmodified JSON received from the API
 func (r DashboardPreviewResponseObjectResultSeriesPoint) RawJSON() string { return r.JSON.raw }
 func (r *DashboardPreviewResponseObjectResultSeriesPoint) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardPreviewResponseObjectResultSeriesSegment struct {
+	Key string `json:"key" api:"required"`
+	// Any of "value", "other", "not_set".
+	Kind  string `json:"kind" api:"required"`
+	Label string `json:"label" api:"required"`
+	Rank  int64  `json:"rank" api:"required"`
+	Value string `json:"value" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Key         respjson.Field
+		Kind        respjson.Field
+		Label       respjson.Field
+		Rank        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardPreviewResponseObjectResultSeriesSegment) RawJSON() string { return r.JSON.raw }
+func (r *DashboardPreviewResponseObjectResultSeriesSegment) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -9651,6 +9738,10 @@ type DashboardPreviewResponseObject2Result struct {
 	// First-step volume using the saved counting method: unique people, sessions, or
 	// events.
 	TotalVisitors int64 `json:"totalVisitors" api:"required"`
+	// Per-segment results when `breakdown` was requested; null otherwise.
+	Breakdown DashboardPreviewResponseObject2ResultBreakdown `json:"breakdown" api:"nullable"`
+	// Results for the compared dates when `comparison` was requested; null otherwise.
+	Comparison DashboardPreviewResponseObject2ResultComparison `json:"comparison" api:"nullable"`
 	// Average time from first step to last step in seconds. Null when no completions.
 	OverallAvgTimeToConversion float64 `json:"overallAvgTimeToConversion" api:"nullable"`
 	SourceRevision             string  `json:"sourceRevision" api:"nullable"`
@@ -9665,6 +9756,8 @@ type DashboardPreviewResponseObject2Result struct {
 		SourcePolicy               respjson.Field
 		Steps                      respjson.Field
 		TotalVisitors              respjson.Field
+		Breakdown                  respjson.Field
+		Comparison                 respjson.Field
 		OverallAvgTimeToConversion respjson.Field
 		SourceRevision             respjson.Field
 		ExtraFields                map[string]respjson.Field
@@ -9751,6 +9844,373 @@ type DashboardPreviewResponseObject2ResultStep struct {
 // Returns the unmodified JSON received from the API
 func (r DashboardPreviewResponseObject2ResultStep) RawJSON() string { return r.JSON.raw }
 func (r *DashboardPreviewResponseObject2ResultStep) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Per-segment results when `breakdown` was requested; null otherwise.
+type DashboardPreviewResponseObject2ResultBreakdown struct {
+	Scope DashboardPreviewResponseObject2ResultBreakdownScope `json:"scope" api:"required"`
+	// Segments in rank order.
+	Segments []DashboardPreviewResponseObject2ResultBreakdownSegment `json:"segments" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Scope       respjson.Field
+		Segments    respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardPreviewResponseObject2ResultBreakdown) RawJSON() string { return r.JSON.raw }
+func (r *DashboardPreviewResponseObject2ResultBreakdown) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardPreviewResponseObject2ResultBreakdownScope struct {
+	AtAnchorID string                                                      `json:"atAnchorId" api:"required"`
+	Limit      int64                                                       `json:"limit" api:"required"`
+	Property   DashboardPreviewResponseObject2ResultBreakdownScopeProperty `json:"property" api:"required"`
+	StepNumber int64                                                       `json:"stepNumber" api:"required"`
+	Truncated  bool                                                        `json:"truncated" api:"required"`
+	// Distinct values seen.
+	ValueCount int64 `json:"valueCount" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		AtAnchorID  respjson.Field
+		Limit       respjson.Field
+		Property    respjson.Field
+		StepNumber  respjson.Field
+		Truncated   respjson.Field
+		ValueCount  respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardPreviewResponseObject2ResultBreakdownScope) RawJSON() string { return r.JSON.raw }
+func (r *DashboardPreviewResponseObject2ResultBreakdownScope) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardPreviewResponseObject2ResultBreakdownScopeProperty struct {
+	Property string `json:"property" api:"required"`
+	// Any of "string", "number", "boolean".
+	Type string   `json:"type" api:"required"`
+	Path []string `json:"path"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Property    respjson.Field
+		Type        respjson.Field
+		Path        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardPreviewResponseObject2ResultBreakdownScopeProperty) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *DashboardPreviewResponseObject2ResultBreakdownScopeProperty) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardPreviewResponseObject2ResultBreakdownSegment struct {
+	// Ratio of last-step to first-step volume in this segment, as a percentage.
+	OverallConversionRate float64                                                      `json:"overallConversionRate" api:"required"`
+	Segment               DashboardPreviewResponseObject2ResultBreakdownSegmentSegment `json:"segment" api:"required"`
+	// Per-step results for this segment.
+	Steps []DashboardPreviewResponseObject2ResultBreakdownSegmentStep `json:"steps" api:"required"`
+	// First-step volume in this segment.
+	TotalVisitors int64 `json:"totalVisitors" api:"required"`
+	// Average time from first step to last step in seconds. Null when no completions.
+	OverallAvgTimeToConversion float64 `json:"overallAvgTimeToConversion" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		OverallConversionRate      respjson.Field
+		Segment                    respjson.Field
+		Steps                      respjson.Field
+		TotalVisitors              respjson.Field
+		OverallAvgTimeToConversion respjson.Field
+		ExtraFields                map[string]respjson.Field
+		raw                        string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardPreviewResponseObject2ResultBreakdownSegment) RawJSON() string { return r.JSON.raw }
+func (r *DashboardPreviewResponseObject2ResultBreakdownSegment) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardPreviewResponseObject2ResultBreakdownSegmentSegment struct {
+	// Segment key: v:<value>, $other, or $none.
+	Key string `json:"key" api:"required"`
+	// Any of "value", "other", "not_set".
+	Kind  string `json:"kind" api:"required"`
+	Label string `json:"label" api:"required"`
+	Rank  int64  `json:"rank" api:"required"`
+	// Null for other and not_set.
+	Value string `json:"value" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Key         respjson.Field
+		Kind        respjson.Field
+		Label       respjson.Field
+		Rank        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardPreviewResponseObject2ResultBreakdownSegmentSegment) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *DashboardPreviewResponseObject2ResultBreakdownSegmentSegment) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardPreviewResponseObject2ResultBreakdownSegmentStep struct {
+	ConversionCount int64 `json:"conversionCount" api:"required"`
+	// Step ratio as a percentage. Event-counting ratios may exceed 100%.
+	ConversionRate float64 `json:"conversionRate" api:"required"`
+	// Drop-off percentage for participant counting; zero when the previous step volume
+	// is zero. Not a participant loss measure for event counting.
+	DropOffRate       float64  `json:"dropOffRate" api:"required"`
+	DropOffSessionIDs []string `json:"dropOffSessionIds" api:"required"`
+	DropOffVisitorIDs []string `json:"dropOffVisitorIds" api:"required"`
+	// Ratio to first-step volume as a percentage. Event-counting ratios may exceed
+	// 100%.
+	OverallConversionRate float64  `json:"overallConversionRate" api:"required"`
+	SessionIDs            []string `json:"sessionIds" api:"required"`
+	StepNumber            int64    `json:"stepNumber" api:"required"`
+	// Step volume using the saved counting method: unique people, sessions, or events.
+	VisitorCount int64    `json:"visitorCount" api:"required"`
+	VisitorIDs   []string `json:"visitorIds" api:"required"`
+	// Average incoming hop time from the previous step to this step, in seconds.
+	AvgTimeToNextStep float64 `json:"avgTimeToNextStep" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ConversionCount       respjson.Field
+		ConversionRate        respjson.Field
+		DropOffRate           respjson.Field
+		DropOffSessionIDs     respjson.Field
+		DropOffVisitorIDs     respjson.Field
+		OverallConversionRate respjson.Field
+		SessionIDs            respjson.Field
+		StepNumber            respjson.Field
+		VisitorCount          respjson.Field
+		VisitorIDs            respjson.Field
+		AvgTimeToNextStep     respjson.Field
+		ExtraFields           map[string]respjson.Field
+		raw                   string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardPreviewResponseObject2ResultBreakdownSegmentStep) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *DashboardPreviewResponseObject2ResultBreakdownSegmentStep) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Results for the compared dates when `comparison` was requested; null otherwise.
+type DashboardPreviewResponseObject2ResultComparison struct {
+	OverallConversionRate float64                                              `json:"overallConversionRate" api:"required"`
+	Scope                 DashboardPreviewResponseObject2ResultComparisonScope `json:"scope" api:"required"`
+	// Same keys and order as `breakdown.segments`.
+	Segments []DashboardPreviewResponseObject2ResultComparisonSegment `json:"segments" api:"required"`
+	// Per-step results for the compared dates. Sample ID arrays are empty.
+	Steps                      []DashboardPreviewResponseObject2ResultComparisonStep `json:"steps" api:"required"`
+	TotalVisitors              int64                                                 `json:"totalVisitors" api:"required"`
+	OverallAvgTimeToConversion float64                                               `json:"overallAvgTimeToConversion" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		OverallConversionRate      respjson.Field
+		Scope                      respjson.Field
+		Segments                   respjson.Field
+		Steps                      respjson.Field
+		TotalVisitors              respjson.Field
+		OverallAvgTimeToConversion respjson.Field
+		ExtraFields                map[string]respjson.Field
+		raw                        string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardPreviewResponseObject2ResultComparison) RawJSON() string { return r.JSON.raw }
+func (r *DashboardPreviewResponseObject2ResultComparison) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardPreviewResponseObject2ResultComparisonScope struct {
+	From time.Time `json:"from" api:"required" format:"date"`
+	// Any of "previous_period", "previous_year", "custom".
+	Kind string    `json:"kind" api:"required"`
+	To   time.Time `json:"to" api:"required" format:"date"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		From        respjson.Field
+		Kind        respjson.Field
+		To          respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardPreviewResponseObject2ResultComparisonScope) RawJSON() string { return r.JSON.raw }
+func (r *DashboardPreviewResponseObject2ResultComparisonScope) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardPreviewResponseObject2ResultComparisonSegment struct {
+	// Ratio of last-step to first-step volume in this segment, as a percentage.
+	OverallConversionRate float64                                                       `json:"overallConversionRate" api:"required"`
+	Segment               DashboardPreviewResponseObject2ResultComparisonSegmentSegment `json:"segment" api:"required"`
+	// Per-step results for this segment.
+	Steps []DashboardPreviewResponseObject2ResultComparisonSegmentStep `json:"steps" api:"required"`
+	// First-step volume in this segment.
+	TotalVisitors int64 `json:"totalVisitors" api:"required"`
+	// Average time from first step to last step in seconds. Null when no completions.
+	OverallAvgTimeToConversion float64 `json:"overallAvgTimeToConversion" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		OverallConversionRate      respjson.Field
+		Segment                    respjson.Field
+		Steps                      respjson.Field
+		TotalVisitors              respjson.Field
+		OverallAvgTimeToConversion respjson.Field
+		ExtraFields                map[string]respjson.Field
+		raw                        string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardPreviewResponseObject2ResultComparisonSegment) RawJSON() string { return r.JSON.raw }
+func (r *DashboardPreviewResponseObject2ResultComparisonSegment) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardPreviewResponseObject2ResultComparisonSegmentSegment struct {
+	// Segment key: v:<value>, $other, or $none.
+	Key string `json:"key" api:"required"`
+	// Any of "value", "other", "not_set".
+	Kind  string `json:"kind" api:"required"`
+	Label string `json:"label" api:"required"`
+	Rank  int64  `json:"rank" api:"required"`
+	// Null for other and not_set.
+	Value string `json:"value" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Key         respjson.Field
+		Kind        respjson.Field
+		Label       respjson.Field
+		Rank        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardPreviewResponseObject2ResultComparisonSegmentSegment) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *DashboardPreviewResponseObject2ResultComparisonSegmentSegment) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardPreviewResponseObject2ResultComparisonSegmentStep struct {
+	ConversionCount int64 `json:"conversionCount" api:"required"`
+	// Step ratio as a percentage. Event-counting ratios may exceed 100%.
+	ConversionRate float64 `json:"conversionRate" api:"required"`
+	// Drop-off percentage for participant counting; zero when the previous step volume
+	// is zero. Not a participant loss measure for event counting.
+	DropOffRate       float64  `json:"dropOffRate" api:"required"`
+	DropOffSessionIDs []string `json:"dropOffSessionIds" api:"required"`
+	DropOffVisitorIDs []string `json:"dropOffVisitorIds" api:"required"`
+	// Ratio to first-step volume as a percentage. Event-counting ratios may exceed
+	// 100%.
+	OverallConversionRate float64  `json:"overallConversionRate" api:"required"`
+	SessionIDs            []string `json:"sessionIds" api:"required"`
+	StepNumber            int64    `json:"stepNumber" api:"required"`
+	// Step volume using the saved counting method: unique people, sessions, or events.
+	VisitorCount int64    `json:"visitorCount" api:"required"`
+	VisitorIDs   []string `json:"visitorIds" api:"required"`
+	// Average incoming hop time from the previous step to this step, in seconds.
+	AvgTimeToNextStep float64 `json:"avgTimeToNextStep" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ConversionCount       respjson.Field
+		ConversionRate        respjson.Field
+		DropOffRate           respjson.Field
+		DropOffSessionIDs     respjson.Field
+		DropOffVisitorIDs     respjson.Field
+		OverallConversionRate respjson.Field
+		SessionIDs            respjson.Field
+		StepNumber            respjson.Field
+		VisitorCount          respjson.Field
+		VisitorIDs            respjson.Field
+		AvgTimeToNextStep     respjson.Field
+		ExtraFields           map[string]respjson.Field
+		raw                   string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardPreviewResponseObject2ResultComparisonSegmentStep) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *DashboardPreviewResponseObject2ResultComparisonSegmentStep) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardPreviewResponseObject2ResultComparisonStep struct {
+	ConversionCount int64 `json:"conversionCount" api:"required"`
+	// Step ratio as a percentage. Event-counting ratios may exceed 100%.
+	ConversionRate float64 `json:"conversionRate" api:"required"`
+	// Drop-off percentage for participant counting; zero when the previous step volume
+	// is zero. Not a participant loss measure for event counting.
+	DropOffRate       float64  `json:"dropOffRate" api:"required"`
+	DropOffSessionIDs []string `json:"dropOffSessionIds" api:"required"`
+	DropOffVisitorIDs []string `json:"dropOffVisitorIds" api:"required"`
+	// Ratio to first-step volume as a percentage. Event-counting ratios may exceed
+	// 100%.
+	OverallConversionRate float64  `json:"overallConversionRate" api:"required"`
+	SessionIDs            []string `json:"sessionIds" api:"required"`
+	StepNumber            int64    `json:"stepNumber" api:"required"`
+	// Step volume using the saved counting method: unique people, sessions, or events.
+	VisitorCount int64    `json:"visitorCount" api:"required"`
+	VisitorIDs   []string `json:"visitorIds" api:"required"`
+	// Average incoming hop time from the previous step to this step, in seconds.
+	AvgTimeToNextStep float64 `json:"avgTimeToNextStep" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ConversionCount       respjson.Field
+		ConversionRate        respjson.Field
+		DropOffRate           respjson.Field
+		DropOffSessionIDs     respjson.Field
+		DropOffVisitorIDs     respjson.Field
+		OverallConversionRate respjson.Field
+		SessionIDs            respjson.Field
+		StepNumber            respjson.Field
+		VisitorCount          respjson.Field
+		VisitorIDs            respjson.Field
+		AvgTimeToNextStep     respjson.Field
+		ExtraFields           map[string]respjson.Field
+		raw                   string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardPreviewResponseObject2ResultComparisonStep) RawJSON() string { return r.JSON.raw }
+func (r *DashboardPreviewResponseObject2ResultComparisonStep) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -15582,6 +16042,10 @@ type DashboardPreviewResponseObject3ResultEffectiveContext struct {
 	// Any of "FIRST", "BEST".
 	Reentry   string   `json:"reentry" api:"required"`
 	SourceIDs []string `json:"sourceIds" api:"required"`
+	// The requested breakdown; null without one.
+	Breakdown DashboardPreviewResponseObject3ResultEffectiveContextBreakdown `json:"breakdown" api:"nullable"`
+	// The compared dates; null without a comparison.
+	Comparison DashboardPreviewResponseObject3ResultEffectiveContextComparison `json:"comparison" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Comparisons        respjson.Field
@@ -15592,6 +16056,8 @@ type DashboardPreviewResponseObject3ResultEffectiveContext struct {
 		ExcludeBots        respjson.Field
 		Reentry            respjson.Field
 		SourceIDs          respjson.Field
+		Breakdown          respjson.Field
+		Comparison         respjson.Field
 		ExtraFields        map[string]respjson.Field
 		raw                string
 	} `json:"-"`
@@ -15917,21 +16383,70 @@ func (r *DashboardPreviewResponseObject3ResultEffectiveContextDateRange) Unmarsh
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// The requested breakdown; null without one.
+type DashboardPreviewResponseObject3ResultEffectiveContextBreakdown struct {
+	AtAnchorID string                                                                 `json:"atAnchorId" api:"required"`
+	Limit      int64                                                                  `json:"limit" api:"required"`
+	Property   DashboardPreviewResponseObject3ResultEffectiveContextBreakdownProperty `json:"property" api:"required"`
+	StepNumber int64                                                                  `json:"stepNumber" api:"required"`
+	Truncated  bool                                                                   `json:"truncated" api:"required"`
+	// Distinct values seen.
+	ValueCount int64 `json:"valueCount" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		AtAnchorID  respjson.Field
+		Limit       respjson.Field
+		Property    respjson.Field
+		StepNumber  respjson.Field
+		Truncated   respjson.Field
+		ValueCount  respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardPreviewResponseObject3ResultEffectiveContextBreakdown) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *DashboardPreviewResponseObject3ResultEffectiveContextBreakdown) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardPreviewResponseObject3ResultEffectiveContextBreakdownProperty struct {
+	Property string `json:"property" api:"required"`
+	// Any of "string", "number", "boolean".
+	Type string   `json:"type" api:"required"`
+	Path []string `json:"path"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Property    respjson.Field
+		Type        respjson.Field
+		Path        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardPreviewResponseObject3ResultEffectiveContextBreakdownProperty) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *DashboardPreviewResponseObject3ResultEffectiveContextBreakdownProperty) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 type DashboardPreviewResponseObject3ResultExecution struct {
-	CacheHit    bool                                                    `json:"cacheHit" api:"required"`
 	GeneratedAt string                                                  `json:"generatedAt" api:"required"`
 	QueryID     string                                                  `json:"queryId" api:"required" format:"uuid"`
 	Sampled     bool                                                    `json:"sampled" api:"required"`
 	Warnings    []DashboardPreviewResponseObject3ResultExecutionWarning `json:"warnings" api:"required"`
-	CacheAgeMs  float64                                                 `json:"cacheAgeMs" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		CacheHit    respjson.Field
 		GeneratedAt respjson.Field
 		QueryID     respjson.Field
 		Sampled     respjson.Field
 		Warnings    respjson.Field
-		CacheAgeMs  respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -16070,14 +16585,19 @@ func (r *DashboardPreviewResponseObject3ResultSamplesEntry) UnmarshalJSON(data [
 }
 
 type DashboardPreviewResponseObject3ResultSeries struct {
+	// Period: '' for the selected dates, or the comparison kind (previous_period,
+	// previous_year, custom).
 	ID       string                                               `json:"id" api:"required"`
 	Label    string                                               `json:"label" api:"required"`
 	Segments []DashboardPreviewResponseObject3ResultSeriesSegment `json:"segments" api:"required"`
+	// The compared dates on a comparison series; null on the selected dates.
+	Comparison DashboardPreviewResponseObject3ResultSeriesComparison `json:"comparison" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID          respjson.Field
 		Label       respjson.Field
 		Segments    respjson.Field
+		Comparison  respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -16090,19 +16610,22 @@ func (r *DashboardPreviewResponseObject3ResultSeries) UnmarshalJSON(data []byte)
 }
 
 type DashboardPreviewResponseObject3ResultSeriesSegment struct {
-	ID                         string                                                      `json:"id" api:"required"`
-	Columns                    []DashboardPreviewResponseObject3ResultSeriesSegmentColumn  `json:"columns" api:"required"`
-	CompletedCount             string                                                      `json:"completedCount" api:"required"`
-	Edges                      []DashboardPreviewResponseObject3ResultSeriesSegmentEdge    `json:"edges" api:"required"`
-	EntryCount                 string                                                      `json:"entryCount" api:"required"`
-	ExcludedCount              string                                                      `json:"excludedCount" api:"required"`
-	Label                      string                                                      `json:"label" api:"required"`
-	Nodes                      []DashboardPreviewResponseObject3ResultSeriesSegmentNode    `json:"nodes" api:"required"`
-	OmittedPathWeight          string                                                      `json:"omittedPathWeight" api:"required"`
-	ReturnedPathWeight         string                                                      `json:"returnedPathWeight" api:"required"`
-	TopPaths                   []DashboardPreviewResponseObject3ResultSeriesSegmentTopPath `json:"topPaths" api:"required"`
-	TotalPathCount             string                                                      `json:"totalPathCount" api:"required"`
-	UnfocusedEntryCount        string                                                      `json:"unfocusedEntryCount" api:"required"`
+	// '' for All traffic (always first), otherwise the breakdown segment key.
+	ID                  string                                                      `json:"id" api:"required"`
+	Columns             []DashboardPreviewResponseObject3ResultSeriesSegmentColumn  `json:"columns" api:"required"`
+	CompletedCount      string                                                      `json:"completedCount" api:"required"`
+	Edges               []DashboardPreviewResponseObject3ResultSeriesSegmentEdge    `json:"edges" api:"required"`
+	EntryCount          string                                                      `json:"entryCount" api:"required"`
+	ExcludedCount       string                                                      `json:"excludedCount" api:"required"`
+	Label               string                                                      `json:"label" api:"required"`
+	Nodes               []DashboardPreviewResponseObject3ResultSeriesSegmentNode    `json:"nodes" api:"required"`
+	OmittedPathWeight   string                                                      `json:"omittedPathWeight" api:"required"`
+	ReturnedPathWeight  string                                                      `json:"returnedPathWeight" api:"required"`
+	TopPaths            []DashboardPreviewResponseObject3ResultSeriesSegmentTopPath `json:"topPaths" api:"required"`
+	TotalPathCount      string                                                      `json:"totalPathCount" api:"required"`
+	UnfocusedEntryCount string                                                      `json:"unfocusedEntryCount" api:"required"`
+	// The breakdown segment; null on All traffic.
+	Breakdown                  DashboardPreviewResponseObject3ResultSeriesSegmentBreakdown `json:"breakdown" api:"nullable"`
 	ObservationIncompleteCount string                                                      `json:"observationIncompleteCount" api:"nullable"`
 	TimedOutCount              string                                                      `json:"timedOutCount" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -16120,6 +16643,7 @@ type DashboardPreviewResponseObject3ResultSeriesSegment struct {
 		TopPaths                   respjson.Field
 		TotalPathCount             respjson.Field
 		UnfocusedEntryCount        respjson.Field
+		Breakdown                  respjson.Field
 		ObservationIncompleteCount respjson.Field
 		TimedOutCount              respjson.Field
 		ExtraFields                map[string]respjson.Field
@@ -16260,7 +16784,8 @@ type DashboardPreviewResponseObject3ResultSeriesSegmentNode struct {
 	AnchorID    string `json:"anchorId" api:"required"`
 	Count       string `json:"count" api:"required"`
 	Denominator string `json:"denominator" api:"required"`
-	Key         string `json:"key" api:"required"`
+	// Stable across segments and periods; id is not.
+	Key string `json:"key" api:"required"`
 	// Any of "ANCHOR", "EVENT", "PAGE", "TERMINAL", "OMITTED_STEPS", "OTHER_EVENTS".
 	Kind            string                                                                `json:"kind" api:"required"`
 	Matcher         DashboardPreviewResponseObject3ResultSeriesSegmentNodeMatcherUnion    `json:"matcher" api:"required"`
@@ -19119,6 +19644,58 @@ func (r *DashboardPreviewResponseObject3ResultSeriesSegmentTopPathStepPosition) 
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// The breakdown segment; null on All traffic.
+type DashboardPreviewResponseObject3ResultSeriesSegmentBreakdown struct {
+	// Segment key: v:<value>, $other, or $none.
+	Key string `json:"key" api:"required"`
+	// Any of "value", "other", "not_set".
+	Kind  string `json:"kind" api:"required"`
+	Label string `json:"label" api:"required"`
+	Rank  int64  `json:"rank" api:"required"`
+	// Null for other and not_set.
+	Value string `json:"value" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Key         respjson.Field
+		Kind        respjson.Field
+		Label       respjson.Field
+		Rank        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardPreviewResponseObject3ResultSeriesSegmentBreakdown) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *DashboardPreviewResponseObject3ResultSeriesSegmentBreakdown) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The compared dates on a comparison series; null on the selected dates.
+type DashboardPreviewResponseObject3ResultSeriesComparison struct {
+	From time.Time `json:"from" api:"required" format:"date"`
+	// Any of "previous_period", "previous_year", "custom".
+	Kind string    `json:"kind" api:"required"`
+	To   time.Time `json:"to" api:"required" format:"date"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		From        respjson.Field
+		Kind        respjson.Field
+		To          respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardPreviewResponseObject3ResultSeriesComparison) RawJSON() string { return r.JSON.raw }
+func (r *DashboardPreviewResponseObject3ResultSeriesComparison) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 type DashboardPreviewResponseObject3ResultTiming struct {
 	Count string `json:"count" api:"required"`
 	// Any of "FORWARD", "BACKWARD".
@@ -19521,6 +20098,10 @@ type DashboardResultsResponseUnionResult struct {
 	// This field is from variant [DashboardResultsResponseObject2Result].
 	TotalVisitors int64 `json:"totalVisitors"`
 	// This field is from variant [DashboardResultsResponseObject2Result].
+	Breakdown DashboardResultsResponseObject2ResultBreakdown `json:"breakdown"`
+	// This field is from variant [DashboardResultsResponseObject2Result].
+	Comparison DashboardResultsResponseObject2ResultComparison `json:"comparison"`
+	// This field is from variant [DashboardResultsResponseObject2Result].
 	OverallAvgTimeToConversion float64 `json:"overallAvgTimeToConversion"`
 	// This field is from variant [DashboardResultsResponseObject3Result].
 	DefinitionHash string `json:"definitionHash"`
@@ -19552,6 +20133,8 @@ type DashboardResultsResponseUnionResult struct {
 		OverallConversionRate      respjson.Field
 		Steps                      respjson.Field
 		TotalVisitors              respjson.Field
+		Breakdown                  respjson.Field
+		Comparison                 respjson.Field
 		OverallAvgTimeToConversion respjson.Field
 		DefinitionHash             respjson.Field
 		EffectiveContext           respjson.Field
@@ -19591,6 +20174,8 @@ type DashboardResultsResponseUnionResultScope struct {
 	// This field is from variant [DashboardResultsResponseObjectResultScope].
 	To string `json:"to"`
 	// This field is from variant [DashboardResultsResponseObjectResultScope].
+	Breakdown DashboardResultsResponseObjectResultScopeBreakdown `json:"breakdown"`
+	// This field is from variant [DashboardResultsResponseObjectResultScope].
 	Comparison DashboardResultsResponseObjectResultScopeComparison `json:"comparison"`
 	// This field is from variant [DashboardResultsResponseObject2ResultScope].
 	EntryFrom string `json:"entryFrom"`
@@ -19618,6 +20203,7 @@ type DashboardResultsResponseUnionResultScope struct {
 		SourceCompleteness  respjson.Field
 		TimeZone            respjson.Field
 		To                  respjson.Field
+		Breakdown           respjson.Field
 		Comparison          respjson.Field
 		EntryFrom           respjson.Field
 		EntryTo             respjson.Field
@@ -20610,6 +21196,7 @@ type DashboardResultsResponseObjectResultScope struct {
 	// Any of "UTC".
 	TimeZone   string                                              `json:"timeZone" api:"required"`
 	To         string                                              `json:"to" api:"required"`
+	Breakdown  DashboardResultsResponseObjectResultScopeBreakdown  `json:"breakdown" api:"nullable"`
 	Comparison DashboardResultsResponseObjectResultScopeComparison `json:"comparison" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -20620,6 +21207,7 @@ type DashboardResultsResponseObjectResultScope struct {
 		SourceCompleteness respjson.Field
 		TimeZone           respjson.Field
 		To                 respjson.Field
+		Breakdown          respjson.Field
 		Comparison         respjson.Field
 		ExtraFields        map[string]respjson.Field
 		raw                string
@@ -20629,6 +21217,55 @@ type DashboardResultsResponseObjectResultScope struct {
 // Returns the unmodified JSON received from the API
 func (r DashboardResultsResponseObjectResultScope) RawJSON() string { return r.JSON.raw }
 func (r *DashboardResultsResponseObjectResultScope) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardResultsResponseObjectResultScopeBreakdown struct {
+	AtAnchorID string                                                     `json:"atAnchorId" api:"required"`
+	Limit      int64                                                      `json:"limit" api:"required"`
+	Property   DashboardResultsResponseObjectResultScopeBreakdownProperty `json:"property" api:"required"`
+	StepNumber int64                                                      `json:"stepNumber" api:"required"`
+	Truncated  bool                                                       `json:"truncated" api:"required"`
+	ValueCount int64                                                      `json:"valueCount" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		AtAnchorID  respjson.Field
+		Limit       respjson.Field
+		Property    respjson.Field
+		StepNumber  respjson.Field
+		Truncated   respjson.Field
+		ValueCount  respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardResultsResponseObjectResultScopeBreakdown) RawJSON() string { return r.JSON.raw }
+func (r *DashboardResultsResponseObjectResultScopeBreakdown) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardResultsResponseObjectResultScopeBreakdownProperty struct {
+	Property string `json:"property" api:"required"`
+	// Any of "string", "number", "boolean".
+	Type string   `json:"type" api:"required"`
+	Path []string `json:"path"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Property    respjson.Field
+		Type        respjson.Field
+		Path        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardResultsResponseObjectResultScopeBreakdownProperty) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *DashboardResultsResponseObjectResultScopeBreakdownProperty) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -20664,6 +21301,7 @@ type DashboardResultsResponseObjectResultSeries struct {
 	MetricID   string                                            `json:"metricId" api:"required" format:"uuid"`
 	Points     []DashboardResultsResponseObjectResultSeriesPoint `json:"points" api:"required"`
 	RangeValue float64                                           `json:"rangeValue" api:"required"`
+	Segment    DashboardResultsResponseObjectResultSeriesSegment `json:"segment" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Aggregation     respjson.Field
@@ -20674,6 +21312,7 @@ type DashboardResultsResponseObjectResultSeries struct {
 		MetricID        respjson.Field
 		Points          respjson.Field
 		RangeValue      respjson.Field
+		Segment         respjson.Field
 		ExtraFields     map[string]respjson.Field
 		raw             string
 	} `json:"-"`
@@ -20726,6 +21365,31 @@ type DashboardResultsResponseObjectResultSeriesPoint struct {
 // Returns the unmodified JSON received from the API
 func (r DashboardResultsResponseObjectResultSeriesPoint) RawJSON() string { return r.JSON.raw }
 func (r *DashboardResultsResponseObjectResultSeriesPoint) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardResultsResponseObjectResultSeriesSegment struct {
+	Key string `json:"key" api:"required"`
+	// Any of "value", "other", "not_set".
+	Kind  string `json:"kind" api:"required"`
+	Label string `json:"label" api:"required"`
+	Rank  int64  `json:"rank" api:"required"`
+	Value string `json:"value" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Key         respjson.Field
+		Kind        respjson.Field
+		Label       respjson.Field
+		Rank        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardResultsResponseObjectResultSeriesSegment) RawJSON() string { return r.JSON.raw }
+func (r *DashboardResultsResponseObjectResultSeriesSegment) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -21690,6 +22354,10 @@ type DashboardResultsResponseObject2Result struct {
 	// First-step volume using the saved counting method: unique people, sessions, or
 	// events.
 	TotalVisitors int64 `json:"totalVisitors" api:"required"`
+	// Per-segment results when `breakdown` was requested; null otherwise.
+	Breakdown DashboardResultsResponseObject2ResultBreakdown `json:"breakdown" api:"nullable"`
+	// Results for the compared dates when `comparison` was requested; null otherwise.
+	Comparison DashboardResultsResponseObject2ResultComparison `json:"comparison" api:"nullable"`
 	// Average time from first step to last step in seconds. Null when no completions.
 	OverallAvgTimeToConversion float64 `json:"overallAvgTimeToConversion" api:"nullable"`
 	SourceRevision             string  `json:"sourceRevision" api:"nullable"`
@@ -21704,6 +22372,8 @@ type DashboardResultsResponseObject2Result struct {
 		SourcePolicy               respjson.Field
 		Steps                      respjson.Field
 		TotalVisitors              respjson.Field
+		Breakdown                  respjson.Field
+		Comparison                 respjson.Field
 		OverallAvgTimeToConversion respjson.Field
 		SourceRevision             respjson.Field
 		ExtraFields                map[string]respjson.Field
@@ -21790,6 +22460,373 @@ type DashboardResultsResponseObject2ResultStep struct {
 // Returns the unmodified JSON received from the API
 func (r DashboardResultsResponseObject2ResultStep) RawJSON() string { return r.JSON.raw }
 func (r *DashboardResultsResponseObject2ResultStep) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Per-segment results when `breakdown` was requested; null otherwise.
+type DashboardResultsResponseObject2ResultBreakdown struct {
+	Scope DashboardResultsResponseObject2ResultBreakdownScope `json:"scope" api:"required"`
+	// Segments in rank order.
+	Segments []DashboardResultsResponseObject2ResultBreakdownSegment `json:"segments" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Scope       respjson.Field
+		Segments    respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardResultsResponseObject2ResultBreakdown) RawJSON() string { return r.JSON.raw }
+func (r *DashboardResultsResponseObject2ResultBreakdown) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardResultsResponseObject2ResultBreakdownScope struct {
+	AtAnchorID string                                                      `json:"atAnchorId" api:"required"`
+	Limit      int64                                                       `json:"limit" api:"required"`
+	Property   DashboardResultsResponseObject2ResultBreakdownScopeProperty `json:"property" api:"required"`
+	StepNumber int64                                                       `json:"stepNumber" api:"required"`
+	Truncated  bool                                                        `json:"truncated" api:"required"`
+	// Distinct values seen.
+	ValueCount int64 `json:"valueCount" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		AtAnchorID  respjson.Field
+		Limit       respjson.Field
+		Property    respjson.Field
+		StepNumber  respjson.Field
+		Truncated   respjson.Field
+		ValueCount  respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardResultsResponseObject2ResultBreakdownScope) RawJSON() string { return r.JSON.raw }
+func (r *DashboardResultsResponseObject2ResultBreakdownScope) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardResultsResponseObject2ResultBreakdownScopeProperty struct {
+	Property string `json:"property" api:"required"`
+	// Any of "string", "number", "boolean".
+	Type string   `json:"type" api:"required"`
+	Path []string `json:"path"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Property    respjson.Field
+		Type        respjson.Field
+		Path        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardResultsResponseObject2ResultBreakdownScopeProperty) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *DashboardResultsResponseObject2ResultBreakdownScopeProperty) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardResultsResponseObject2ResultBreakdownSegment struct {
+	// Ratio of last-step to first-step volume in this segment, as a percentage.
+	OverallConversionRate float64                                                      `json:"overallConversionRate" api:"required"`
+	Segment               DashboardResultsResponseObject2ResultBreakdownSegmentSegment `json:"segment" api:"required"`
+	// Per-step results for this segment.
+	Steps []DashboardResultsResponseObject2ResultBreakdownSegmentStep `json:"steps" api:"required"`
+	// First-step volume in this segment.
+	TotalVisitors int64 `json:"totalVisitors" api:"required"`
+	// Average time from first step to last step in seconds. Null when no completions.
+	OverallAvgTimeToConversion float64 `json:"overallAvgTimeToConversion" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		OverallConversionRate      respjson.Field
+		Segment                    respjson.Field
+		Steps                      respjson.Field
+		TotalVisitors              respjson.Field
+		OverallAvgTimeToConversion respjson.Field
+		ExtraFields                map[string]respjson.Field
+		raw                        string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardResultsResponseObject2ResultBreakdownSegment) RawJSON() string { return r.JSON.raw }
+func (r *DashboardResultsResponseObject2ResultBreakdownSegment) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardResultsResponseObject2ResultBreakdownSegmentSegment struct {
+	// Segment key: v:<value>, $other, or $none.
+	Key string `json:"key" api:"required"`
+	// Any of "value", "other", "not_set".
+	Kind  string `json:"kind" api:"required"`
+	Label string `json:"label" api:"required"`
+	Rank  int64  `json:"rank" api:"required"`
+	// Null for other and not_set.
+	Value string `json:"value" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Key         respjson.Field
+		Kind        respjson.Field
+		Label       respjson.Field
+		Rank        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardResultsResponseObject2ResultBreakdownSegmentSegment) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *DashboardResultsResponseObject2ResultBreakdownSegmentSegment) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardResultsResponseObject2ResultBreakdownSegmentStep struct {
+	ConversionCount int64 `json:"conversionCount" api:"required"`
+	// Step ratio as a percentage. Event-counting ratios may exceed 100%.
+	ConversionRate float64 `json:"conversionRate" api:"required"`
+	// Drop-off percentage for participant counting; zero when the previous step volume
+	// is zero. Not a participant loss measure for event counting.
+	DropOffRate       float64  `json:"dropOffRate" api:"required"`
+	DropOffSessionIDs []string `json:"dropOffSessionIds" api:"required"`
+	DropOffVisitorIDs []string `json:"dropOffVisitorIds" api:"required"`
+	// Ratio to first-step volume as a percentage. Event-counting ratios may exceed
+	// 100%.
+	OverallConversionRate float64  `json:"overallConversionRate" api:"required"`
+	SessionIDs            []string `json:"sessionIds" api:"required"`
+	StepNumber            int64    `json:"stepNumber" api:"required"`
+	// Step volume using the saved counting method: unique people, sessions, or events.
+	VisitorCount int64    `json:"visitorCount" api:"required"`
+	VisitorIDs   []string `json:"visitorIds" api:"required"`
+	// Average incoming hop time from the previous step to this step, in seconds.
+	AvgTimeToNextStep float64 `json:"avgTimeToNextStep" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ConversionCount       respjson.Field
+		ConversionRate        respjson.Field
+		DropOffRate           respjson.Field
+		DropOffSessionIDs     respjson.Field
+		DropOffVisitorIDs     respjson.Field
+		OverallConversionRate respjson.Field
+		SessionIDs            respjson.Field
+		StepNumber            respjson.Field
+		VisitorCount          respjson.Field
+		VisitorIDs            respjson.Field
+		AvgTimeToNextStep     respjson.Field
+		ExtraFields           map[string]respjson.Field
+		raw                   string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardResultsResponseObject2ResultBreakdownSegmentStep) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *DashboardResultsResponseObject2ResultBreakdownSegmentStep) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Results for the compared dates when `comparison` was requested; null otherwise.
+type DashboardResultsResponseObject2ResultComparison struct {
+	OverallConversionRate float64                                              `json:"overallConversionRate" api:"required"`
+	Scope                 DashboardResultsResponseObject2ResultComparisonScope `json:"scope" api:"required"`
+	// Same keys and order as `breakdown.segments`.
+	Segments []DashboardResultsResponseObject2ResultComparisonSegment `json:"segments" api:"required"`
+	// Per-step results for the compared dates. Sample ID arrays are empty.
+	Steps                      []DashboardResultsResponseObject2ResultComparisonStep `json:"steps" api:"required"`
+	TotalVisitors              int64                                                 `json:"totalVisitors" api:"required"`
+	OverallAvgTimeToConversion float64                                               `json:"overallAvgTimeToConversion" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		OverallConversionRate      respjson.Field
+		Scope                      respjson.Field
+		Segments                   respjson.Field
+		Steps                      respjson.Field
+		TotalVisitors              respjson.Field
+		OverallAvgTimeToConversion respjson.Field
+		ExtraFields                map[string]respjson.Field
+		raw                        string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardResultsResponseObject2ResultComparison) RawJSON() string { return r.JSON.raw }
+func (r *DashboardResultsResponseObject2ResultComparison) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardResultsResponseObject2ResultComparisonScope struct {
+	From time.Time `json:"from" api:"required" format:"date"`
+	// Any of "previous_period", "previous_year", "custom".
+	Kind string    `json:"kind" api:"required"`
+	To   time.Time `json:"to" api:"required" format:"date"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		From        respjson.Field
+		Kind        respjson.Field
+		To          respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardResultsResponseObject2ResultComparisonScope) RawJSON() string { return r.JSON.raw }
+func (r *DashboardResultsResponseObject2ResultComparisonScope) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardResultsResponseObject2ResultComparisonSegment struct {
+	// Ratio of last-step to first-step volume in this segment, as a percentage.
+	OverallConversionRate float64                                                       `json:"overallConversionRate" api:"required"`
+	Segment               DashboardResultsResponseObject2ResultComparisonSegmentSegment `json:"segment" api:"required"`
+	// Per-step results for this segment.
+	Steps []DashboardResultsResponseObject2ResultComparisonSegmentStep `json:"steps" api:"required"`
+	// First-step volume in this segment.
+	TotalVisitors int64 `json:"totalVisitors" api:"required"`
+	// Average time from first step to last step in seconds. Null when no completions.
+	OverallAvgTimeToConversion float64 `json:"overallAvgTimeToConversion" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		OverallConversionRate      respjson.Field
+		Segment                    respjson.Field
+		Steps                      respjson.Field
+		TotalVisitors              respjson.Field
+		OverallAvgTimeToConversion respjson.Field
+		ExtraFields                map[string]respjson.Field
+		raw                        string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardResultsResponseObject2ResultComparisonSegment) RawJSON() string { return r.JSON.raw }
+func (r *DashboardResultsResponseObject2ResultComparisonSegment) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardResultsResponseObject2ResultComparisonSegmentSegment struct {
+	// Segment key: v:<value>, $other, or $none.
+	Key string `json:"key" api:"required"`
+	// Any of "value", "other", "not_set".
+	Kind  string `json:"kind" api:"required"`
+	Label string `json:"label" api:"required"`
+	Rank  int64  `json:"rank" api:"required"`
+	// Null for other and not_set.
+	Value string `json:"value" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Key         respjson.Field
+		Kind        respjson.Field
+		Label       respjson.Field
+		Rank        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardResultsResponseObject2ResultComparisonSegmentSegment) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *DashboardResultsResponseObject2ResultComparisonSegmentSegment) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardResultsResponseObject2ResultComparisonSegmentStep struct {
+	ConversionCount int64 `json:"conversionCount" api:"required"`
+	// Step ratio as a percentage. Event-counting ratios may exceed 100%.
+	ConversionRate float64 `json:"conversionRate" api:"required"`
+	// Drop-off percentage for participant counting; zero when the previous step volume
+	// is zero. Not a participant loss measure for event counting.
+	DropOffRate       float64  `json:"dropOffRate" api:"required"`
+	DropOffSessionIDs []string `json:"dropOffSessionIds" api:"required"`
+	DropOffVisitorIDs []string `json:"dropOffVisitorIds" api:"required"`
+	// Ratio to first-step volume as a percentage. Event-counting ratios may exceed
+	// 100%.
+	OverallConversionRate float64  `json:"overallConversionRate" api:"required"`
+	SessionIDs            []string `json:"sessionIds" api:"required"`
+	StepNumber            int64    `json:"stepNumber" api:"required"`
+	// Step volume using the saved counting method: unique people, sessions, or events.
+	VisitorCount int64    `json:"visitorCount" api:"required"`
+	VisitorIDs   []string `json:"visitorIds" api:"required"`
+	// Average incoming hop time from the previous step to this step, in seconds.
+	AvgTimeToNextStep float64 `json:"avgTimeToNextStep" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ConversionCount       respjson.Field
+		ConversionRate        respjson.Field
+		DropOffRate           respjson.Field
+		DropOffSessionIDs     respjson.Field
+		DropOffVisitorIDs     respjson.Field
+		OverallConversionRate respjson.Field
+		SessionIDs            respjson.Field
+		StepNumber            respjson.Field
+		VisitorCount          respjson.Field
+		VisitorIDs            respjson.Field
+		AvgTimeToNextStep     respjson.Field
+		ExtraFields           map[string]respjson.Field
+		raw                   string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardResultsResponseObject2ResultComparisonSegmentStep) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *DashboardResultsResponseObject2ResultComparisonSegmentStep) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardResultsResponseObject2ResultComparisonStep struct {
+	ConversionCount int64 `json:"conversionCount" api:"required"`
+	// Step ratio as a percentage. Event-counting ratios may exceed 100%.
+	ConversionRate float64 `json:"conversionRate" api:"required"`
+	// Drop-off percentage for participant counting; zero when the previous step volume
+	// is zero. Not a participant loss measure for event counting.
+	DropOffRate       float64  `json:"dropOffRate" api:"required"`
+	DropOffSessionIDs []string `json:"dropOffSessionIds" api:"required"`
+	DropOffVisitorIDs []string `json:"dropOffVisitorIds" api:"required"`
+	// Ratio to first-step volume as a percentage. Event-counting ratios may exceed
+	// 100%.
+	OverallConversionRate float64  `json:"overallConversionRate" api:"required"`
+	SessionIDs            []string `json:"sessionIds" api:"required"`
+	StepNumber            int64    `json:"stepNumber" api:"required"`
+	// Step volume using the saved counting method: unique people, sessions, or events.
+	VisitorCount int64    `json:"visitorCount" api:"required"`
+	VisitorIDs   []string `json:"visitorIds" api:"required"`
+	// Average incoming hop time from the previous step to this step, in seconds.
+	AvgTimeToNextStep float64 `json:"avgTimeToNextStep" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ConversionCount       respjson.Field
+		ConversionRate        respjson.Field
+		DropOffRate           respjson.Field
+		DropOffSessionIDs     respjson.Field
+		DropOffVisitorIDs     respjson.Field
+		OverallConversionRate respjson.Field
+		SessionIDs            respjson.Field
+		StepNumber            respjson.Field
+		VisitorCount          respjson.Field
+		VisitorIDs            respjson.Field
+		AvgTimeToNextStep     respjson.Field
+		ExtraFields           map[string]respjson.Field
+		raw                   string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardResultsResponseObject2ResultComparisonStep) RawJSON() string { return r.JSON.raw }
+func (r *DashboardResultsResponseObject2ResultComparisonStep) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -27621,6 +28658,10 @@ type DashboardResultsResponseObject3ResultEffectiveContext struct {
 	// Any of "FIRST", "BEST".
 	Reentry   string   `json:"reentry" api:"required"`
 	SourceIDs []string `json:"sourceIds" api:"required"`
+	// The requested breakdown; null without one.
+	Breakdown DashboardResultsResponseObject3ResultEffectiveContextBreakdown `json:"breakdown" api:"nullable"`
+	// The compared dates; null without a comparison.
+	Comparison DashboardResultsResponseObject3ResultEffectiveContextComparison `json:"comparison" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Comparisons        respjson.Field
@@ -27631,6 +28672,8 @@ type DashboardResultsResponseObject3ResultEffectiveContext struct {
 		ExcludeBots        respjson.Field
 		Reentry            respjson.Field
 		SourceIDs          respjson.Field
+		Breakdown          respjson.Field
+		Comparison         respjson.Field
 		ExtraFields        map[string]respjson.Field
 		raw                string
 	} `json:"-"`
@@ -27956,21 +28999,70 @@ func (r *DashboardResultsResponseObject3ResultEffectiveContextDateRange) Unmarsh
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// The requested breakdown; null without one.
+type DashboardResultsResponseObject3ResultEffectiveContextBreakdown struct {
+	AtAnchorID string                                                                 `json:"atAnchorId" api:"required"`
+	Limit      int64                                                                  `json:"limit" api:"required"`
+	Property   DashboardResultsResponseObject3ResultEffectiveContextBreakdownProperty `json:"property" api:"required"`
+	StepNumber int64                                                                  `json:"stepNumber" api:"required"`
+	Truncated  bool                                                                   `json:"truncated" api:"required"`
+	// Distinct values seen.
+	ValueCount int64 `json:"valueCount" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		AtAnchorID  respjson.Field
+		Limit       respjson.Field
+		Property    respjson.Field
+		StepNumber  respjson.Field
+		Truncated   respjson.Field
+		ValueCount  respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardResultsResponseObject3ResultEffectiveContextBreakdown) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *DashboardResultsResponseObject3ResultEffectiveContextBreakdown) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardResultsResponseObject3ResultEffectiveContextBreakdownProperty struct {
+	Property string `json:"property" api:"required"`
+	// Any of "string", "number", "boolean".
+	Type string   `json:"type" api:"required"`
+	Path []string `json:"path"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Property    respjson.Field
+		Type        respjson.Field
+		Path        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardResultsResponseObject3ResultEffectiveContextBreakdownProperty) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *DashboardResultsResponseObject3ResultEffectiveContextBreakdownProperty) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 type DashboardResultsResponseObject3ResultExecution struct {
-	CacheHit    bool                                                    `json:"cacheHit" api:"required"`
 	GeneratedAt string                                                  `json:"generatedAt" api:"required"`
 	QueryID     string                                                  `json:"queryId" api:"required" format:"uuid"`
 	Sampled     bool                                                    `json:"sampled" api:"required"`
 	Warnings    []DashboardResultsResponseObject3ResultExecutionWarning `json:"warnings" api:"required"`
-	CacheAgeMs  float64                                                 `json:"cacheAgeMs" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		CacheHit    respjson.Field
 		GeneratedAt respjson.Field
 		QueryID     respjson.Field
 		Sampled     respjson.Field
 		Warnings    respjson.Field
-		CacheAgeMs  respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -28109,14 +29201,19 @@ func (r *DashboardResultsResponseObject3ResultSamplesEntry) UnmarshalJSON(data [
 }
 
 type DashboardResultsResponseObject3ResultSeries struct {
+	// Period: '' for the selected dates, or the comparison kind (previous_period,
+	// previous_year, custom).
 	ID       string                                               `json:"id" api:"required"`
 	Label    string                                               `json:"label" api:"required"`
 	Segments []DashboardResultsResponseObject3ResultSeriesSegment `json:"segments" api:"required"`
+	// The compared dates on a comparison series; null on the selected dates.
+	Comparison DashboardResultsResponseObject3ResultSeriesComparison `json:"comparison" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID          respjson.Field
 		Label       respjson.Field
 		Segments    respjson.Field
+		Comparison  respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -28129,19 +29226,22 @@ func (r *DashboardResultsResponseObject3ResultSeries) UnmarshalJSON(data []byte)
 }
 
 type DashboardResultsResponseObject3ResultSeriesSegment struct {
-	ID                         string                                                      `json:"id" api:"required"`
-	Columns                    []DashboardResultsResponseObject3ResultSeriesSegmentColumn  `json:"columns" api:"required"`
-	CompletedCount             string                                                      `json:"completedCount" api:"required"`
-	Edges                      []DashboardResultsResponseObject3ResultSeriesSegmentEdge    `json:"edges" api:"required"`
-	EntryCount                 string                                                      `json:"entryCount" api:"required"`
-	ExcludedCount              string                                                      `json:"excludedCount" api:"required"`
-	Label                      string                                                      `json:"label" api:"required"`
-	Nodes                      []DashboardResultsResponseObject3ResultSeriesSegmentNode    `json:"nodes" api:"required"`
-	OmittedPathWeight          string                                                      `json:"omittedPathWeight" api:"required"`
-	ReturnedPathWeight         string                                                      `json:"returnedPathWeight" api:"required"`
-	TopPaths                   []DashboardResultsResponseObject3ResultSeriesSegmentTopPath `json:"topPaths" api:"required"`
-	TotalPathCount             string                                                      `json:"totalPathCount" api:"required"`
-	UnfocusedEntryCount        string                                                      `json:"unfocusedEntryCount" api:"required"`
+	// '' for All traffic (always first), otherwise the breakdown segment key.
+	ID                  string                                                      `json:"id" api:"required"`
+	Columns             []DashboardResultsResponseObject3ResultSeriesSegmentColumn  `json:"columns" api:"required"`
+	CompletedCount      string                                                      `json:"completedCount" api:"required"`
+	Edges               []DashboardResultsResponseObject3ResultSeriesSegmentEdge    `json:"edges" api:"required"`
+	EntryCount          string                                                      `json:"entryCount" api:"required"`
+	ExcludedCount       string                                                      `json:"excludedCount" api:"required"`
+	Label               string                                                      `json:"label" api:"required"`
+	Nodes               []DashboardResultsResponseObject3ResultSeriesSegmentNode    `json:"nodes" api:"required"`
+	OmittedPathWeight   string                                                      `json:"omittedPathWeight" api:"required"`
+	ReturnedPathWeight  string                                                      `json:"returnedPathWeight" api:"required"`
+	TopPaths            []DashboardResultsResponseObject3ResultSeriesSegmentTopPath `json:"topPaths" api:"required"`
+	TotalPathCount      string                                                      `json:"totalPathCount" api:"required"`
+	UnfocusedEntryCount string                                                      `json:"unfocusedEntryCount" api:"required"`
+	// The breakdown segment; null on All traffic.
+	Breakdown                  DashboardResultsResponseObject3ResultSeriesSegmentBreakdown `json:"breakdown" api:"nullable"`
 	ObservationIncompleteCount string                                                      `json:"observationIncompleteCount" api:"nullable"`
 	TimedOutCount              string                                                      `json:"timedOutCount" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -28159,6 +29259,7 @@ type DashboardResultsResponseObject3ResultSeriesSegment struct {
 		TopPaths                   respjson.Field
 		TotalPathCount             respjson.Field
 		UnfocusedEntryCount        respjson.Field
+		Breakdown                  respjson.Field
 		ObservationIncompleteCount respjson.Field
 		TimedOutCount              respjson.Field
 		ExtraFields                map[string]respjson.Field
@@ -28299,7 +29400,8 @@ type DashboardResultsResponseObject3ResultSeriesSegmentNode struct {
 	AnchorID    string `json:"anchorId" api:"required"`
 	Count       string `json:"count" api:"required"`
 	Denominator string `json:"denominator" api:"required"`
-	Key         string `json:"key" api:"required"`
+	// Stable across segments and periods; id is not.
+	Key string `json:"key" api:"required"`
 	// Any of "ANCHOR", "EVENT", "PAGE", "TERMINAL", "OMITTED_STEPS", "OTHER_EVENTS".
 	Kind            string                                                                `json:"kind" api:"required"`
 	Matcher         DashboardResultsResponseObject3ResultSeriesSegmentNodeMatcherUnion    `json:"matcher" api:"required"`
@@ -31155,6 +32257,58 @@ func (r DashboardResultsResponseObject3ResultSeriesSegmentTopPathStepPosition) R
 	return r.JSON.raw
 }
 func (r *DashboardResultsResponseObject3ResultSeriesSegmentTopPathStepPosition) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The breakdown segment; null on All traffic.
+type DashboardResultsResponseObject3ResultSeriesSegmentBreakdown struct {
+	// Segment key: v:<value>, $other, or $none.
+	Key string `json:"key" api:"required"`
+	// Any of "value", "other", "not_set".
+	Kind  string `json:"kind" api:"required"`
+	Label string `json:"label" api:"required"`
+	Rank  int64  `json:"rank" api:"required"`
+	// Null for other and not_set.
+	Value string `json:"value" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Key         respjson.Field
+		Kind        respjson.Field
+		Label       respjson.Field
+		Rank        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardResultsResponseObject3ResultSeriesSegmentBreakdown) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *DashboardResultsResponseObject3ResultSeriesSegmentBreakdown) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The compared dates on a comparison series; null on the selected dates.
+type DashboardResultsResponseObject3ResultSeriesComparison struct {
+	From time.Time `json:"from" api:"required" format:"date"`
+	// Any of "previous_period", "previous_year", "custom".
+	Kind string    `json:"kind" api:"required"`
+	To   time.Time `json:"to" api:"required" format:"date"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		From        respjson.Field
+		Kind        respjson.Field
+		To          respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardResultsResponseObject3ResultSeriesComparison) RawJSON() string { return r.JSON.raw }
+func (r *DashboardResultsResponseObject3ResultSeriesComparison) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 

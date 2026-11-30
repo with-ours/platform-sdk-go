@@ -170,10 +170,10 @@ type SourceListResponse struct {
 	// "CalComWebhooks", "CalendlyWebhook", "CallRail", "CallTrackingMetrics",
 	// "DotNetApi", "FacebookLeadAds", "FlutterApi", "FormsortWebhooks", "Formstack",
 	// "GoLangApi", "HTTPApiSource", "Healthie", "Heyflow", "HubspotAppActions",
-	// "HubspotFormWebhook", "JotFormWebhooks", "KotlinApi", "NodejsApi", "PHPApi",
-	// "PixelImage", "PythonApi", "ReactNativeApi", "RedirectSource", "RubyApi",
-	// "SegmentWebPlugin", "TypeformWebhooks", "WebSource", "Webhook", "WhatConverts",
-	// "iOSNativeApi".
+	// "HubspotFormWebhook", "JotFormWebhooks", "KotlinApi", "Liine", "Moonfall",
+	// "NodejsApi", "PHPApi", "PixelImage", "PythonApi", "ReactNativeApi",
+	// "RedirectSource", "RubyApi", "SegmentWebPlugin", "TypeformWebhooks",
+	// "WebSource", "Webhook", "WhatConverts", "iOSNativeApi".
 	Type SourceListResponseType `json:"type" api:"required"`
 	// Any of "Allow", "Block", "Threshold".
 	BotControlMode        SourceListResponseBotControlMode `json:"botControlMode" api:"nullable"`
@@ -258,6 +258,8 @@ const (
 	SourceListResponseTypeHubspotFormWebhook  SourceListResponseType = "HubspotFormWebhook"
 	SourceListResponseTypeJotFormWebhooks     SourceListResponseType = "JotFormWebhooks"
 	SourceListResponseTypeKotlinAPI           SourceListResponseType = "KotlinApi"
+	SourceListResponseTypeLiine               SourceListResponseType = "Liine"
+	SourceListResponseTypeMoonfall            SourceListResponseType = "Moonfall"
 	SourceListResponseTypeNodejsAPI           SourceListResponseType = "NodejsApi"
 	SourceListResponseTypePhpAPI              SourceListResponseType = "PHPApi"
 	SourceListResponseTypePixelImage          SourceListResponseType = "PixelImage"
@@ -315,10 +317,10 @@ type SourceNewResponse struct {
 	// "CalComWebhooks", "CalendlyWebhook", "CallRail", "CallTrackingMetrics",
 	// "DotNetApi", "FacebookLeadAds", "FlutterApi", "FormsortWebhooks", "Formstack",
 	// "GoLangApi", "HTTPApiSource", "Healthie", "Heyflow", "HubspotAppActions",
-	// "HubspotFormWebhook", "JotFormWebhooks", "KotlinApi", "NodejsApi", "PHPApi",
-	// "PixelImage", "PythonApi", "ReactNativeApi", "RedirectSource", "RubyApi",
-	// "SegmentWebPlugin", "TypeformWebhooks", "WebSource", "Webhook", "WhatConverts",
-	// "iOSNativeApi".
+	// "HubspotFormWebhook", "JotFormWebhooks", "KotlinApi", "Liine", "Moonfall",
+	// "NodejsApi", "PHPApi", "PixelImage", "PythonApi", "ReactNativeApi",
+	// "RedirectSource", "RubyApi", "SegmentWebPlugin", "TypeformWebhooks",
+	// "WebSource", "Webhook", "WhatConverts", "iOSNativeApi".
 	Type SourceNewResponseType `json:"type" api:"required"`
 	// Any of "Allow", "Block", "Threshold".
 	BotControlMode        SourceNewResponseBotControlMode `json:"botControlMode" api:"nullable"`
@@ -403,6 +405,8 @@ const (
 	SourceNewResponseTypeHubspotFormWebhook  SourceNewResponseType = "HubspotFormWebhook"
 	SourceNewResponseTypeJotFormWebhooks     SourceNewResponseType = "JotFormWebhooks"
 	SourceNewResponseTypeKotlinAPI           SourceNewResponseType = "KotlinApi"
+	SourceNewResponseTypeLiine               SourceNewResponseType = "Liine"
+	SourceNewResponseTypeMoonfall            SourceNewResponseType = "Moonfall"
 	SourceNewResponseTypeNodejsAPI           SourceNewResponseType = "NodejsApi"
 	SourceNewResponseTypePhpAPI              SourceNewResponseType = "PHPApi"
 	SourceNewResponseTypePixelImage          SourceNewResponseType = "PixelImage"
@@ -460,10 +464,10 @@ type SourceGetResponse struct {
 	// "CalComWebhooks", "CalendlyWebhook", "CallRail", "CallTrackingMetrics",
 	// "DotNetApi", "FacebookLeadAds", "FlutterApi", "FormsortWebhooks", "Formstack",
 	// "GoLangApi", "HTTPApiSource", "Healthie", "Heyflow", "HubspotAppActions",
-	// "HubspotFormWebhook", "JotFormWebhooks", "KotlinApi", "NodejsApi", "PHPApi",
-	// "PixelImage", "PythonApi", "ReactNativeApi", "RedirectSource", "RubyApi",
-	// "SegmentWebPlugin", "TypeformWebhooks", "WebSource", "Webhook", "WhatConverts",
-	// "iOSNativeApi".
+	// "HubspotFormWebhook", "JotFormWebhooks", "KotlinApi", "Liine", "Moonfall",
+	// "NodejsApi", "PHPApi", "PixelImage", "PythonApi", "ReactNativeApi",
+	// "RedirectSource", "RubyApi", "SegmentWebPlugin", "TypeformWebhooks",
+	// "WebSource", "Webhook", "WhatConverts", "iOSNativeApi".
 	Type SourceGetResponseType `json:"type" api:"required"`
 	// Any of "Allow", "Block", "Threshold".
 	BotControlMode        SourceGetResponseBotControlMode `json:"botControlMode" api:"nullable"`
@@ -548,6 +552,8 @@ const (
 	SourceGetResponseTypeHubspotFormWebhook  SourceGetResponseType = "HubspotFormWebhook"
 	SourceGetResponseTypeJotFormWebhooks     SourceGetResponseType = "JotFormWebhooks"
 	SourceGetResponseTypeKotlinAPI           SourceGetResponseType = "KotlinApi"
+	SourceGetResponseTypeLiine               SourceGetResponseType = "Liine"
+	SourceGetResponseTypeMoonfall            SourceGetResponseType = "Moonfall"
 	SourceGetResponseTypeNodejsAPI           SourceGetResponseType = "NodejsApi"
 	SourceGetResponseTypePhpAPI              SourceGetResponseType = "PHPApi"
 	SourceGetResponseTypePixelImage          SourceGetResponseType = "PixelImage"
@@ -605,10 +611,10 @@ type SourceUpdateResponse struct {
 	// "CalComWebhooks", "CalendlyWebhook", "CallRail", "CallTrackingMetrics",
 	// "DotNetApi", "FacebookLeadAds", "FlutterApi", "FormsortWebhooks", "Formstack",
 	// "GoLangApi", "HTTPApiSource", "Healthie", "Heyflow", "HubspotAppActions",
-	// "HubspotFormWebhook", "JotFormWebhooks", "KotlinApi", "NodejsApi", "PHPApi",
-	// "PixelImage", "PythonApi", "ReactNativeApi", "RedirectSource", "RubyApi",
-	// "SegmentWebPlugin", "TypeformWebhooks", "WebSource", "Webhook", "WhatConverts",
-	// "iOSNativeApi".
+	// "HubspotFormWebhook", "JotFormWebhooks", "KotlinApi", "Liine", "Moonfall",
+	// "NodejsApi", "PHPApi", "PixelImage", "PythonApi", "ReactNativeApi",
+	// "RedirectSource", "RubyApi", "SegmentWebPlugin", "TypeformWebhooks",
+	// "WebSource", "Webhook", "WhatConverts", "iOSNativeApi".
 	Type SourceUpdateResponseType `json:"type" api:"required"`
 	// Any of "Allow", "Block", "Threshold".
 	BotControlMode        SourceUpdateResponseBotControlMode `json:"botControlMode" api:"nullable"`
@@ -693,6 +699,8 @@ const (
 	SourceUpdateResponseTypeHubspotFormWebhook  SourceUpdateResponseType = "HubspotFormWebhook"
 	SourceUpdateResponseTypeJotFormWebhooks     SourceUpdateResponseType = "JotFormWebhooks"
 	SourceUpdateResponseTypeKotlinAPI           SourceUpdateResponseType = "KotlinApi"
+	SourceUpdateResponseTypeLiine               SourceUpdateResponseType = "Liine"
+	SourceUpdateResponseTypeMoonfall            SourceUpdateResponseType = "Moonfall"
 	SourceUpdateResponseTypeNodejsAPI           SourceUpdateResponseType = "NodejsApi"
 	SourceUpdateResponseTypePhpAPI              SourceUpdateResponseType = "PHPApi"
 	SourceUpdateResponseTypePixelImage          SourceUpdateResponseType = "PixelImage"
@@ -890,10 +898,10 @@ type SourceListParams struct {
 	// "CalComWebhooks", "CalendlyWebhook", "CallRail", "CallTrackingMetrics",
 	// "DotNetApi", "FacebookLeadAds", "FlutterApi", "FormsortWebhooks", "Formstack",
 	// "GoLangApi", "HTTPApiSource", "Healthie", "Heyflow", "HubspotAppActions",
-	// "HubspotFormWebhook", "JotFormWebhooks", "KotlinApi", "NodejsApi", "PHPApi",
-	// "PixelImage", "PythonApi", "ReactNativeApi", "RedirectSource", "RubyApi",
-	// "SegmentWebPlugin", "TypeformWebhooks", "WebSource", "Webhook", "WhatConverts",
-	// "iOSNativeApi".
+	// "HubspotFormWebhook", "JotFormWebhooks", "KotlinApi", "Liine", "Moonfall",
+	// "NodejsApi", "PHPApi", "PixelImage", "PythonApi", "ReactNativeApi",
+	// "RedirectSource", "RubyApi", "SegmentWebPlugin", "TypeformWebhooks",
+	// "WebSource", "Webhook", "WhatConverts", "iOSNativeApi".
 	Type SourceListParamsType `query:"type,omitzero" json:"-"`
 	paramObj
 }
@@ -957,6 +965,8 @@ const (
 	SourceListParamsTypeHubspotFormWebhook  SourceListParamsType = "HubspotFormWebhook"
 	SourceListParamsTypeJotFormWebhooks     SourceListParamsType = "JotFormWebhooks"
 	SourceListParamsTypeKotlinAPI           SourceListParamsType = "KotlinApi"
+	SourceListParamsTypeLiine               SourceListParamsType = "Liine"
+	SourceListParamsTypeMoonfall            SourceListParamsType = "Moonfall"
 	SourceListParamsTypeNodejsAPI           SourceListParamsType = "NodejsApi"
 	SourceListParamsTypePhpAPI              SourceListParamsType = "PHPApi"
 	SourceListParamsTypePixelImage          SourceListParamsType = "PixelImage"
@@ -977,10 +987,10 @@ type SourceNewParams struct {
 	// "CalComWebhooks", "CalendlyWebhook", "CallRail", "CallTrackingMetrics",
 	// "DotNetApi", "FacebookLeadAds", "FlutterApi", "FormsortWebhooks", "Formstack",
 	// "GoLangApi", "HTTPApiSource", "Healthie", "Heyflow", "HubspotAppActions",
-	// "HubspotFormWebhook", "JotFormWebhooks", "KotlinApi", "NodejsApi", "PHPApi",
-	// "PixelImage", "PythonApi", "ReactNativeApi", "RedirectSource", "RubyApi",
-	// "SegmentWebPlugin", "TypeformWebhooks", "WebSource", "Webhook", "WhatConverts",
-	// "iOSNativeApi".
+	// "HubspotFormWebhook", "JotFormWebhooks", "KotlinApi", "Liine", "Moonfall",
+	// "NodejsApi", "PHPApi", "PixelImage", "PythonApi", "ReactNativeApi",
+	// "RedirectSource", "RubyApi", "SegmentWebPlugin", "TypeformWebhooks",
+	// "WebSource", "Webhook", "WhatConverts", "iOSNativeApi".
 	Type SourceNewParamsType `json:"type,omitzero" api:"required"`
 	Name param.Opt[string]   `json:"name,omitzero"`
 	// Destination URL for a RedirectSource (short link). Ignored by other source
@@ -1021,6 +1031,8 @@ const (
 	SourceNewParamsTypeHubspotFormWebhook  SourceNewParamsType = "HubspotFormWebhook"
 	SourceNewParamsTypeJotFormWebhooks     SourceNewParamsType = "JotFormWebhooks"
 	SourceNewParamsTypeKotlinAPI           SourceNewParamsType = "KotlinApi"
+	SourceNewParamsTypeLiine               SourceNewParamsType = "Liine"
+	SourceNewParamsTypeMoonfall            SourceNewParamsType = "Moonfall"
 	SourceNewParamsTypeNodejsAPI           SourceNewParamsType = "NodejsApi"
 	SourceNewParamsTypePhpAPI              SourceNewParamsType = "PHPApi"
 	SourceNewParamsTypePixelImage          SourceNewParamsType = "PixelImage"

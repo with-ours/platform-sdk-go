@@ -147,9 +147,11 @@ func (r *InsightService) Capabilities(ctx context.Context, opts ...option.Reques
 }
 
 // Compute a saved Insight using expectedRevision with optional date, smoothing,
-// cumulative, and comparison overrides. Overrides do not change the saved report.
-// Requires API-key scope or current OAuth user permission: web-analytics:view,
-// variables:find-custom
+// cumulative, comparison, and breakdown overrides. A breakdown splits every metric
+// into one series per property value (top values plus Other and (not set)); unique
+// visitor and average series do not add up across segments. Overrides do not
+// change the saved report. Requires API-key scope or current OAuth user
+// permission: web-analytics:view, variables:find-custom
 func (r *InsightService) Results(ctx context.Context, id string, query InsightResultsParams, opts ...option.RequestOption) (res *InsightResultsResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {
@@ -165,10 +167,10 @@ func (r *InsightService) Results(ctx context.Context, id string, query InsightRe
 	return res, err
 }
 
-// Compute an unsaved Insight preview from its metric definition and date range.
-// JSON-encode input in the query string; maximum 16384 bytes before URL encoding.
-// Requires API-key scope or current OAuth user permission: web-analytics:view,
-// variables:find-custom
+// Compute an unsaved Insight preview from its metric definition and date range,
+// optionally with a comparison and a breakdown. JSON-encode input in the query
+// string; maximum 16384 bytes before URL encoding. Requires API-key scope or
+// current OAuth user permission: web-analytics:view, variables:find-custom
 func (r *InsightService) Preview(ctx context.Context, query InsightPreviewParams, opts ...option.RequestOption) (res *InsightPreviewResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	path := "rest/v1/insights/preview"
@@ -3432,6 +3434,8 @@ func (r *InsightDeleteResponse) UnmarshalJSON(data []byte) error {
 type InsightCapabilitiesResponse struct {
 	// Any of 1.
 	DefinitionVersion float64 `json:"definitionVersion" api:"required"`
+	// Any of 10.
+	MaxBreakdownSegments float64 `json:"maxBreakdownSegments" api:"required"`
 	// Any of 366.
 	MaxDateRangeDays float64 `json:"maxDateRangeDays" api:"required"`
 	// Any of 10.
@@ -3459,7 +3463,7 @@ type InsightCapabilitiesResponse struct {
 	SupportedSmoothing []string `json:"supportedSmoothing" api:"required"`
 	// Any of "line", "column", "bar", "pie", "table", "metric".
 	SupportedVisualizations []string `json:"supportedVisualizations" api:"required"`
-	// Any of false.
+	// Any of true.
 	SupportsBreakdowns bool `json:"supportsBreakdowns" api:"required"`
 	// Any of true.
 	SupportsComparisons bool `json:"supportsComparisons" api:"required"`
@@ -3474,6 +3478,7 @@ type InsightCapabilitiesResponse struct {
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		DefinitionVersion               respjson.Field
+		MaxBreakdownSegments            respjson.Field
 		MaxDateRangeDays                respjson.Field
 		MaxEventNamesPerMetric          respjson.Field
 		MaxMetrics                      respjson.Field
@@ -3557,6 +3562,7 @@ type InsightResultsResponseScope struct {
 	// Any of "UTC".
 	TimeZone   string                                `json:"timeZone" api:"required"`
 	To         string                                `json:"to" api:"required"`
+	Breakdown  InsightResultsResponseScopeBreakdown  `json:"breakdown" api:"nullable"`
 	Comparison InsightResultsResponseScopeComparison `json:"comparison" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -3567,6 +3573,7 @@ type InsightResultsResponseScope struct {
 		SourceCompleteness respjson.Field
 		TimeZone           respjson.Field
 		To                 respjson.Field
+		Breakdown          respjson.Field
 		Comparison         respjson.Field
 		ExtraFields        map[string]respjson.Field
 		raw                string
@@ -3576,6 +3583,53 @@ type InsightResultsResponseScope struct {
 // Returns the unmodified JSON received from the API
 func (r InsightResultsResponseScope) RawJSON() string { return r.JSON.raw }
 func (r *InsightResultsResponseScope) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type InsightResultsResponseScopeBreakdown struct {
+	AtAnchorID string                                       `json:"atAnchorId" api:"required"`
+	Limit      int64                                        `json:"limit" api:"required"`
+	Property   InsightResultsResponseScopeBreakdownProperty `json:"property" api:"required"`
+	StepNumber int64                                        `json:"stepNumber" api:"required"`
+	Truncated  bool                                         `json:"truncated" api:"required"`
+	ValueCount int64                                        `json:"valueCount" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		AtAnchorID  respjson.Field
+		Limit       respjson.Field
+		Property    respjson.Field
+		StepNumber  respjson.Field
+		Truncated   respjson.Field
+		ValueCount  respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r InsightResultsResponseScopeBreakdown) RawJSON() string { return r.JSON.raw }
+func (r *InsightResultsResponseScopeBreakdown) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type InsightResultsResponseScopeBreakdownProperty struct {
+	Property string `json:"property" api:"required"`
+	// Any of "string", "number", "boolean".
+	Type string   `json:"type" api:"required"`
+	Path []string `json:"path"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Property    respjson.Field
+		Type        respjson.Field
+		Path        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r InsightResultsResponseScopeBreakdownProperty) RawJSON() string { return r.JSON.raw }
+func (r *InsightResultsResponseScopeBreakdownProperty) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -3611,6 +3665,7 @@ type InsightResultsResponseSeries struct {
 	MetricID   string                              `json:"metricId" api:"required" format:"uuid"`
 	Points     []InsightResultsResponseSeriesPoint `json:"points" api:"required"`
 	RangeValue float64                             `json:"rangeValue" api:"required"`
+	Segment    InsightResultsResponseSeriesSegment `json:"segment" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Aggregation     respjson.Field
@@ -3621,6 +3676,7 @@ type InsightResultsResponseSeries struct {
 		MetricID        respjson.Field
 		Points          respjson.Field
 		RangeValue      respjson.Field
+		Segment         respjson.Field
 		ExtraFields     map[string]respjson.Field
 		raw             string
 	} `json:"-"`
@@ -3673,6 +3729,31 @@ type InsightResultsResponseSeriesPoint struct {
 // Returns the unmodified JSON received from the API
 func (r InsightResultsResponseSeriesPoint) RawJSON() string { return r.JSON.raw }
 func (r *InsightResultsResponseSeriesPoint) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type InsightResultsResponseSeriesSegment struct {
+	Key string `json:"key" api:"required"`
+	// Any of "value", "other", "not_set".
+	Kind  string `json:"kind" api:"required"`
+	Label string `json:"label" api:"required"`
+	Rank  int64  `json:"rank" api:"required"`
+	Value string `json:"value" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Key         respjson.Field
+		Kind        respjson.Field
+		Label       respjson.Field
+		Rank        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r InsightResultsResponseSeriesSegment) RawJSON() string { return r.JSON.raw }
+func (r *InsightResultsResponseSeriesSegment) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -3729,6 +3810,7 @@ type InsightPreviewResponseScope struct {
 	// Any of "UTC".
 	TimeZone   string                                `json:"timeZone" api:"required"`
 	To         string                                `json:"to" api:"required"`
+	Breakdown  InsightPreviewResponseScopeBreakdown  `json:"breakdown" api:"nullable"`
 	Comparison InsightPreviewResponseScopeComparison `json:"comparison" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -3739,6 +3821,7 @@ type InsightPreviewResponseScope struct {
 		SourceCompleteness respjson.Field
 		TimeZone           respjson.Field
 		To                 respjson.Field
+		Breakdown          respjson.Field
 		Comparison         respjson.Field
 		ExtraFields        map[string]respjson.Field
 		raw                string
@@ -3748,6 +3831,53 @@ type InsightPreviewResponseScope struct {
 // Returns the unmodified JSON received from the API
 func (r InsightPreviewResponseScope) RawJSON() string { return r.JSON.raw }
 func (r *InsightPreviewResponseScope) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type InsightPreviewResponseScopeBreakdown struct {
+	AtAnchorID string                                       `json:"atAnchorId" api:"required"`
+	Limit      int64                                        `json:"limit" api:"required"`
+	Property   InsightPreviewResponseScopeBreakdownProperty `json:"property" api:"required"`
+	StepNumber int64                                        `json:"stepNumber" api:"required"`
+	Truncated  bool                                         `json:"truncated" api:"required"`
+	ValueCount int64                                        `json:"valueCount" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		AtAnchorID  respjson.Field
+		Limit       respjson.Field
+		Property    respjson.Field
+		StepNumber  respjson.Field
+		Truncated   respjson.Field
+		ValueCount  respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r InsightPreviewResponseScopeBreakdown) RawJSON() string { return r.JSON.raw }
+func (r *InsightPreviewResponseScopeBreakdown) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type InsightPreviewResponseScopeBreakdownProperty struct {
+	Property string `json:"property" api:"required"`
+	// Any of "string", "number", "boolean".
+	Type string   `json:"type" api:"required"`
+	Path []string `json:"path"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Property    respjson.Field
+		Type        respjson.Field
+		Path        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r InsightPreviewResponseScopeBreakdownProperty) RawJSON() string { return r.JSON.raw }
+func (r *InsightPreviewResponseScopeBreakdownProperty) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -3783,6 +3913,7 @@ type InsightPreviewResponseSeries struct {
 	MetricID   string                              `json:"metricId" api:"required" format:"uuid"`
 	Points     []InsightPreviewResponseSeriesPoint `json:"points" api:"required"`
 	RangeValue float64                             `json:"rangeValue" api:"required"`
+	Segment    InsightPreviewResponseSeriesSegment `json:"segment" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Aggregation     respjson.Field
@@ -3793,6 +3924,7 @@ type InsightPreviewResponseSeries struct {
 		MetricID        respjson.Field
 		Points          respjson.Field
 		RangeValue      respjson.Field
+		Segment         respjson.Field
 		ExtraFields     map[string]respjson.Field
 		raw             string
 	} `json:"-"`
@@ -3845,6 +3977,31 @@ type InsightPreviewResponseSeriesPoint struct {
 // Returns the unmodified JSON received from the API
 func (r InsightPreviewResponseSeriesPoint) RawJSON() string { return r.JSON.raw }
 func (r *InsightPreviewResponseSeriesPoint) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type InsightPreviewResponseSeriesSegment struct {
+	Key string `json:"key" api:"required"`
+	// Any of "value", "other", "not_set".
+	Kind  string `json:"kind" api:"required"`
+	Label string `json:"label" api:"required"`
+	Rank  int64  `json:"rank" api:"required"`
+	Value string `json:"value" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Key         respjson.Field
+		Kind        respjson.Field
+		Label       respjson.Field
+		Rank        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r InsightPreviewResponseSeriesSegment) RawJSON() string { return r.JSON.raw }
+func (r *InsightPreviewResponseSeriesSegment) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -5036,8 +5193,15 @@ type InsightResultsParams struct {
 	// Omit to use saved smoothing, send null to disable it, or supply a window of 2–30
 	// buckets.
 	SmoothingWindowOverride param.Opt[int64] `query:"smoothingWindowOverride,omitzero" json:"-"`
-	// Compare with the previous period, previous year, or a custom starting date.
-	// JSON-encoded in the REST query string; never saved.
+	// Split results by a property. JSON object
+	// {property:{property,path?,type},limit?}. type is string, number or boolean;
+	// limit is 1–10 (default 5). Properties come from GET
+	// /rest/v1/analytics/query-catalog. Example:
+	// {"property":{"property":"event.source_name","type":"string"},"limit":5}
+	Breakdown param.Opt[string] `query:"breakdown,omitzero" json:"-"`
+	// Compare with another range of the same length. JSON object {kind,from?}: kind is
+	// previous_period, previous_year or custom; custom requires from (YYYY-MM-DD).
+	// Example: {"kind":"previous_period"}
 	Comparison param.Opt[string] `query:"comparison,omitzero" json:"-"`
 	// Complete date range override for this query. JSON-encoded in the REST query
 	// string; does not change the saved report.
@@ -5055,8 +5219,9 @@ func (r InsightResultsParams) URLQuery() (v url.Values, err error) {
 
 type InsightPreviewParams struct {
 	// Object with required definition and reportContext, plus optional
-	// smoothingWindow, cumulative, and comparison. Chart view settings belong to saved
-	// reports. JSON-encode input in the REST query string; maximum 16384 bytes.
+	// smoothingWindow, cumulative, comparison, and breakdown. Chart view settings
+	// belong to saved reports. JSON-encode input in the REST query string; maximum
+	// 16384 bytes.
 	Input string `query:"input" api:"required" json:"-"`
 	paramObj
 }

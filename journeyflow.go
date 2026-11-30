@@ -145,11 +145,14 @@ func (r *JourneyFlowService) Capabilities(ctx context.Context, opts ...option.Re
 	return res, err
 }
 
-// Compute a saved Journey Flow result. Pass refresh=true to recompute instead of
-// serving a cached result for identical inputs. Requires expectedRevision and
-// permits an optional complete report context override. Reports selecting specific
-// sources also require source:view permission. Requires API-key scope or current
-// OAuth user permission: web-analytics:view
+// Compute a saved Journey Flow result. Requires expectedRevision and permits an
+// optional complete report context override. Pass `breakdown` to add per-value
+// segments after All traffic; nodes match across segments by `key`, not `id`. Pass
+// `comparison` to add a series for other dates; neither is saved. `topPathsLimit`
+// and `includeSamples=false` shrink large results. Results may be served from a
+// recent cache; pass refresh=true to recompute. Reports selecting specific sources
+// also require source:view permission. Requires API-key scope or current OAuth
+// user permission: web-analytics:view
 func (r *JourneyFlowService) Results(ctx context.Context, id string, query JourneyFlowResultsParams, opts ...option.RequestOption) (res *JourneyFlowResultsResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {
@@ -167,10 +170,12 @@ func (r *JourneyFlowService) Results(ctx context.Context, id string, query Journ
 
 // Export the saved Journey Flow as CSV with its effective scope, exact aggregate
 // counts, timing, graph and bounded Top Paths. Requires expectedRevision; display
-// limits and omitted path weight are included. The response contains the CSV
-// content and filename. Visitor and session samples are not included. Reports
-// selecting specific sources also require source:view permission. Requires API-key
-// scope or current OAuth user permission: web-analytics:view
+// limits and omitted path weight are included. Accepts the same `breakdown` and
+// `comparison` as the result route; rows then identify their period and segment.
+// The response contains the CSV content and filename. Visitor and session samples
+// are not included. Reports selecting specific sources also require source:view
+// permission. Requires API-key scope or current OAuth user permission:
+// web-analytics:view
 func (r *JourneyFlowService) Export(ctx context.Context, id string, query JourneyFlowExportParams, opts ...option.RequestOption) (res *JourneyFlowExportResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {
@@ -187,9 +192,10 @@ func (r *JourneyFlowService) Export(ctx context.Context, id string, query Journe
 }
 
 // Compute a bounded preview from a serialized Journey Flow definition, report
-// context, and view. Use GraphQL when the serialized input exceeds the HTTP URL
-// budget. Reports selecting specific sources also require source:view permission.
-// Requires API-key scope or current OAuth user permission: web-analytics:view
+// context, and view, optionally with a breakdown and comparison. Use GraphQL when
+// the serialized input exceeds the HTTP URL budget. Reports selecting specific
+// sources also require source:view permission. Requires API-key scope or current
+// OAuth user permission: web-analytics:view
 func (r *JourneyFlowService) Preview(ctx context.Context, query JourneyFlowPreviewParams, opts ...option.RequestOption) (res *JourneyFlowPreviewResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	path := "rest/v1/journey-flows/preview"
@@ -23008,20 +23014,27 @@ func (r *JourneyFlowDeleteResponse) UnmarshalJSON(data []byte) error {
 }
 
 type JourneyFlowCapabilitiesResponse struct {
-	DefinitionVersion        int64   `json:"definitionVersion" api:"required"`
-	MaxAlternativesPerAnchor int64   `json:"maxAlternativesPerAnchor" api:"required"`
-	MaxAnchors               int64   `json:"maxAnchors" api:"required"`
-	MaxBuckets               int64   `json:"maxBuckets" api:"required"`
-	MaxComparisons           int64   `json:"maxComparisons" api:"required"`
-	MaxExclusions            int64   `json:"maxExclusions" api:"required"`
-	MaxHeldProperties        int64   `json:"maxHeldProperties" api:"required"`
-	MaxHiddenMatchers        int64   `json:"maxHiddenMatchers" api:"required"`
-	MaxNodeExpansions        int64   `json:"maxNodeExpansions" api:"required"`
-	MaxPositions             int64   `json:"maxPositions" api:"required"`
-	MaxTopEventsPerPosition  int64   `json:"maxTopEventsPerPosition" api:"required"`
-	MaxTopPaths              int64   `json:"maxTopPaths" api:"required"`
-	MaxWindowMs              float64 `json:"maxWindowMs" api:"required"`
-	SampleLimitPerOutcome    int64   `json:"sampleLimitPerOutcome" api:"required"`
+	DefinitionVersion        int64 `json:"definitionVersion" api:"required"`
+	MaxAlternativesPerAnchor int64 `json:"maxAlternativesPerAnchor" api:"required"`
+	MaxAnchors               int64 `json:"maxAnchors" api:"required"`
+	// Largest accepted breakdown limit.
+	MaxBreakdownSegments int64 `json:"maxBreakdownSegments" api:"required"`
+	MaxBuckets           int64 `json:"maxBuckets" api:"required"`
+	// Always 0; use the comparison parameter instead.
+	MaxComparisons          int64   `json:"maxComparisons" api:"required"`
+	MaxExclusions           int64   `json:"maxExclusions" api:"required"`
+	MaxHeldProperties       int64   `json:"maxHeldProperties" api:"required"`
+	MaxHiddenMatchers       int64   `json:"maxHiddenMatchers" api:"required"`
+	MaxNodeExpansions       int64   `json:"maxNodeExpansions" api:"required"`
+	MaxPositions            int64   `json:"maxPositions" api:"required"`
+	MaxTopEventsPerPosition int64   `json:"maxTopEventsPerPosition" api:"required"`
+	MaxTopPaths             int64   `json:"maxTopPaths" api:"required"`
+	MaxWindowMs             float64 `json:"maxWindowMs" api:"required"`
+	SampleLimitPerOutcome   int64   `json:"sampleLimitPerOutcome" api:"required"`
+	// Accepted comparison kinds.
+	//
+	// Any of "previous_period", "previous_year", "custom".
+	SupportedComparisons []string `json:"supportedComparisons" api:"required"`
 	// Any of "UNIQUE", "TOTALS", "SESSIONS".
 	SupportedCounting []string `json:"supportedCounting" api:"required"`
 	// Any of "EVENT", "PAGE".
@@ -23033,22 +23046,24 @@ type JourneyFlowCapabilitiesResponse struct {
 	SupportedStepKinds []string `json:"supportedStepKinds" api:"required"`
 	// Any of "SANKEY", "TOP_PATHS".
 	SupportedVisualizations []string `json:"supportedVisualizations" api:"required"`
-	SupportsBreakdowns      bool     `json:"supportsBreakdowns" api:"required"`
-	SupportsCollapseRepeats bool     `json:"supportsCollapseRepeats" api:"required"`
-	SupportsComparisons     bool     `json:"supportsComparisons" api:"required"`
-	SupportsCsvExport       bool     `json:"supportsCsvExport" api:"required"`
-	SupportsDropOff         bool     `json:"supportsDropOff" api:"required"`
-	SupportsElapsedTime     bool     `json:"supportsElapsedTime" api:"required"`
-	SupportsExclusions      bool     `json:"supportsExclusions" api:"required"`
-	SupportsFocus           bool     `json:"supportsFocus" api:"required"`
-	SupportsHiddenEvents    bool     `json:"supportsHiddenEvents" api:"required"`
-	SupportsNodeExpansions  bool     `json:"supportsNodeExpansions" api:"required"`
-	SupportsNonUtcTimeZones bool     `json:"supportsNonUtcTimeZones" api:"required"`
-	SupportsOutcomeFocus    bool     `json:"supportsOutcomeFocus" api:"required"`
-	SupportsPropertyHolds   bool     `json:"supportsPropertyHolds" api:"required"`
-	SupportsReplaySamples   bool     `json:"supportsReplaySamples" api:"required"`
-	SupportsSampling        bool     `json:"supportsSampling" api:"required"`
-	SupportsTwoSidedGaps    bool     `json:"supportsTwoSidedGaps" api:"required"`
+	// Whether the breakdown parameter is available.
+	SupportsBreakdowns      bool `json:"supportsBreakdowns" api:"required"`
+	SupportsCollapseRepeats bool `json:"supportsCollapseRepeats" api:"required"`
+	// Whether the comparison parameter is available.
+	SupportsComparisons     bool `json:"supportsComparisons" api:"required"`
+	SupportsCsvExport       bool `json:"supportsCsvExport" api:"required"`
+	SupportsDropOff         bool `json:"supportsDropOff" api:"required"`
+	SupportsElapsedTime     bool `json:"supportsElapsedTime" api:"required"`
+	SupportsExclusions      bool `json:"supportsExclusions" api:"required"`
+	SupportsFocus           bool `json:"supportsFocus" api:"required"`
+	SupportsHiddenEvents    bool `json:"supportsHiddenEvents" api:"required"`
+	SupportsNodeExpansions  bool `json:"supportsNodeExpansions" api:"required"`
+	SupportsNonUtcTimeZones bool `json:"supportsNonUtcTimeZones" api:"required"`
+	SupportsOutcomeFocus    bool `json:"supportsOutcomeFocus" api:"required"`
+	SupportsPropertyHolds   bool `json:"supportsPropertyHolds" api:"required"`
+	SupportsReplaySamples   bool `json:"supportsReplaySamples" api:"required"`
+	SupportsSampling        bool `json:"supportsSampling" api:"required"`
+	SupportsTwoSidedGaps    bool `json:"supportsTwoSidedGaps" api:"required"`
 	// Any of "FIRST".
 	TotalsReentry JourneyFlowCapabilitiesResponseTotalsReentry `json:"totalsReentry" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -23056,6 +23071,7 @@ type JourneyFlowCapabilitiesResponse struct {
 		DefinitionVersion        respjson.Field
 		MaxAlternativesPerAnchor respjson.Field
 		MaxAnchors               respjson.Field
+		MaxBreakdownSegments     respjson.Field
 		MaxBuckets               respjson.Field
 		MaxComparisons           respjson.Field
 		MaxExclusions            respjson.Field
@@ -23067,6 +23083,7 @@ type JourneyFlowCapabilitiesResponse struct {
 		MaxTopPaths              respjson.Field
 		MaxWindowMs              respjson.Field
 		SampleLimitPerOutcome    respjson.Field
+		SupportedComparisons     respjson.Field
 		SupportedCounting        respjson.Field
 		SupportedMatcherKinds    respjson.Field
 		SupportedProviders       respjson.Field
@@ -23154,6 +23171,10 @@ type JourneyFlowResultsResponseEffectiveContext struct {
 	// Any of "FIRST", "BEST".
 	Reentry   string   `json:"reentry" api:"required"`
 	SourceIDs []string `json:"sourceIds" api:"required"`
+	// The requested breakdown; null without one.
+	Breakdown JourneyFlowResultsResponseEffectiveContextBreakdown `json:"breakdown" api:"nullable"`
+	// The compared dates; null without a comparison.
+	Comparison JourneyFlowResultsResponseEffectiveContextComparison `json:"comparison" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Comparisons        respjson.Field
@@ -23164,6 +23185,8 @@ type JourneyFlowResultsResponseEffectiveContext struct {
 		ExcludeBots        respjson.Field
 		Reentry            respjson.Field
 		SourceIDs          respjson.Field
+		Breakdown          respjson.Field
+		Comparison         respjson.Field
 		ExtraFields        map[string]respjson.Field
 		raw                string
 	} `json:"-"`
@@ -23485,21 +23508,68 @@ func (r *JourneyFlowResultsResponseEffectiveContextDateRange) UnmarshalJSON(data
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// The requested breakdown; null without one.
+type JourneyFlowResultsResponseEffectiveContextBreakdown struct {
+	AtAnchorID string                                                      `json:"atAnchorId" api:"required"`
+	Limit      int64                                                       `json:"limit" api:"required"`
+	Property   JourneyFlowResultsResponseEffectiveContextBreakdownProperty `json:"property" api:"required"`
+	StepNumber int64                                                       `json:"stepNumber" api:"required"`
+	Truncated  bool                                                        `json:"truncated" api:"required"`
+	// Distinct values seen.
+	ValueCount int64 `json:"valueCount" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		AtAnchorID  respjson.Field
+		Limit       respjson.Field
+		Property    respjson.Field
+		StepNumber  respjson.Field
+		Truncated   respjson.Field
+		ValueCount  respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r JourneyFlowResultsResponseEffectiveContextBreakdown) RawJSON() string { return r.JSON.raw }
+func (r *JourneyFlowResultsResponseEffectiveContextBreakdown) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type JourneyFlowResultsResponseEffectiveContextBreakdownProperty struct {
+	Property string `json:"property" api:"required"`
+	// Any of "string", "number", "boolean".
+	Type string   `json:"type" api:"required"`
+	Path []string `json:"path"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Property    respjson.Field
+		Type        respjson.Field
+		Path        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r JourneyFlowResultsResponseEffectiveContextBreakdownProperty) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *JourneyFlowResultsResponseEffectiveContextBreakdownProperty) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 type JourneyFlowResultsResponseExecution struct {
-	CacheHit    bool                                         `json:"cacheHit" api:"required"`
 	GeneratedAt string                                       `json:"generatedAt" api:"required"`
 	QueryID     string                                       `json:"queryId" api:"required" format:"uuid"`
 	Sampled     bool                                         `json:"sampled" api:"required"`
 	Warnings    []JourneyFlowResultsResponseExecutionWarning `json:"warnings" api:"required"`
-	CacheAgeMs  float64                                      `json:"cacheAgeMs" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		CacheHit    respjson.Field
 		GeneratedAt respjson.Field
 		QueryID     respjson.Field
 		Sampled     respjson.Field
 		Warnings    respjson.Field
-		CacheAgeMs  respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -23638,14 +23708,19 @@ func (r *JourneyFlowResultsResponseSamplesEntry) UnmarshalJSON(data []byte) erro
 }
 
 type JourneyFlowResultsResponseSeries struct {
+	// Period: '' for the selected dates, or the comparison kind (previous_period,
+	// previous_year, custom).
 	ID       string                                    `json:"id" api:"required"`
 	Label    string                                    `json:"label" api:"required"`
 	Segments []JourneyFlowResultsResponseSeriesSegment `json:"segments" api:"required"`
+	// The compared dates on a comparison series; null on the selected dates.
+	Comparison JourneyFlowResultsResponseSeriesComparison `json:"comparison" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID          respjson.Field
 		Label       respjson.Field
 		Segments    respjson.Field
+		Comparison  respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -23658,19 +23733,22 @@ func (r *JourneyFlowResultsResponseSeries) UnmarshalJSON(data []byte) error {
 }
 
 type JourneyFlowResultsResponseSeriesSegment struct {
-	ID                         string                                           `json:"id" api:"required"`
-	Columns                    []JourneyFlowResultsResponseSeriesSegmentColumn  `json:"columns" api:"required"`
-	CompletedCount             string                                           `json:"completedCount" api:"required"`
-	Edges                      []JourneyFlowResultsResponseSeriesSegmentEdge    `json:"edges" api:"required"`
-	EntryCount                 string                                           `json:"entryCount" api:"required"`
-	ExcludedCount              string                                           `json:"excludedCount" api:"required"`
-	Label                      string                                           `json:"label" api:"required"`
-	Nodes                      []JourneyFlowResultsResponseSeriesSegmentNode    `json:"nodes" api:"required"`
-	OmittedPathWeight          string                                           `json:"omittedPathWeight" api:"required"`
-	ReturnedPathWeight         string                                           `json:"returnedPathWeight" api:"required"`
-	TopPaths                   []JourneyFlowResultsResponseSeriesSegmentTopPath `json:"topPaths" api:"required"`
-	TotalPathCount             string                                           `json:"totalPathCount" api:"required"`
-	UnfocusedEntryCount        string                                           `json:"unfocusedEntryCount" api:"required"`
+	// '' for All traffic (always first), otherwise the breakdown segment key.
+	ID                  string                                           `json:"id" api:"required"`
+	Columns             []JourneyFlowResultsResponseSeriesSegmentColumn  `json:"columns" api:"required"`
+	CompletedCount      string                                           `json:"completedCount" api:"required"`
+	Edges               []JourneyFlowResultsResponseSeriesSegmentEdge    `json:"edges" api:"required"`
+	EntryCount          string                                           `json:"entryCount" api:"required"`
+	ExcludedCount       string                                           `json:"excludedCount" api:"required"`
+	Label               string                                           `json:"label" api:"required"`
+	Nodes               []JourneyFlowResultsResponseSeriesSegmentNode    `json:"nodes" api:"required"`
+	OmittedPathWeight   string                                           `json:"omittedPathWeight" api:"required"`
+	ReturnedPathWeight  string                                           `json:"returnedPathWeight" api:"required"`
+	TopPaths            []JourneyFlowResultsResponseSeriesSegmentTopPath `json:"topPaths" api:"required"`
+	TotalPathCount      string                                           `json:"totalPathCount" api:"required"`
+	UnfocusedEntryCount string                                           `json:"unfocusedEntryCount" api:"required"`
+	// The breakdown segment; null on All traffic.
+	Breakdown                  JourneyFlowResultsResponseSeriesSegmentBreakdown `json:"breakdown" api:"nullable"`
 	ObservationIncompleteCount string                                           `json:"observationIncompleteCount" api:"nullable"`
 	TimedOutCount              string                                           `json:"timedOutCount" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -23688,6 +23766,7 @@ type JourneyFlowResultsResponseSeriesSegment struct {
 		TopPaths                   respjson.Field
 		TotalPathCount             respjson.Field
 		UnfocusedEntryCount        respjson.Field
+		Breakdown                  respjson.Field
 		ObservationIncompleteCount respjson.Field
 		TimedOutCount              respjson.Field
 		ExtraFields                map[string]respjson.Field
@@ -23824,7 +23903,8 @@ type JourneyFlowResultsResponseSeriesSegmentNode struct {
 	AnchorID    string `json:"anchorId" api:"required"`
 	Count       string `json:"count" api:"required"`
 	Denominator string `json:"denominator" api:"required"`
-	Key         string `json:"key" api:"required"`
+	// Stable across segments and periods; id is not.
+	Key string `json:"key" api:"required"`
 	// Any of "ANCHOR", "EVENT", "PAGE", "TERMINAL", "OMITTED_STEPS", "OTHER_EVENTS".
 	Kind            string                                                     `json:"kind" api:"required"`
 	Matcher         JourneyFlowResultsResponseSeriesSegmentNodeMatcherUnion    `json:"matcher" api:"required"`
@@ -26667,6 +26747,56 @@ func (r *JourneyFlowResultsResponseSeriesSegmentTopPathStepPosition) UnmarshalJS
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// The breakdown segment; null on All traffic.
+type JourneyFlowResultsResponseSeriesSegmentBreakdown struct {
+	// Segment key: v:<value>, $other, or $none.
+	Key string `json:"key" api:"required"`
+	// Any of "value", "other", "not_set".
+	Kind  string `json:"kind" api:"required"`
+	Label string `json:"label" api:"required"`
+	Rank  int64  `json:"rank" api:"required"`
+	// Null for other and not_set.
+	Value string `json:"value" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Key         respjson.Field
+		Kind        respjson.Field
+		Label       respjson.Field
+		Rank        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r JourneyFlowResultsResponseSeriesSegmentBreakdown) RawJSON() string { return r.JSON.raw }
+func (r *JourneyFlowResultsResponseSeriesSegmentBreakdown) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The compared dates on a comparison series; null on the selected dates.
+type JourneyFlowResultsResponseSeriesComparison struct {
+	From time.Time `json:"from" api:"required" format:"date"`
+	// Any of "previous_period", "previous_year", "custom".
+	Kind string    `json:"kind" api:"required"`
+	To   time.Time `json:"to" api:"required" format:"date"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		From        respjson.Field
+		Kind        respjson.Field
+		To          respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r JourneyFlowResultsResponseSeriesComparison) RawJSON() string { return r.JSON.raw }
+func (r *JourneyFlowResultsResponseSeriesComparison) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 type JourneyFlowResultsResponseTiming struct {
 	Count string `json:"count" api:"required"`
 	// Any of "FORWARD", "BACKWARD".
@@ -26785,6 +26915,10 @@ type JourneyFlowPreviewResponseEffectiveContext struct {
 	// Any of "FIRST", "BEST".
 	Reentry   string   `json:"reentry" api:"required"`
 	SourceIDs []string `json:"sourceIds" api:"required"`
+	// The requested breakdown; null without one.
+	Breakdown JourneyFlowPreviewResponseEffectiveContextBreakdown `json:"breakdown" api:"nullable"`
+	// The compared dates; null without a comparison.
+	Comparison JourneyFlowPreviewResponseEffectiveContextComparison `json:"comparison" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Comparisons        respjson.Field
@@ -26795,6 +26929,8 @@ type JourneyFlowPreviewResponseEffectiveContext struct {
 		ExcludeBots        respjson.Field
 		Reentry            respjson.Field
 		SourceIDs          respjson.Field
+		Breakdown          respjson.Field
+		Comparison         respjson.Field
 		ExtraFields        map[string]respjson.Field
 		raw                string
 	} `json:"-"`
@@ -27116,21 +27252,68 @@ func (r *JourneyFlowPreviewResponseEffectiveContextDateRange) UnmarshalJSON(data
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// The requested breakdown; null without one.
+type JourneyFlowPreviewResponseEffectiveContextBreakdown struct {
+	AtAnchorID string                                                      `json:"atAnchorId" api:"required"`
+	Limit      int64                                                       `json:"limit" api:"required"`
+	Property   JourneyFlowPreviewResponseEffectiveContextBreakdownProperty `json:"property" api:"required"`
+	StepNumber int64                                                       `json:"stepNumber" api:"required"`
+	Truncated  bool                                                        `json:"truncated" api:"required"`
+	// Distinct values seen.
+	ValueCount int64 `json:"valueCount" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		AtAnchorID  respjson.Field
+		Limit       respjson.Field
+		Property    respjson.Field
+		StepNumber  respjson.Field
+		Truncated   respjson.Field
+		ValueCount  respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r JourneyFlowPreviewResponseEffectiveContextBreakdown) RawJSON() string { return r.JSON.raw }
+func (r *JourneyFlowPreviewResponseEffectiveContextBreakdown) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type JourneyFlowPreviewResponseEffectiveContextBreakdownProperty struct {
+	Property string `json:"property" api:"required"`
+	// Any of "string", "number", "boolean".
+	Type string   `json:"type" api:"required"`
+	Path []string `json:"path"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Property    respjson.Field
+		Type        respjson.Field
+		Path        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r JourneyFlowPreviewResponseEffectiveContextBreakdownProperty) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *JourneyFlowPreviewResponseEffectiveContextBreakdownProperty) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 type JourneyFlowPreviewResponseExecution struct {
-	CacheHit    bool                                         `json:"cacheHit" api:"required"`
 	GeneratedAt string                                       `json:"generatedAt" api:"required"`
 	QueryID     string                                       `json:"queryId" api:"required" format:"uuid"`
 	Sampled     bool                                         `json:"sampled" api:"required"`
 	Warnings    []JourneyFlowPreviewResponseExecutionWarning `json:"warnings" api:"required"`
-	CacheAgeMs  float64                                      `json:"cacheAgeMs" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		CacheHit    respjson.Field
 		GeneratedAt respjson.Field
 		QueryID     respjson.Field
 		Sampled     respjson.Field
 		Warnings    respjson.Field
-		CacheAgeMs  respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -27269,14 +27452,19 @@ func (r *JourneyFlowPreviewResponseSamplesEntry) UnmarshalJSON(data []byte) erro
 }
 
 type JourneyFlowPreviewResponseSeries struct {
+	// Period: '' for the selected dates, or the comparison kind (previous_period,
+	// previous_year, custom).
 	ID       string                                    `json:"id" api:"required"`
 	Label    string                                    `json:"label" api:"required"`
 	Segments []JourneyFlowPreviewResponseSeriesSegment `json:"segments" api:"required"`
+	// The compared dates on a comparison series; null on the selected dates.
+	Comparison JourneyFlowPreviewResponseSeriesComparison `json:"comparison" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID          respjson.Field
 		Label       respjson.Field
 		Segments    respjson.Field
+		Comparison  respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -27289,19 +27477,22 @@ func (r *JourneyFlowPreviewResponseSeries) UnmarshalJSON(data []byte) error {
 }
 
 type JourneyFlowPreviewResponseSeriesSegment struct {
-	ID                         string                                           `json:"id" api:"required"`
-	Columns                    []JourneyFlowPreviewResponseSeriesSegmentColumn  `json:"columns" api:"required"`
-	CompletedCount             string                                           `json:"completedCount" api:"required"`
-	Edges                      []JourneyFlowPreviewResponseSeriesSegmentEdge    `json:"edges" api:"required"`
-	EntryCount                 string                                           `json:"entryCount" api:"required"`
-	ExcludedCount              string                                           `json:"excludedCount" api:"required"`
-	Label                      string                                           `json:"label" api:"required"`
-	Nodes                      []JourneyFlowPreviewResponseSeriesSegmentNode    `json:"nodes" api:"required"`
-	OmittedPathWeight          string                                           `json:"omittedPathWeight" api:"required"`
-	ReturnedPathWeight         string                                           `json:"returnedPathWeight" api:"required"`
-	TopPaths                   []JourneyFlowPreviewResponseSeriesSegmentTopPath `json:"topPaths" api:"required"`
-	TotalPathCount             string                                           `json:"totalPathCount" api:"required"`
-	UnfocusedEntryCount        string                                           `json:"unfocusedEntryCount" api:"required"`
+	// '' for All traffic (always first), otherwise the breakdown segment key.
+	ID                  string                                           `json:"id" api:"required"`
+	Columns             []JourneyFlowPreviewResponseSeriesSegmentColumn  `json:"columns" api:"required"`
+	CompletedCount      string                                           `json:"completedCount" api:"required"`
+	Edges               []JourneyFlowPreviewResponseSeriesSegmentEdge    `json:"edges" api:"required"`
+	EntryCount          string                                           `json:"entryCount" api:"required"`
+	ExcludedCount       string                                           `json:"excludedCount" api:"required"`
+	Label               string                                           `json:"label" api:"required"`
+	Nodes               []JourneyFlowPreviewResponseSeriesSegmentNode    `json:"nodes" api:"required"`
+	OmittedPathWeight   string                                           `json:"omittedPathWeight" api:"required"`
+	ReturnedPathWeight  string                                           `json:"returnedPathWeight" api:"required"`
+	TopPaths            []JourneyFlowPreviewResponseSeriesSegmentTopPath `json:"topPaths" api:"required"`
+	TotalPathCount      string                                           `json:"totalPathCount" api:"required"`
+	UnfocusedEntryCount string                                           `json:"unfocusedEntryCount" api:"required"`
+	// The breakdown segment; null on All traffic.
+	Breakdown                  JourneyFlowPreviewResponseSeriesSegmentBreakdown `json:"breakdown" api:"nullable"`
 	ObservationIncompleteCount string                                           `json:"observationIncompleteCount" api:"nullable"`
 	TimedOutCount              string                                           `json:"timedOutCount" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -27319,6 +27510,7 @@ type JourneyFlowPreviewResponseSeriesSegment struct {
 		TopPaths                   respjson.Field
 		TotalPathCount             respjson.Field
 		UnfocusedEntryCount        respjson.Field
+		Breakdown                  respjson.Field
 		ObservationIncompleteCount respjson.Field
 		TimedOutCount              respjson.Field
 		ExtraFields                map[string]respjson.Field
@@ -27455,7 +27647,8 @@ type JourneyFlowPreviewResponseSeriesSegmentNode struct {
 	AnchorID    string `json:"anchorId" api:"required"`
 	Count       string `json:"count" api:"required"`
 	Denominator string `json:"denominator" api:"required"`
-	Key         string `json:"key" api:"required"`
+	// Stable across segments and periods; id is not.
+	Key string `json:"key" api:"required"`
 	// Any of "ANCHOR", "EVENT", "PAGE", "TERMINAL", "OMITTED_STEPS", "OTHER_EVENTS".
 	Kind            string                                                     `json:"kind" api:"required"`
 	Matcher         JourneyFlowPreviewResponseSeriesSegmentNodeMatcherUnion    `json:"matcher" api:"required"`
@@ -30295,6 +30488,56 @@ func (r JourneyFlowPreviewResponseSeriesSegmentTopPathStepPosition) RawJSON() st
 	return r.JSON.raw
 }
 func (r *JourneyFlowPreviewResponseSeriesSegmentTopPathStepPosition) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The breakdown segment; null on All traffic.
+type JourneyFlowPreviewResponseSeriesSegmentBreakdown struct {
+	// Segment key: v:<value>, $other, or $none.
+	Key string `json:"key" api:"required"`
+	// Any of "value", "other", "not_set".
+	Kind  string `json:"kind" api:"required"`
+	Label string `json:"label" api:"required"`
+	Rank  int64  `json:"rank" api:"required"`
+	// Null for other and not_set.
+	Value string `json:"value" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Key         respjson.Field
+		Kind        respjson.Field
+		Label       respjson.Field
+		Rank        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r JourneyFlowPreviewResponseSeriesSegmentBreakdown) RawJSON() string { return r.JSON.raw }
+func (r *JourneyFlowPreviewResponseSeriesSegmentBreakdown) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The compared dates on a comparison series; null on the selected dates.
+type JourneyFlowPreviewResponseSeriesComparison struct {
+	From time.Time `json:"from" api:"required" format:"date"`
+	// Any of "previous_period", "previous_year", "custom".
+	Kind string    `json:"kind" api:"required"`
+	To   time.Time `json:"to" api:"required" format:"date"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		From        respjson.Field
+		Kind        respjson.Field
+		To          respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r JourneyFlowPreviewResponseSeriesComparison) RawJSON() string { return r.JSON.raw }
+func (r *JourneyFlowPreviewResponseSeriesComparison) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -36433,10 +36676,25 @@ type JourneyFlowResultsParams struct {
 	// Revision returned by get/list or the last write. A stale revision returns 409;
 	// reload before retrying.
 	ExpectedRevision string `query:"expectedRevision" api:"required" format:"uuid" json:"-"`
+	// Split results by a property. JSON object
+	// {property:{property,path?,type},limit?}. type is string, number or boolean;
+	// limit is 1–10 (default 5). Properties come from GET
+	// /rest/v1/analytics/query-catalog. Optional atAnchorId names the anchor whose
+	// event supplies the value. Example:
+	// {"property":{"property":"session.device_type","type":"string"},"atAnchorId":"<anchor id>"}
+	Breakdown param.Opt[string] `query:"breakdown,omitzero" json:"-"`
+	// Compare with another range of the same length. JSON object {kind,from?}: kind is
+	// previous_period, previous_year or custom; custom requires from (YYYY-MM-DD).
+	// Example: {"kind":"previous_period"}
+	Comparison param.Opt[string] `query:"comparison,omitzero" json:"-"`
+	// Include sample visitor and session IDs; defaults to true.
+	IncludeSamples param.Opt[bool] `query:"includeSamples,omitzero" json:"-"`
 	// Recompute instead of serving a cached result for identical inputs.
 	Refresh param.Opt[bool] `query:"refresh,omitzero" json:"-"`
 	// Complete report context override; JSON-encoded in the REST query string.
 	ReportContextOverride param.Opt[string] `query:"reportContextOverride,omitzero" json:"-"`
+	// Top paths per segment, at most the saved view's topPaths.
+	TopPathsLimit param.Opt[float64] `query:"topPathsLimit,omitzero" json:"-"`
 	paramObj
 }
 
@@ -36453,10 +36711,25 @@ type JourneyFlowExportParams struct {
 	// Revision returned by get/list or the last write. A stale revision returns 409;
 	// reload before retrying.
 	ExpectedRevision string `query:"expectedRevision" api:"required" format:"uuid" json:"-"`
+	// Split results by a property. JSON object
+	// {property:{property,path?,type},limit?}. type is string, number or boolean;
+	// limit is 1–10 (default 5). Properties come from GET
+	// /rest/v1/analytics/query-catalog. Optional atAnchorId names the anchor whose
+	// event supplies the value. Example:
+	// {"property":{"property":"session.device_type","type":"string"},"atAnchorId":"<anchor id>"}
+	Breakdown param.Opt[string] `query:"breakdown,omitzero" json:"-"`
+	// Compare with another range of the same length. JSON object {kind,from?}: kind is
+	// previous_period, previous_year or custom; custom requires from (YYYY-MM-DD).
+	// Example: {"kind":"previous_period"}
+	Comparison param.Opt[string] `query:"comparison,omitzero" json:"-"`
+	// Include sample visitor and session IDs; defaults to true.
+	IncludeSamples param.Opt[bool] `query:"includeSamples,omitzero" json:"-"`
 	// Recompute instead of serving a cached result for identical inputs.
 	Refresh param.Opt[bool] `query:"refresh,omitzero" json:"-"`
 	// Complete report context override; JSON-encoded in the REST query string.
 	ReportContextOverride param.Opt[string] `query:"reportContextOverride,omitzero" json:"-"`
+	// Top paths per segment, at most the saved view's topPaths.
+	TopPathsLimit param.Opt[float64] `query:"topPathsLimit,omitzero" json:"-"`
 	paramObj
 }
 
@@ -36470,8 +36743,9 @@ func (r JourneyFlowExportParams) URLQuery() (v url.Values, err error) {
 }
 
 type JourneyFlowPreviewParams struct {
-	// Object with required definition, reportContext, and view, plus optional refresh.
-	// JSON-encode input in the REST query string; maximum 16384 bytes.
+	// Object with required definition, reportContext, and view, plus optional refresh,
+	// breakdown, and comparison. JSON-encode input in the REST query string; maximum
+	// 16384 bytes.
 	Input string `query:"input" api:"required" json:"-"`
 	paramObj
 }
