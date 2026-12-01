@@ -59,6 +59,7 @@ type Client struct {
 	ReportBranding             ReportBrandingService
 	AttributionReports         AttributionReportService
 	QueryEvents                QueryEventService
+	QueryDispatches            QueryDispatchService
 	QueryVisitors              QueryVisitorService
 	Insights                   InsightService
 	JourneyFlows               JourneyFlowService
@@ -136,6 +137,7 @@ func NewClient(opts ...option.RequestOption) (r Client) {
 	r.ReportBranding = NewReportBrandingService(opts...)
 	r.AttributionReports = NewAttributionReportService(opts...)
 	r.QueryEvents = NewQueryEventService(opts...)
+	r.QueryDispatches = NewQueryDispatchService(opts...)
 	r.QueryVisitors = NewQueryVisitorService(opts...)
 	r.Insights = NewInsightService(opts...)
 	r.JourneyFlows = NewJourneyFlowService(opts...)
