@@ -887,7 +887,7 @@ type TestEventNewParams struct {
 	VisitorID param.Opt[string] `json:"visitorId,omitzero"`
 	// Known context properties used by ingest and destination mappings. Use
 	// current_url for the page URL. Unknown properties are ignored.
-	DefaultProperties any `json:"defaultProperties,omitzero"`
+	DefaultProperties TestEventNewParamsDefaultProperties `json:"defaultProperties,omitzero"`
 	// Event-level properties available to destination mappings.
 	EventProperties map[string]TestEventNewParamsEventPropertyUnion `json:"eventProperties,omitzero"`
 	// Person-level properties available to destination mappings.
@@ -900,6 +900,255 @@ func (r TestEventNewParams) MarshalJSON() (data []byte, err error) {
 	return param.MarshalObject(r, (*shadow)(&r))
 }
 func (r *TestEventNewParams) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Known context properties used by ingest and destination mappings. Use
+// current_url for the page URL. Unknown properties are ignored.
+type TestEventNewParamsDefaultProperties struct {
+	// The Everflow affiliate Click (Transaction) ID, captured from the
+	// `_ef_transaction_id` URL parameter. Ex: ef_click_abc123
+	EfTransactionID param.Opt[string] `json:"_ef_transaction_id,omitzero"`
+	// The total time in milliseconds this tab has been visible since the page loaded
+	ActiveDuration param.Opt[float64] `json:"activeDuration,omitzero"`
+	// The ad id detected in the session. This is set by the web sdk automatically.
+	AdID param.Opt[string] `json:"ad_id,omitzero"`
+	// The platform ad id resolved by the Ours server for this event. Ex: 120212
+	AdTouchAdID param.Opt[string] `json:"ad_touch_ad_id,omitzero"`
+	// The platform ad set or ad group id resolved by the Ours server for this event.
+	// Ex: 120211
+	AdTouchAdsetID param.Opt[string] `json:"ad_touch_adset_id,omitzero"`
+	// The platform campaign id resolved by the Ours server for this event. Ex: 120210
+	AdTouchCampaignID param.Opt[string] `json:"ad_touch_campaign_id,omitzero"`
+	// The ad platform resolved by the Ours server from the ad tag, ad ids, and click
+	// ids on this event. Ex: meta, google
+	AdTouchPlatform param.Opt[string] `json:"ad_touch_platform,omitzero"`
+	// Which signal the Ours server used to resolve the ad touch: ours_ad, url_ids,
+	// gad_campaignid, utm_id, or click_id.
+	AdTouchSource param.Opt[string] `json:"ad_touch_source,omitzero"`
+	// The AdRoll Click ID (adct) from the landing URL. Ex: adct123
+	Adct param.Opt[string] `json:"adct,omitzero"`
+	// The Admitad (Mitgo) affiliate Click ID. Ex: admitad_uid_abc123
+	AdmitadUid param.Opt[string] `json:"admitad_uid,omitzero"`
+	// The adset id detected in the session. This is set by the web sdk automatically.
+	AdsetID param.Opt[string] `json:"adset_id,omitzero"`
+	// The raw Affiliatly tracking cookie value (affiliatly_v3), set by the Affiliatly
+	// script when a visitor lands from an affiliate link. Web-only. Ex:
+	// id_hash=abc&id_user=123&aff_uid=45
+	AffiliatlyV3 param.Opt[string] `json:"affiliatly_v3,omitzero"`
+	// The AppLovin alart query parameter. Ex: alart123
+	Alart param.Opt[string] `json:"alart,omitzero"`
+	// The AppLovin aleid query parameter. Ex: aleid123
+	Aleid param.Opt[string] `json:"aleid,omitzero"`
+	// The AppLovin pixel cookie value (\_axwrt). Web-only.
+	Axwrt param.Opt[string] `json:"axwrt,omitzero"`
+	// The Basis DSP Click ID. Ex: basis_cid123
+	BasisCid param.Opt[string] `json:"basis_cid,omitzero"`
+	// The Beeswax (FreeWheel Buyer Cloud) auction ID, captured from the
+	// `{{AUCTION_ID}}` macro on creative click URLs. Ex: bx-auc-abc123
+	BeeswaxAuctionID param.Opt[string] `json:"beeswax_auction_id,omitzero"`
+	// The language of the browser, lowercased. Ex: en-us
+	BrowserLanguage param.Opt[string] `json:"browser_language,omitzero"`
+	// The name of the browser. Ex: Chrome
+	BrowserName param.Opt[string] `json:"browser_name,omitzero"`
+	// The version of the browser. Ex: 114.0
+	BrowserVersion param.Opt[string] `json:"browser_version,omitzero"`
+	// The campaign id detected in the session. This is set by the web sdk
+	// automatically.
+	CampaignID param.Opt[string] `json:"campaign_id,omitzero"`
+	// The Click ID. Ex: clickid123
+	Clickid param.Opt[string] `json:"clickid,omitzero"`
+	// The Generic Click ID. Ex: clid123
+	Clid param.Opt[string] `json:"clid,omitzero"`
+	// The architecture of the CPU. Ex: amd64
+	CPUArchitecture param.Opt[string] `json:"cpu_architecture,omitzero"`
+	// The full url (including query params) of the current page
+	CurrentURL param.Opt[string] `json:"current_url,omitzero"`
+	// The DoubleClick Click ID. Ex: dclid123
+	Dclid param.Opt[string] `json:"dclid,omitzero"`
+	// The model of the device. Ex: iPhone
+	DeviceModel param.Opt[string] `json:"device_model,omitzero"`
+	// The type of device the user is using. Ex: mobile
+	DeviceType param.Opt[string] `json:"device_type,omitzero"`
+	// The vendor of the device. Ex: Apple
+	DeviceVendor param.Opt[string] `json:"device_vendor,omitzero"`
+	// The time in milliseconds since the previous event on this page, or since the web
+	// SDK loaded for the first event. Restarts when a hidden tab becomes visible
+	// again.
+	Duration param.Opt[float64] `json:"duration,omitzero"`
+	// The browser's encoding. Ex: UTF-8
+	Encoding param.Opt[string] `json:"encoding,omitzero"`
+	// The name of the browser engine. Ex: Blink
+	EngineName param.Opt[string] `json:"engine_name,omitzero"`
+	// The version of the browser engine. Ex: 114.0
+	EngineVersion param.Opt[string] `json:"engine_version,omitzero"`
+	// The Pinterest Click ID. Ex: epik456
+	Epik param.Opt[string] `json:"epik,omitzero"`
+	// Facebook Click ID with prefix format for Conversions API tracking. Ex:
+	// fb.1.1554763741205.AbCdEfGhIjKlMnOpQrStUvWxYz1234567890
+	Fbc param.Opt[string] `json:"fbc,omitzero"`
+	// Raw Facebook Click ID query parameter without prefix from ad clicks. Ex:
+	// AbCdEfGhIjKlMnOpQrStUvWxYz1234567890
+	Fbclid param.Opt[string] `json:"fbclid,omitzero"`
+	// Facebook Browser ID parameter for identifying browsers and attributing events.
+	// Ex: fb.1.1554763741205.1098115397
+	Fbp param.Opt[string] `json:"fbp,omitzero"`
+	// Deprecated
+	Fv param.Opt[bool] `json:"fv,omitzero"`
+	// The Google Ads campaign id that Google auto-tagging appends to ad clicks. Ex:
+	// 21780011223
+	GadCampaignid param.Opt[string] `json:"gad_campaignid,omitzero"`
+	// The Google Ad Source. Ex: google
+	GadSource param.Opt[string] `json:"gad_source,omitzero"`
+	// The Google Braid ID. Ex: gbraid123
+	Gbraid param.Opt[string] `json:"gbraid,omitzero"`
+	// The Growth Channel tracking ID, captured from the `gc_ref_id` URL parameter.
+	// Advertisers add `?gc_ref_id={TRACKING_ID}` to their Growth Channel landing URLs.
+	// Sent as `ref_id` on Growth Channel postbacks. Ex: gc_ref_abc123
+	GcRefID param.Opt[string] `json:"gc_ref_id,omitzero"`
+	// The Google Click ID. Ex: gclid123
+	Gclid param.Opt[string] `json:"gclid,omitzero"`
+	// The Gravity attribution ID, captured from the `graid` URL parameter on the
+	// landing page. Gravity resolves it to the campaign, publisher, and ad IDs
+	// server-side. Ex: graid-abc123
+	Graid param.Opt[string] `json:"graid,omitzero"`
+	// The Gravity click ID, captured from the `grclid` URL parameter that Gravity
+	// (trygravity.com) appends to ad click-through URLs on the landing page. Ex:
+	// grclid-abc123
+	Grclid param.Opt[string] `json:"grclid,omitzero"`
+	// The host of the current page. Ex: example.com
+	Host param.Opt[string] `json:"host,omitzero"`
+	// Whether the user is in an iframe. Ex: true
+	Iframe param.Opt[bool] `json:"iframe,omitzero"`
+	// The Impact Click ID reference. Ex: im_ref123
+	ImRef param.Opt[string] `json:"im_ref,omitzero"`
+	// The IP address of the user. Ex: 127.0.0.1
+	IP param.Opt[string] `json:"ip,omitzero"`
+	// The Impact Click ID. Ex: irclickid123
+	Irclickid param.Opt[string] `json:"irclickid,omitzero"`
+	// Whether we have detected that the user is a bot. This is set automatically by
+	// the Ours server primarily for events tracked through the web SDK.
+	IsBot param.Opt[bool] `json:"is_bot,omitzero"`
+	// The Katalys offer ID. The Web SDK stores the `offer_id` landing-page parameter
+	// under this name only when the link also carries `publisher_id`. Ex: 1001
+	KatalysOfferID param.Opt[string] `json:"katalys_offer_id,omitzero"`
+	// The Katalys publisher (affiliate) ID, captured from the `publisher_id`
+	// landing-page parameter on Katalys links. Sent to Katalys as `aff_id`. Ex: 2002
+	KatalysPublisherID param.Opt[string] `json:"katalys_publisher_id,omitzero"`
+	// The Katalys click (transaction) ID. The Web SDK stores the `transaction_id`
+	// landing-page parameter under this name only when the link also carries
+	// `publisher_id`, so another network's `transaction_id` is not captured. Ex:
+	// ka_tx_abc123
+	KatalysTransactionID param.Opt[string] `json:"katalys_transaction_id,omitzero"`
+	// The LinkedIn Click ID. Ex: li_fat_id123
+	LiFatID param.Opt[string] `json:"li_fat_id,omitzero"`
+	// The Microsoft Click ID. Ex: msclkid123
+	Msclkid param.Opt[string] `json:"msclkid,omitzero"`
+	// The NextDoor Click ID. Ex: ndclid123
+	Ndclid param.Opt[string] `json:"ndclid,omitzero"`
+	// Deprecated
+	NewS param.Opt[bool] `json:"new_s,omitzero"`
+	// The Outbrain click ID, captured from the `ob_click_id` URL parameter (Outbrain
+	// `{{ob_click_id}}` macro) on the landing page. Ex: ob_click_abc123
+	ObClickID param.Opt[string] `json:"ob_click_id,omitzero"`
+	// The OpenAI Ads privacy-preserving reference, captured from the `oppref` URL
+	// parameter on landing pages (the OpenAI Pixel also stores it in a `__oppref`
+	// cookie). Sent to OpenAI Ads on Conversions API events for attribution. Ex:
+	// oppref_abc
+	Oppref param.Opt[string] `json:"oppref,omitzero"`
+	// The name of the operating system. Ex: Windows
+	OsName param.Opt[string] `json:"os_name,omitzero"`
+	// The version of the operating system. Ex: 10.0
+	OsVersion param.Opt[string] `json:"os_version,omitzero"`
+	// The Ours ad tag from the ours_ad query parameter, as platform.campaign.adset.ad.
+	// Ex: meta.120210.120211.120212
+	OursAd param.Opt[string] `json:"ours_ad,omitzero"`
+	// A random set of numbers for the page load
+	PageHash param.Opt[float64] `json:"page_hash,omitzero"`
+	// The pathname of the current page. Ex: /home
+	Pathname param.Opt[string] `json:"pathname,omitzero"`
+	// The Quora Click ID. Ex: qclid123
+	Qclid param.Opt[string] `json:"qclid,omitzero"`
+	// The Reddit Click ID. Ex: rdt_cid123
+	RdtCid param.Opt[string] `json:"rdt_cid,omitzero"`
+	// The time an Ours server received the event, in ISO 8601 UTC
+	ReceivedAt param.Opt[string] `json:"received_at,omitzero"`
+	// The referrer URL of the current page
+	Referrer param.Opt[string] `json:"referrer,omitzero"`
+	// The referring domain of the current page
+	ReferringDomain param.Opt[string] `json:"referring_domain,omitzero"`
+	// The Renshu click ID. The Web SDK stores the `uid` landing-page parameter under
+	// this name. Sent as `uid` on Renshu postbacks. Ex: rs_click_abc123
+	RenshuUid param.Opt[string] `json:"renshu_uid,omitzero"`
+	// The StackAdapt Tracking ID. Ex: sacid123
+	Sacid param.Opt[string] `json:"sacid,omitzero"`
+	// The Snapchat Click ID. Ex: sccid123
+	Sccid param.Opt[string] `json:"sccid,omitzero"`
+	// The height of the screen. Ex: 1080
+	ScreenHeight param.Opt[float64] `json:"screen_height,omitzero"`
+	// The width of the screen. Ex: 1920
+	ScreenWidth param.Opt[float64] `json:"screen_width,omitzero"`
+	// The number of sessions the user has had. Ex: 3
+	SessionCount param.Opt[float64] `json:"sessionCount,omitzero"`
+	// The session ID as assigned automatically by the web SDK. This is required for
+	// session replay
+	Sid param.Opt[string] `json:"sid,omitzero"`
+	// The screen resolution as width x height in pixels. Ex: 1920x1080
+	Sr param.Opt[string] `json:"sr,omitzero"`
+	// The title of the current page
+	Title param.Opt[string] `json:"title,omitzero"`
+	// The TikTok Click ID. Ex: ttclid123
+	Ttclid param.Opt[string] `json:"ttclid,omitzero"`
+	// The Trade Desk impression ID, captured from a configured ttd_impression_id URL
+	// parameter using the %%TTD_IMPRESSIONID%% creative macro. Sent as imp on
+	// conversions.
+	TtdImpressionID param.Opt[string] `json:"ttd_impression_id,omitzero"`
+	// The Twitter Click ID. Ex: twclid123
+	Twclid param.Opt[string] `json:"twclid,omitzero"`
+	// The browser brands and full versions from User-Agent Client Hints, as
+	// brand;version pairs separated by |.
+	Uafvl param.Opt[string] `json:"uafvl,omitzero"`
+	// The user agent of the browser
+	UserAgent param.Opt[string] `json:"user_agent,omitzero"`
+	// The UTM Campaign. The web SDK automatically captures this from the query params.
+	UtmCampaign param.Opt[string] `json:"utm_campaign,omitzero"`
+	// The UTM Content. The web SDK automatically captures this from the query params.
+	UtmContent param.Opt[string] `json:"utm_content,omitzero"`
+	// The UTM ID. The web SDK automatically captures this from the query params.
+	UtmID param.Opt[string] `json:"utm_id,omitzero"`
+	// The UTM Medium. The web SDK automatically captures this from the query params.
+	UtmMedium param.Opt[string] `json:"utm_medium,omitzero"`
+	// The UTM Name. The web SDK automatically captures this from the query params.
+	UtmName param.Opt[string] `json:"utm_name,omitzero"`
+	// The UTM Source. The web SDK automatically captures this from the query params.
+	UtmSource param.Opt[string] `json:"utm_source,omitzero"`
+	// The UTM Term. The web SDK automatically captures this from the query params.
+	UtmTerm param.Opt[string] `json:"utm_term,omitzero"`
+	// The SDK version (e.g., web SDK or ingest-sdk-\* via generated SDK headers)
+	Version param.Opt[string] `json:"version,omitzero"`
+	// The Viant (Adelphic) Click ID, captured from the `viant_click_id` URL parameter
+	// (Viant `${ADELPHIC_CLICKID}` macro). Sent as `xid` on Viant postbacks. Ex:
+	// viant_click_abc123
+	ViantClickID param.Opt[string] `json:"viant_click_id,omitzero"`
+	// The Viant (Adelphic) Impression ID, captured from the `viant_impression_id` URL
+	// parameter (Viant `${ADELPHIC_IMPRESSIONID}` macro). Sent as `imp_id` on Viant
+	// postbacks for post-view attribution. Ex: viant_imp_abc123
+	ViantImpressionID param.Opt[string] `json:"viant_impression_id,omitzero"`
+	// The WBRAID Identifier. The web SDK automatically captures this from the query
+	// params.
+	Wbraid param.Opt[string] `json:"wbraid,omitzero"`
+	// Whether the user is in a webview. Ex: true
+	Webview param.Opt[bool] `json:"webview,omitzero"`
+	// The Yelp Click ID from the landing URL, sent unchanged and unhashed.
+	Ylpcid param.Opt[string] `json:"ylpcid,omitzero"`
+	paramObj
+}
+
+func (r TestEventNewParamsDefaultProperties) MarshalJSON() (data []byte, err error) {
+	type shadow TestEventNewParamsDefaultProperties
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *TestEventNewParamsDefaultProperties) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
