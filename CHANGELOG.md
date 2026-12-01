@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.24.0 (2026-12-01)
+
+Full Changelog: [v2.23.0...v2.24.0](https://github.com/with-ours/platform-sdk-go/compare/v2.23.0...v2.24.0)
+
+### Features
+
+* **api:** API update.
 ## 2.23.0 (2026-11-30)
 
 Full Changelog: [v2.22.0...v2.23.0](https://github.com/with-ours/platform-sdk-go/compare/v2.22.0...v2.23.0)
