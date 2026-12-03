@@ -61,6 +61,7 @@ type Client struct {
 	QueryEvents                QueryEventService
 	QueryDispatches            QueryDispatchService
 	QueryVisitors              QueryVisitorService
+	VisitorProfiles            VisitorProfileService
 	Insights                   InsightService
 	JourneyFlows               JourneyFlowService
 	TestEvents                 TestEventService
@@ -139,6 +140,7 @@ func NewClient(opts ...option.RequestOption) (r Client) {
 	r.QueryEvents = NewQueryEventService(opts...)
 	r.QueryDispatches = NewQueryDispatchService(opts...)
 	r.QueryVisitors = NewQueryVisitorService(opts...)
+	r.VisitorProfiles = NewVisitorProfileService(opts...)
 	r.Insights = NewInsightService(opts...)
 	r.JourneyFlows = NewJourneyFlowService(opts...)
 	r.TestEvents = NewTestEventService(opts...)
