@@ -1253,10 +1253,12 @@ type WebScannerFindingsResponse struct {
 	// True when more findings are available beyond the current window.
 	HasMore bool `json:"hasMore" api:"required"`
 	// Third-party trackers seen on the run. `coveredByCmp` is true when the host is
-	// already mapped to a CMP consent service; `risk` is high/medium/low/unknown.
-	// Hosts that are neither covered nor matched by a suppression rule are the ones
-	// that need a triage decision — clear them by adding the host to a CMP consent
-	// service or creating a suppression rule (POST /rest/v1/web-scanner-rules).
+	// already mapped to a CMP consent service, and `coveredByCategory` names the
+	// consent category of that service (for example `necessary`); `risk` is
+	// high/medium/low/unknown. Hosts that are neither covered nor matched by a
+	// suppression rule are the ones that need a triage decision — clear them by adding
+	// the host to a CMP consent service or creating a suppression rule (POST
+	// /rest/v1/web-scanner-rules).
 	Items []WebScannerFindingsResponseItem `json:"items" api:"required"`
 	// Total number of findings in the run.
 	Total int64 `json:"total" api:"required"`
@@ -1287,6 +1289,7 @@ type WebScannerFindingsResponseItem struct {
 	URLs                 []string                               `json:"urls" api:"required"`
 	Category             string                                 `json:"category" api:"nullable"`
 	Cookies              []WebScannerFindingsResponseItemCookie `json:"cookies" api:"nullable"`
+	CoveredByCategory    string                                 `json:"coveredByCategory" api:"nullable"`
 	CoveredByVendorLabel string                                 `json:"coveredByVendorLabel" api:"nullable"`
 	DataFlow             WebScannerFindingsResponseItemDataFlow `json:"dataFlow" api:"nullable"`
 	DisplayName          string                                 `json:"displayName" api:"nullable"`
@@ -1301,6 +1304,7 @@ type WebScannerFindingsResponseItem struct {
 		URLs                 respjson.Field
 		Category             respjson.Field
 		Cookies              respjson.Field
+		CoveredByCategory    respjson.Field
 		CoveredByVendorLabel respjson.Field
 		DataFlow             respjson.Field
 		DisplayName          respjson.Field
@@ -1710,6 +1714,7 @@ type WebScannerSummaryResponseTopUncoveredHost struct {
 	URLs                 []string                                          `json:"urls" api:"required"`
 	Category             string                                            `json:"category" api:"nullable"`
 	Cookies              []WebScannerSummaryResponseTopUncoveredHostCookie `json:"cookies" api:"nullable"`
+	CoveredByCategory    string                                            `json:"coveredByCategory" api:"nullable"`
 	CoveredByVendorLabel string                                            `json:"coveredByVendorLabel" api:"nullable"`
 	DataFlow             WebScannerSummaryResponseTopUncoveredHostDataFlow `json:"dataFlow" api:"nullable"`
 	DisplayName          string                                            `json:"displayName" api:"nullable"`
@@ -1724,6 +1729,7 @@ type WebScannerSummaryResponseTopUncoveredHost struct {
 		URLs                 respjson.Field
 		Category             respjson.Field
 		Cookies              respjson.Field
+		CoveredByCategory    respjson.Field
 		CoveredByVendorLabel respjson.Field
 		DataFlow             respjson.Field
 		DisplayName          respjson.Field

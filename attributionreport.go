@@ -4053,8 +4053,11 @@ func (r *AttributionReportDuplicateResponseReportContextDateRangeObject2) Unmars
 }
 
 type AttributionReportPreviewResponse struct {
-	ChannelRulesVersion int64     `json:"channelRulesVersion" api:"required"`
-	ComputedAt          time.Time `json:"computedAt" api:"required" format:"date-time"`
+	// The org channel grouping this result was classified with. version is default or
+	// a content hash of the rules.
+	ChannelGrouping     AttributionReportPreviewResponseChannelGrouping `json:"channelGrouping" api:"required"`
+	ChannelRulesVersion int64                                           `json:"channelRulesVersion" api:"required"`
+	ComputedAt          time.Time                                       `json:"computedAt" api:"required" format:"date-time"`
 	// Any of "unique", "totals", "sessions".
 	Counting AttributionReportPreviewResponseCounting `json:"counting" api:"required"`
 	From     string                                   `json:"from" api:"required"`
@@ -4076,6 +4079,7 @@ type AttributionReportPreviewResponse struct {
 	To   string                                `json:"to" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
+		ChannelGrouping     respjson.Field
 		ChannelRulesVersion respjson.Field
 		ComputedAt          respjson.Field
 		Counting            respjson.Field
@@ -4095,6 +4099,28 @@ type AttributionReportPreviewResponse struct {
 // Returns the unmodified JSON received from the API
 func (r AttributionReportPreviewResponse) RawJSON() string { return r.JSON.raw }
 func (r *AttributionReportPreviewResponse) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The org channel grouping this result was classified with. version is default or
+// a content hash of the rules.
+type AttributionReportPreviewResponseChannelGrouping struct {
+	IsCustom  bool   `json:"isCustom" api:"required"`
+	RuleCount int64  `json:"ruleCount" api:"required"`
+	Version   string `json:"version" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		IsCustom    respjson.Field
+		RuleCount   respjson.Field
+		Version     respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AttributionReportPreviewResponseChannelGrouping) RawJSON() string { return r.JSON.raw }
+func (r *AttributionReportPreviewResponseChannelGrouping) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -4316,6 +4342,9 @@ func (r *AttributionReportPreviewResponseRowCellValue) UnmarshalJSON(data []byte
 }
 
 type AttributionReportVisitorsResponse struct {
+	// The org channel grouping this result was classified with. version is default or
+	// a content hash of the rules.
+	ChannelGrouping AttributionReportVisitorsResponseChannelGrouping `json:"channelGrouping" api:"required"`
 	// Visitors ordered by latest matching conversion, newest first, then visitor id.
 	Entities   []AttributionReportVisitorsResponseEntity   `json:"entities" api:"required"`
 	Pagination AttributionReportVisitorsResponsePagination `json:"pagination" api:"required"`
@@ -4326,18 +4355,41 @@ type AttributionReportVisitorsResponse struct {
 	TotalUnits int64 `json:"totalUnits" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Entities    respjson.Field
-		Pagination  respjson.Field
-		TotalCount  respjson.Field
-		TotalUnits  respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		ChannelGrouping respjson.Field
+		Entities        respjson.Field
+		Pagination      respjson.Field
+		TotalCount      respjson.Field
+		TotalUnits      respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
 	} `json:"-"`
 }
 
 // Returns the unmodified JSON received from the API
 func (r AttributionReportVisitorsResponse) RawJSON() string { return r.JSON.raw }
 func (r *AttributionReportVisitorsResponse) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The org channel grouping this result was classified with. version is default or
+// a content hash of the rules.
+type AttributionReportVisitorsResponseChannelGrouping struct {
+	IsCustom  bool   `json:"isCustom" api:"required"`
+	RuleCount int64  `json:"ruleCount" api:"required"`
+	Version   string `json:"version" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		IsCustom    respjson.Field
+		RuleCount   respjson.Field
+		Version     respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AttributionReportVisitorsResponseChannelGrouping) RawJSON() string { return r.JSON.raw }
+func (r *AttributionReportVisitorsResponseChannelGrouping) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -4481,7 +4533,10 @@ func (r *AttributionReportVisitorsResponsePagination) UnmarshalJSON(data []byte)
 }
 
 type AttributionReportInsightsResponse struct {
-	ComputedAt time.Time `json:"computedAt" api:"required" format:"date-time"`
+	// The org channel grouping this result was classified with. version is default or
+	// a content hash of the rules.
+	ChannelGrouping AttributionReportInsightsResponseChannelGrouping `json:"channelGrouping" api:"required"`
+	ComputedAt      time.Time                                        `json:"computedAt" api:"required" format:"date-time"`
 	// Any of "unique", "totals", "sessions".
 	Counting AttributionReportInsightsResponseCounting `json:"counting" api:"required"`
 	From     string                                    `json:"from" api:"required"`
@@ -4500,6 +4555,7 @@ type AttributionReportInsightsResponse struct {
 	To         string `json:"to" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
+		ChannelGrouping      respjson.Field
 		ComputedAt           respjson.Field
 		Counting             respjson.Field
 		From                 respjson.Field
@@ -4517,6 +4573,28 @@ type AttributionReportInsightsResponse struct {
 // Returns the unmodified JSON received from the API
 func (r AttributionReportInsightsResponse) RawJSON() string { return r.JSON.raw }
 func (r *AttributionReportInsightsResponse) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The org channel grouping this result was classified with. version is default or
+// a content hash of the rules.
+type AttributionReportInsightsResponseChannelGrouping struct {
+	IsCustom  bool   `json:"isCustom" api:"required"`
+	RuleCount int64  `json:"ruleCount" api:"required"`
+	Version   string `json:"version" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		IsCustom    respjson.Field
+		RuleCount   respjson.Field
+		Version     respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AttributionReportInsightsResponseChannelGrouping) RawJSON() string { return r.JSON.raw }
+func (r *AttributionReportInsightsResponseChannelGrouping) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 

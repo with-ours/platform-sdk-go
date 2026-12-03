@@ -126,6 +126,29 @@ func (r *DestinationService) Delete(ctx context.Context, id string, opts ...opti
 	return res, err
 }
 
+// Clone a destination, optionally into another type. Same-type clones copy
+// mappings, allowed events, and settings by default. Cross-type clones copy
+// allowed events and supported renames, create the target default mapping, and
+// omit source mappings, settings, and credentials. The clone starts Disabled and
+// needs type-specific setup. Requires permission to find the source, create a
+// destination, and create or update allowed events. Requires API-key scope or
+// current OAuth user permission: destination:create, destination:find,
+// allowedEvent:create, allowedEvent:update
+func (r *DestinationService) Clone(ctx context.Context, id string, body DestinationCloneParams, opts ...option.RequestOption) (res *DestinationCloneResponse, err error) {
+	opts = slices.Concat(r.Options, opts)
+	if id == "" {
+		err = errors.New("missing required id parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("rest/v1/destinations/%s/clone", url.PathEscape(id))
+	err = requestconfig.CheckPathSegments(path)
+	if err != nil {
+		return nil, err
+	}
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
+	return res, err
+}
+
 // Lists every destination type the platform supports, with its human-readable
 // label, capability flags (oauth, listsAccounts, supportsRenamedEvents), and the
 // settings descriptor used to configure a destination of that type.
@@ -1102,6 +1125,242 @@ func (r *DestinationUpdateResponseSettingUnion) UnmarshalJSON(data []byte) error
 	return apijson.UnmarshalRoot(data, r)
 }
 
+type DestinationCloneResponse struct {
+	ID        string `json:"id" api:"required"`
+	CreatedAt string `json:"createdAt" api:"required"`
+	// Any of "Disabled", "Enabled".
+	Status DestinationCloneResponseStatus `json:"status" api:"required"`
+	// Destination type. Read responses may include warehouse, cloud-storage, and
+	// audience-sync types that are not creatable through POST /rest/v1/destinations.
+	//
+	// Any of "AWSEventBridge", "AWSKinesis", "AWSLambda", "AWSS3", "AWSSNS",
+	// "ActiveCampaignApi", "AdRollCAPI", "Admitad", "AdobeAnalytics", "Affiliatly",
+	// "AmazonDSP", "Amplitude", "AppLovin", "ArtsAI", "Attentive", "Audiohook",
+	// "AzureBlob", "BasisPostback", "BeeswaxPostback", "BingAds", "BingAdsWeb",
+	// "BingRest", "Braze", "BrazeAudience", "ConvertABTestingEvent", "Customerio",
+	// "DatabricksWarehouse", "DomoWarehouse", "Everflow", "Facebook",
+	// "FacebookAudience", "FloodlightSGTM", "FullContact", "Fullstory", "G4Analytics",
+	// "GA4MeasurementProtocol", "GA4ServerProxy", "Google", "GoogleAds360",
+	// "GoogleAdsServerContainer", "GoogleAudience", "GoogleBigQuery",
+	// "GoogleBigQueryWarehouse", "GoogleDataManagerEventIngest", "GooglePubSub",
+	// "GoogleStorage", "GravityCAPI", "GrowthChannel", "HTTPCustomRequest",
+	// "HTTPDestination", "Hubspot", "IHeartMediaMagellan", "Impact", "Iterable",
+	// "Katalys", "Klaviyo", "LeadSquared", "LinkedInAdsCAPI", "LiveIntent",
+	// "LiveRampWarehouse", "MNTN", "MNTNAudience", "Mailchimp", "MailchimpAudience",
+	// "MicrosoftCAPI", "Mixpanel", "NextdoorAds", "OpenAIAds", "OursSyntheticData",
+	// "Outbrain", "Partnerize", "Pinterest", "Plausible", "Podscribe", "PostHog",
+	// "QuantcastCAPI", "QuoraAds", "Reddit", "RedditCapiV3", "Renshu", "Rokt",
+	// "RokuCAPI", "SnapchatAdsCapi", "Spotify", "StackAdaptAPI", "Taboola", "Tatari",
+	// "TatariCAPI", "TheTradeDesk", "TikTok", "Trybe", "UniversalAds", "VWO", "Viant",
+	// "ViantCAPI", "Vibe", "VibeAudience", "Woopra", "XAds", "XAdsV2", "YelpCAPI",
+	// "Zendesk", "ZohoCRM", "ZoomInfo".
+	Type               DestinationCloneResponseType                    `json:"type" api:"required"`
+	HashingSalt        string                                          `json:"hashingSalt" api:"nullable"`
+	LimitedToSourceIDs []string                                        `json:"limitedToSourceIds" api:"nullable"`
+	Name               string                                          `json:"name" api:"nullable"`
+	Settings           map[string]DestinationCloneResponseSettingUnion `json:"settings" api:"nullable"`
+	UpdatedAt          string                                          `json:"updatedAt" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID                 respjson.Field
+		CreatedAt          respjson.Field
+		Status             respjson.Field
+		Type               respjson.Field
+		HashingSalt        respjson.Field
+		LimitedToSourceIDs respjson.Field
+		Name               respjson.Field
+		Settings           respjson.Field
+		UpdatedAt          respjson.Field
+		ExtraFields        map[string]respjson.Field
+		raw                string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DestinationCloneResponse) RawJSON() string { return r.JSON.raw }
+func (r *DestinationCloneResponse) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DestinationCloneResponseStatus string
+
+const (
+	DestinationCloneResponseStatusDisabled DestinationCloneResponseStatus = "Disabled"
+	DestinationCloneResponseStatusEnabled  DestinationCloneResponseStatus = "Enabled"
+)
+
+// Destination type. Read responses may include warehouse, cloud-storage, and
+// audience-sync types that are not creatable through POST /rest/v1/destinations.
+type DestinationCloneResponseType string
+
+const (
+	DestinationCloneResponseTypeAwsEventBridge               DestinationCloneResponseType = "AWSEventBridge"
+	DestinationCloneResponseTypeAwsKinesis                   DestinationCloneResponseType = "AWSKinesis"
+	DestinationCloneResponseTypeAwsLambda                    DestinationCloneResponseType = "AWSLambda"
+	DestinationCloneResponseTypeAwss3                        DestinationCloneResponseType = "AWSS3"
+	DestinationCloneResponseTypeAwssns                       DestinationCloneResponseType = "AWSSNS"
+	DestinationCloneResponseTypeActiveCampaignAPI            DestinationCloneResponseType = "ActiveCampaignApi"
+	DestinationCloneResponseTypeAdRollCapi                   DestinationCloneResponseType = "AdRollCAPI"
+	DestinationCloneResponseTypeAdmitad                      DestinationCloneResponseType = "Admitad"
+	DestinationCloneResponseTypeAdobeAnalytics               DestinationCloneResponseType = "AdobeAnalytics"
+	DestinationCloneResponseTypeAffiliatly                   DestinationCloneResponseType = "Affiliatly"
+	DestinationCloneResponseTypeAmazonDsp                    DestinationCloneResponseType = "AmazonDSP"
+	DestinationCloneResponseTypeAmplitude                    DestinationCloneResponseType = "Amplitude"
+	DestinationCloneResponseTypeAppLovin                     DestinationCloneResponseType = "AppLovin"
+	DestinationCloneResponseTypeArtsAI                       DestinationCloneResponseType = "ArtsAI"
+	DestinationCloneResponseTypeAttentive                    DestinationCloneResponseType = "Attentive"
+	DestinationCloneResponseTypeAudiohook                    DestinationCloneResponseType = "Audiohook"
+	DestinationCloneResponseTypeAzureBlob                    DestinationCloneResponseType = "AzureBlob"
+	DestinationCloneResponseTypeBasisPostback                DestinationCloneResponseType = "BasisPostback"
+	DestinationCloneResponseTypeBeeswaxPostback              DestinationCloneResponseType = "BeeswaxPostback"
+	DestinationCloneResponseTypeBingAds                      DestinationCloneResponseType = "BingAds"
+	DestinationCloneResponseTypeBingAdsWeb                   DestinationCloneResponseType = "BingAdsWeb"
+	DestinationCloneResponseTypeBingRest                     DestinationCloneResponseType = "BingRest"
+	DestinationCloneResponseTypeBraze                        DestinationCloneResponseType = "Braze"
+	DestinationCloneResponseTypeBrazeAudience                DestinationCloneResponseType = "BrazeAudience"
+	DestinationCloneResponseTypeConvertAbTestingEvent        DestinationCloneResponseType = "ConvertABTestingEvent"
+	DestinationCloneResponseTypeCustomerio                   DestinationCloneResponseType = "Customerio"
+	DestinationCloneResponseTypeDatabricksWarehouse          DestinationCloneResponseType = "DatabricksWarehouse"
+	DestinationCloneResponseTypeDomoWarehouse                DestinationCloneResponseType = "DomoWarehouse"
+	DestinationCloneResponseTypeEverflow                     DestinationCloneResponseType = "Everflow"
+	DestinationCloneResponseTypeFacebook                     DestinationCloneResponseType = "Facebook"
+	DestinationCloneResponseTypeFacebookAudience             DestinationCloneResponseType = "FacebookAudience"
+	DestinationCloneResponseTypeFloodlightSgtm               DestinationCloneResponseType = "FloodlightSGTM"
+	DestinationCloneResponseTypeFullContact                  DestinationCloneResponseType = "FullContact"
+	DestinationCloneResponseTypeFullstory                    DestinationCloneResponseType = "Fullstory"
+	DestinationCloneResponseTypeG4Analytics                  DestinationCloneResponseType = "G4Analytics"
+	DestinationCloneResponseTypeGa4MeasurementProtocol       DestinationCloneResponseType = "GA4MeasurementProtocol"
+	DestinationCloneResponseTypeGa4ServerProxy               DestinationCloneResponseType = "GA4ServerProxy"
+	DestinationCloneResponseTypeGoogle                       DestinationCloneResponseType = "Google"
+	DestinationCloneResponseTypeGoogleAds360                 DestinationCloneResponseType = "GoogleAds360"
+	DestinationCloneResponseTypeGoogleAdsServerContainer     DestinationCloneResponseType = "GoogleAdsServerContainer"
+	DestinationCloneResponseTypeGoogleAudience               DestinationCloneResponseType = "GoogleAudience"
+	DestinationCloneResponseTypeGoogleBigQuery               DestinationCloneResponseType = "GoogleBigQuery"
+	DestinationCloneResponseTypeGoogleBigQueryWarehouse      DestinationCloneResponseType = "GoogleBigQueryWarehouse"
+	DestinationCloneResponseTypeGoogleDataManagerEventIngest DestinationCloneResponseType = "GoogleDataManagerEventIngest"
+	DestinationCloneResponseTypeGooglePubSub                 DestinationCloneResponseType = "GooglePubSub"
+	DestinationCloneResponseTypeGoogleStorage                DestinationCloneResponseType = "GoogleStorage"
+	DestinationCloneResponseTypeGravityCapi                  DestinationCloneResponseType = "GravityCAPI"
+	DestinationCloneResponseTypeGrowthChannel                DestinationCloneResponseType = "GrowthChannel"
+	DestinationCloneResponseTypeHTTPCustomRequest            DestinationCloneResponseType = "HTTPCustomRequest"
+	DestinationCloneResponseTypeHTTPDestination              DestinationCloneResponseType = "HTTPDestination"
+	DestinationCloneResponseTypeHubspot                      DestinationCloneResponseType = "Hubspot"
+	DestinationCloneResponseTypeIHeartMediaMagellan          DestinationCloneResponseType = "IHeartMediaMagellan"
+	DestinationCloneResponseTypeImpact                       DestinationCloneResponseType = "Impact"
+	DestinationCloneResponseTypeIterable                     DestinationCloneResponseType = "Iterable"
+	DestinationCloneResponseTypeKatalys                      DestinationCloneResponseType = "Katalys"
+	DestinationCloneResponseTypeKlaviyo                      DestinationCloneResponseType = "Klaviyo"
+	DestinationCloneResponseTypeLeadSquared                  DestinationCloneResponseType = "LeadSquared"
+	DestinationCloneResponseTypeLinkedInAdsCapi              DestinationCloneResponseType = "LinkedInAdsCAPI"
+	DestinationCloneResponseTypeLiveIntent                   DestinationCloneResponseType = "LiveIntent"
+	DestinationCloneResponseTypeLiveRampWarehouse            DestinationCloneResponseType = "LiveRampWarehouse"
+	DestinationCloneResponseTypeMntn                         DestinationCloneResponseType = "MNTN"
+	DestinationCloneResponseTypeMntnAudience                 DestinationCloneResponseType = "MNTNAudience"
+	DestinationCloneResponseTypeMailchimp                    DestinationCloneResponseType = "Mailchimp"
+	DestinationCloneResponseTypeMailchimpAudience            DestinationCloneResponseType = "MailchimpAudience"
+	DestinationCloneResponseTypeMicrosoftCapi                DestinationCloneResponseType = "MicrosoftCAPI"
+	DestinationCloneResponseTypeMixpanel                     DestinationCloneResponseType = "Mixpanel"
+	DestinationCloneResponseTypeNextdoorAds                  DestinationCloneResponseType = "NextdoorAds"
+	DestinationCloneResponseTypeOpenAIAds                    DestinationCloneResponseType = "OpenAIAds"
+	DestinationCloneResponseTypeOursSyntheticData            DestinationCloneResponseType = "OursSyntheticData"
+	DestinationCloneResponseTypeOutbrain                     DestinationCloneResponseType = "Outbrain"
+	DestinationCloneResponseTypePartnerize                   DestinationCloneResponseType = "Partnerize"
+	DestinationCloneResponseTypePinterest                    DestinationCloneResponseType = "Pinterest"
+	DestinationCloneResponseTypePlausible                    DestinationCloneResponseType = "Plausible"
+	DestinationCloneResponseTypePodscribe                    DestinationCloneResponseType = "Podscribe"
+	DestinationCloneResponseTypePostHog                      DestinationCloneResponseType = "PostHog"
+	DestinationCloneResponseTypeQuantcastCapi                DestinationCloneResponseType = "QuantcastCAPI"
+	DestinationCloneResponseTypeQuoraAds                     DestinationCloneResponseType = "QuoraAds"
+	DestinationCloneResponseTypeReddit                       DestinationCloneResponseType = "Reddit"
+	DestinationCloneResponseTypeRedditCapiV3                 DestinationCloneResponseType = "RedditCapiV3"
+	DestinationCloneResponseTypeRenshu                       DestinationCloneResponseType = "Renshu"
+	DestinationCloneResponseTypeRokt                         DestinationCloneResponseType = "Rokt"
+	DestinationCloneResponseTypeRokuCapi                     DestinationCloneResponseType = "RokuCAPI"
+	DestinationCloneResponseTypeSnapchatAdsCapi              DestinationCloneResponseType = "SnapchatAdsCapi"
+	DestinationCloneResponseTypeSpotify                      DestinationCloneResponseType = "Spotify"
+	DestinationCloneResponseTypeStackAdaptAPI                DestinationCloneResponseType = "StackAdaptAPI"
+	DestinationCloneResponseTypeTaboola                      DestinationCloneResponseType = "Taboola"
+	DestinationCloneResponseTypeTatari                       DestinationCloneResponseType = "Tatari"
+	DestinationCloneResponseTypeTatariCapi                   DestinationCloneResponseType = "TatariCAPI"
+	DestinationCloneResponseTypeTheTradeDesk                 DestinationCloneResponseType = "TheTradeDesk"
+	DestinationCloneResponseTypeTikTok                       DestinationCloneResponseType = "TikTok"
+	DestinationCloneResponseTypeTrybe                        DestinationCloneResponseType = "Trybe"
+	DestinationCloneResponseTypeUniversalAds                 DestinationCloneResponseType = "UniversalAds"
+	DestinationCloneResponseTypeVwo                          DestinationCloneResponseType = "VWO"
+	DestinationCloneResponseTypeViant                        DestinationCloneResponseType = "Viant"
+	DestinationCloneResponseTypeViantCapi                    DestinationCloneResponseType = "ViantCAPI"
+	DestinationCloneResponseTypeVibe                         DestinationCloneResponseType = "Vibe"
+	DestinationCloneResponseTypeVibeAudience                 DestinationCloneResponseType = "VibeAudience"
+	DestinationCloneResponseTypeWoopra                       DestinationCloneResponseType = "Woopra"
+	DestinationCloneResponseTypeXAds                         DestinationCloneResponseType = "XAds"
+	DestinationCloneResponseTypeXAdsV2                       DestinationCloneResponseType = "XAdsV2"
+	DestinationCloneResponseTypeYelpCapi                     DestinationCloneResponseType = "YelpCAPI"
+	DestinationCloneResponseTypeZendesk                      DestinationCloneResponseType = "Zendesk"
+	DestinationCloneResponseTypeZohoCRM                      DestinationCloneResponseType = "ZohoCRM"
+	DestinationCloneResponseTypeZoomInfo                     DestinationCloneResponseType = "ZoomInfo"
+)
+
+// DestinationCloneResponseSettingUnion contains all possible properties and values
+// from [string], [float64], [bool], [[]any], [map[string]any].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool OfAnyArray
+// OfDestinationCloneResponseSettingMapItem]
+type DestinationCloneResponseSettingUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	// This field will be present if the value is a [[]any] instead of an object.
+	OfAnyArray []any `json:",inline"`
+	// This field will be present if the value is a [any] instead of an object.
+	OfDestinationCloneResponseSettingMapItem any `json:",inline"`
+	JSON                                     struct {
+		OfString                                 respjson.Field
+		OfFloat                                  respjson.Field
+		OfBool                                   respjson.Field
+		OfAnyArray                               respjson.Field
+		OfDestinationCloneResponseSettingMapItem respjson.Field
+		raw                                      string
+	} `json:"-"`
+}
+
+func (u DestinationCloneResponseSettingUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u DestinationCloneResponseSettingUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u DestinationCloneResponseSettingUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u DestinationCloneResponseSettingUnion) AsAnyArray() (v []any) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u DestinationCloneResponseSettingUnion) AsAnyMap() (v map[string]any) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u DestinationCloneResponseSettingUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *DestinationCloneResponseSettingUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 type DestinationTypesResponse struct {
 	Entities []DestinationTypesResponseEntity `json:"entities" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -1879,4 +2138,145 @@ type DestinationUpdateParamsStatus string
 const (
 	DestinationUpdateParamsStatusEnabled  DestinationUpdateParamsStatus = "Enabled"
 	DestinationUpdateParamsStatusDisabled DestinationUpdateParamsStatus = "Disabled"
+)
+
+type DestinationCloneParams struct {
+	// Copy allowed event associations. Defaults to true. Cross-type clones always copy
+	// allowed events and supported event renames, regardless of this value.
+	IncludeAllowedEvents param.Opt[bool] `json:"includeAllowedEvents,omitzero"`
+	// Copy the source mappings. Defaults to true for same-type clones. Cross-type
+	// clones create the target default mapping and copy supported event renames only,
+	// regardless of this value.
+	IncludeMappings param.Opt[bool] `json:"includeMappings,omitzero"`
+	// Copy source settings. Defaults to true for same-type clones. Cross-type clones
+	// never copy settings or credentials, regardless of this value.
+	IncludeSettings param.Opt[bool] `json:"includeSettings,omitzero"`
+	// Type for the cloned destination. Omit to keep the source type. Call GET
+	// /rest/v1/destinations/types to discover supported types. Cross-type clones
+	// require organization access and a type that supports event dispatch.
+	//
+	// Any of "Audiohook", "BasisPostback", "Outbrain", "OursSyntheticData",
+	// "FullContact", "ZoomInfo", "TheTradeDesk", "Braze", "LiveIntent",
+	// "ConvertABTestingEvent", "Customerio", "BingAds", "BingRest", "BingAdsWeb",
+	// "MicrosoftCAPI", "HTTPDestination", "Woopra", "HTTPCustomRequest", "Google",
+	// "GoogleAdsServerContainer", "G4Analytics", "GA4ServerProxy",
+	// "GA4MeasurementProtocol", "GoogleAds360", "Facebook", "Mixpanel", "Amplitude",
+	// "TikTok", "Reddit", "RedditCapiV3", "Podscribe", "Pinterest", "Mailchimp",
+	// "AWSKinesis", "AWSLambda", "AWSSNS", "GooglePubSub", "LinkedInAdsCAPI",
+	// "ActiveCampaignApi", "StackAdaptAPI", "Hubspot", "Klaviyo", "XAds", "XAdsV2",
+	// "QuoraAds", "SnapchatAdsCapi", "Partnerize", "NextdoorAds", "Tatari",
+	// "TatariCAPI", "Viant", "ViantCAPI", "Impact", "Spotify", "Taboola", "AmazonDSP",
+	// "AppLovin", "IHeartMediaMagellan", "Vibe", "GoogleDataManagerEventIngest",
+	// "Zendesk", "Iterable", "ArtsAI", "QuantcastCAPI", "FloodlightSGTM", "VWO",
+	// "Attentive", "Admitad", "Plausible", "PostHog", "RokuCAPI", "Everflow",
+	// "BeeswaxPostback", "AdobeAnalytics", "UniversalAds", "OpenAIAds", "YelpCAPI",
+	// "AdRollCAPI", "MNTN", "ZohoCRM", "Rokt", "Fullstory", "GravityCAPI",
+	// "LeadSquared", "Trybe", "Affiliatly", "Katalys", "GrowthChannel", "Renshu".
+	DestinationType DestinationCloneParamsDestinationType `json:"destinationType,omitzero"`
+	paramObj
+}
+
+func (r DestinationCloneParams) MarshalJSON() (data []byte, err error) {
+	type shadow DestinationCloneParams
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *DestinationCloneParams) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Type for the cloned destination. Omit to keep the source type. Call GET
+// /rest/v1/destinations/types to discover supported types. Cross-type clones
+// require organization access and a type that supports event dispatch.
+type DestinationCloneParamsDestinationType string
+
+const (
+	DestinationCloneParamsDestinationTypeAudiohook                    DestinationCloneParamsDestinationType = "Audiohook"
+	DestinationCloneParamsDestinationTypeBasisPostback                DestinationCloneParamsDestinationType = "BasisPostback"
+	DestinationCloneParamsDestinationTypeOutbrain                     DestinationCloneParamsDestinationType = "Outbrain"
+	DestinationCloneParamsDestinationTypeOursSyntheticData            DestinationCloneParamsDestinationType = "OursSyntheticData"
+	DestinationCloneParamsDestinationTypeFullContact                  DestinationCloneParamsDestinationType = "FullContact"
+	DestinationCloneParamsDestinationTypeZoomInfo                     DestinationCloneParamsDestinationType = "ZoomInfo"
+	DestinationCloneParamsDestinationTypeTheTradeDesk                 DestinationCloneParamsDestinationType = "TheTradeDesk"
+	DestinationCloneParamsDestinationTypeBraze                        DestinationCloneParamsDestinationType = "Braze"
+	DestinationCloneParamsDestinationTypeLiveIntent                   DestinationCloneParamsDestinationType = "LiveIntent"
+	DestinationCloneParamsDestinationTypeConvertAbTestingEvent        DestinationCloneParamsDestinationType = "ConvertABTestingEvent"
+	DestinationCloneParamsDestinationTypeCustomerio                   DestinationCloneParamsDestinationType = "Customerio"
+	DestinationCloneParamsDestinationTypeBingAds                      DestinationCloneParamsDestinationType = "BingAds"
+	DestinationCloneParamsDestinationTypeBingRest                     DestinationCloneParamsDestinationType = "BingRest"
+	DestinationCloneParamsDestinationTypeBingAdsWeb                   DestinationCloneParamsDestinationType = "BingAdsWeb"
+	DestinationCloneParamsDestinationTypeMicrosoftCapi                DestinationCloneParamsDestinationType = "MicrosoftCAPI"
+	DestinationCloneParamsDestinationTypeHTTPDestination              DestinationCloneParamsDestinationType = "HTTPDestination"
+	DestinationCloneParamsDestinationTypeWoopra                       DestinationCloneParamsDestinationType = "Woopra"
+	DestinationCloneParamsDestinationTypeHTTPCustomRequest            DestinationCloneParamsDestinationType = "HTTPCustomRequest"
+	DestinationCloneParamsDestinationTypeGoogle                       DestinationCloneParamsDestinationType = "Google"
+	DestinationCloneParamsDestinationTypeGoogleAdsServerContainer     DestinationCloneParamsDestinationType = "GoogleAdsServerContainer"
+	DestinationCloneParamsDestinationTypeG4Analytics                  DestinationCloneParamsDestinationType = "G4Analytics"
+	DestinationCloneParamsDestinationTypeGa4ServerProxy               DestinationCloneParamsDestinationType = "GA4ServerProxy"
+	DestinationCloneParamsDestinationTypeGa4MeasurementProtocol       DestinationCloneParamsDestinationType = "GA4MeasurementProtocol"
+	DestinationCloneParamsDestinationTypeGoogleAds360                 DestinationCloneParamsDestinationType = "GoogleAds360"
+	DestinationCloneParamsDestinationTypeFacebook                     DestinationCloneParamsDestinationType = "Facebook"
+	DestinationCloneParamsDestinationTypeMixpanel                     DestinationCloneParamsDestinationType = "Mixpanel"
+	DestinationCloneParamsDestinationTypeAmplitude                    DestinationCloneParamsDestinationType = "Amplitude"
+	DestinationCloneParamsDestinationTypeTikTok                       DestinationCloneParamsDestinationType = "TikTok"
+	DestinationCloneParamsDestinationTypeReddit                       DestinationCloneParamsDestinationType = "Reddit"
+	DestinationCloneParamsDestinationTypeRedditCapiV3                 DestinationCloneParamsDestinationType = "RedditCapiV3"
+	DestinationCloneParamsDestinationTypePodscribe                    DestinationCloneParamsDestinationType = "Podscribe"
+	DestinationCloneParamsDestinationTypePinterest                    DestinationCloneParamsDestinationType = "Pinterest"
+	DestinationCloneParamsDestinationTypeMailchimp                    DestinationCloneParamsDestinationType = "Mailchimp"
+	DestinationCloneParamsDestinationTypeAwsKinesis                   DestinationCloneParamsDestinationType = "AWSKinesis"
+	DestinationCloneParamsDestinationTypeAwsLambda                    DestinationCloneParamsDestinationType = "AWSLambda"
+	DestinationCloneParamsDestinationTypeAwssns                       DestinationCloneParamsDestinationType = "AWSSNS"
+	DestinationCloneParamsDestinationTypeGooglePubSub                 DestinationCloneParamsDestinationType = "GooglePubSub"
+	DestinationCloneParamsDestinationTypeLinkedInAdsCapi              DestinationCloneParamsDestinationType = "LinkedInAdsCAPI"
+	DestinationCloneParamsDestinationTypeActiveCampaignAPI            DestinationCloneParamsDestinationType = "ActiveCampaignApi"
+	DestinationCloneParamsDestinationTypeStackAdaptAPI                DestinationCloneParamsDestinationType = "StackAdaptAPI"
+	DestinationCloneParamsDestinationTypeHubspot                      DestinationCloneParamsDestinationType = "Hubspot"
+	DestinationCloneParamsDestinationTypeKlaviyo                      DestinationCloneParamsDestinationType = "Klaviyo"
+	DestinationCloneParamsDestinationTypeXAds                         DestinationCloneParamsDestinationType = "XAds"
+	DestinationCloneParamsDestinationTypeXAdsV2                       DestinationCloneParamsDestinationType = "XAdsV2"
+	DestinationCloneParamsDestinationTypeQuoraAds                     DestinationCloneParamsDestinationType = "QuoraAds"
+	DestinationCloneParamsDestinationTypeSnapchatAdsCapi              DestinationCloneParamsDestinationType = "SnapchatAdsCapi"
+	DestinationCloneParamsDestinationTypePartnerize                   DestinationCloneParamsDestinationType = "Partnerize"
+	DestinationCloneParamsDestinationTypeNextdoorAds                  DestinationCloneParamsDestinationType = "NextdoorAds"
+	DestinationCloneParamsDestinationTypeTatari                       DestinationCloneParamsDestinationType = "Tatari"
+	DestinationCloneParamsDestinationTypeTatariCapi                   DestinationCloneParamsDestinationType = "TatariCAPI"
+	DestinationCloneParamsDestinationTypeViant                        DestinationCloneParamsDestinationType = "Viant"
+	DestinationCloneParamsDestinationTypeViantCapi                    DestinationCloneParamsDestinationType = "ViantCAPI"
+	DestinationCloneParamsDestinationTypeImpact                       DestinationCloneParamsDestinationType = "Impact"
+	DestinationCloneParamsDestinationTypeSpotify                      DestinationCloneParamsDestinationType = "Spotify"
+	DestinationCloneParamsDestinationTypeTaboola                      DestinationCloneParamsDestinationType = "Taboola"
+	DestinationCloneParamsDestinationTypeAmazonDsp                    DestinationCloneParamsDestinationType = "AmazonDSP"
+	DestinationCloneParamsDestinationTypeAppLovin                     DestinationCloneParamsDestinationType = "AppLovin"
+	DestinationCloneParamsDestinationTypeIHeartMediaMagellan          DestinationCloneParamsDestinationType = "IHeartMediaMagellan"
+	DestinationCloneParamsDestinationTypeVibe                         DestinationCloneParamsDestinationType = "Vibe"
+	DestinationCloneParamsDestinationTypeGoogleDataManagerEventIngest DestinationCloneParamsDestinationType = "GoogleDataManagerEventIngest"
+	DestinationCloneParamsDestinationTypeZendesk                      DestinationCloneParamsDestinationType = "Zendesk"
+	DestinationCloneParamsDestinationTypeIterable                     DestinationCloneParamsDestinationType = "Iterable"
+	DestinationCloneParamsDestinationTypeArtsAI                       DestinationCloneParamsDestinationType = "ArtsAI"
+	DestinationCloneParamsDestinationTypeQuantcastCapi                DestinationCloneParamsDestinationType = "QuantcastCAPI"
+	DestinationCloneParamsDestinationTypeFloodlightSgtm               DestinationCloneParamsDestinationType = "FloodlightSGTM"
+	DestinationCloneParamsDestinationTypeVwo                          DestinationCloneParamsDestinationType = "VWO"
+	DestinationCloneParamsDestinationTypeAttentive                    DestinationCloneParamsDestinationType = "Attentive"
+	DestinationCloneParamsDestinationTypeAdmitad                      DestinationCloneParamsDestinationType = "Admitad"
+	DestinationCloneParamsDestinationTypePlausible                    DestinationCloneParamsDestinationType = "Plausible"
+	DestinationCloneParamsDestinationTypePostHog                      DestinationCloneParamsDestinationType = "PostHog"
+	DestinationCloneParamsDestinationTypeRokuCapi                     DestinationCloneParamsDestinationType = "RokuCAPI"
+	DestinationCloneParamsDestinationTypeEverflow                     DestinationCloneParamsDestinationType = "Everflow"
+	DestinationCloneParamsDestinationTypeBeeswaxPostback              DestinationCloneParamsDestinationType = "BeeswaxPostback"
+	DestinationCloneParamsDestinationTypeAdobeAnalytics               DestinationCloneParamsDestinationType = "AdobeAnalytics"
+	DestinationCloneParamsDestinationTypeUniversalAds                 DestinationCloneParamsDestinationType = "UniversalAds"
+	DestinationCloneParamsDestinationTypeOpenAIAds                    DestinationCloneParamsDestinationType = "OpenAIAds"
+	DestinationCloneParamsDestinationTypeYelpCapi                     DestinationCloneParamsDestinationType = "YelpCAPI"
+	DestinationCloneParamsDestinationTypeAdRollCapi                   DestinationCloneParamsDestinationType = "AdRollCAPI"
+	DestinationCloneParamsDestinationTypeMntn                         DestinationCloneParamsDestinationType = "MNTN"
+	DestinationCloneParamsDestinationTypeZohoCRM                      DestinationCloneParamsDestinationType = "ZohoCRM"
+	DestinationCloneParamsDestinationTypeRokt                         DestinationCloneParamsDestinationType = "Rokt"
+	DestinationCloneParamsDestinationTypeFullstory                    DestinationCloneParamsDestinationType = "Fullstory"
+	DestinationCloneParamsDestinationTypeGravityCapi                  DestinationCloneParamsDestinationType = "GravityCAPI"
+	DestinationCloneParamsDestinationTypeLeadSquared                  DestinationCloneParamsDestinationType = "LeadSquared"
+	DestinationCloneParamsDestinationTypeTrybe                        DestinationCloneParamsDestinationType = "Trybe"
+	DestinationCloneParamsDestinationTypeAffiliatly                   DestinationCloneParamsDestinationType = "Affiliatly"
+	DestinationCloneParamsDestinationTypeKatalys                      DestinationCloneParamsDestinationType = "Katalys"
+	DestinationCloneParamsDestinationTypeGrowthChannel                DestinationCloneParamsDestinationType = "GrowthChannel"
+	DestinationCloneParamsDestinationTypeRenshu                       DestinationCloneParamsDestinationType = "Renshu"
 )
