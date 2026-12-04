@@ -1432,9 +1432,10 @@ type TagManagerVariableTypesResponseEntityField struct {
 	ID string `json:"id" api:"required"`
 	// Human-readable title for the field.
 	Title string `json:"title" api:"required"`
-	// Underlying data type of the parameter value.
+	// Underlying data type of the parameter value. TRIGGER_LIST is an array of trigger
+	// ids in the same container.
 	//
-	// Any of "STRING", "BOOLEAN", "INTEGER", "FLOAT", "TABLE".
+	// Any of "STRING", "BOOLEAN", "INTEGER", "FLOAT", "TABLE", "TRIGGER_LIST".
 	Type string `json:"type" api:"required"`
 	// For TABLE-typed fields, the predefined keys each row may contain.
 	AllowedKeys []string `json:"allowedKeys" api:"nullable"`
