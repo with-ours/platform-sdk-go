@@ -203,13 +203,13 @@ type DestinationListResponse struct {
 	// "HTTPDestination", "Hubspot", "IHeartMediaMagellan", "Impact", "Iterable",
 	// "Katalys", "Klaviyo", "LeadSquared", "LinkedInAdsCAPI", "LiveIntent",
 	// "LiveRampWarehouse", "MNTN", "MNTNAudience", "Mailchimp", "MailchimpAudience",
-	// "MicrosoftCAPI", "Mixpanel", "NextdoorAds", "OpenAIAds", "OursSyntheticData",
-	// "Outbrain", "Partnerize", "Pinterest", "Plausible", "Podscribe", "PostHog",
-	// "QuantcastCAPI", "QuoraAds", "Reddit", "RedditCapiV3", "Renshu", "Rokt",
-	// "RokuCAPI", "SnapchatAdsCapi", "Spotify", "StackAdaptAPI", "Taboola", "Tatari",
-	// "TatariCAPI", "TheTradeDesk", "TikTok", "Trybe", "UniversalAds", "VWO", "Viant",
-	// "ViantCAPI", "Vibe", "VibeAudience", "Woopra", "XAds", "XAdsV2", "YelpCAPI",
-	// "Zendesk", "ZohoCRM", "ZoomInfo".
+	// "MicrosoftAdsAudience", "MicrosoftCAPI", "Mixpanel", "NextdoorAds", "OpenAIAds",
+	// "OursSyntheticData", "Outbrain", "Partnerize", "Pinterest", "Plausible",
+	// "Podscribe", "PostHog", "QuantcastCAPI", "QuoraAds", "Reddit", "RedditCapiV3",
+	// "Renshu", "Rokt", "RokuCAPI", "SnapchatAdsCapi", "Spotify", "StackAdaptAPI",
+	// "Taboola", "Tatari", "TatariCAPI", "TheTradeDesk", "TikTok", "Trybe",
+	// "UniversalAds", "VWO", "Viant", "ViantCAPI", "Vibe", "VibeAudience", "Woopra",
+	// "XAds", "XAdsV2", "YelpCAPI", "Zendesk", "ZohoCRM", "ZoomInfo".
 	Type               DestinationListResponseType                    `json:"type" api:"required"`
 	HashingSalt        string                                         `json:"hashingSalt" api:"nullable"`
 	LimitedToSourceIDs []string                                       `json:"limitedToSourceIds" api:"nullable"`
@@ -314,6 +314,7 @@ const (
 	DestinationListResponseTypeMntnAudience                 DestinationListResponseType = "MNTNAudience"
 	DestinationListResponseTypeMailchimp                    DestinationListResponseType = "Mailchimp"
 	DestinationListResponseTypeMailchimpAudience            DestinationListResponseType = "MailchimpAudience"
+	DestinationListResponseTypeMicrosoftAdsAudience         DestinationListResponseType = "MicrosoftAdsAudience"
 	DestinationListResponseTypeMicrosoftCapi                DestinationListResponseType = "MicrosoftCAPI"
 	DestinationListResponseTypeMixpanel                     DestinationListResponseType = "Mixpanel"
 	DestinationListResponseTypeNextdoorAds                  DestinationListResponseType = "NextdoorAds"
@@ -439,13 +440,13 @@ type DestinationNewResponse struct {
 	// "HTTPDestination", "Hubspot", "IHeartMediaMagellan", "Impact", "Iterable",
 	// "Katalys", "Klaviyo", "LeadSquared", "LinkedInAdsCAPI", "LiveIntent",
 	// "LiveRampWarehouse", "MNTN", "MNTNAudience", "Mailchimp", "MailchimpAudience",
-	// "MicrosoftCAPI", "Mixpanel", "NextdoorAds", "OpenAIAds", "OursSyntheticData",
-	// "Outbrain", "Partnerize", "Pinterest", "Plausible", "Podscribe", "PostHog",
-	// "QuantcastCAPI", "QuoraAds", "Reddit", "RedditCapiV3", "Renshu", "Rokt",
-	// "RokuCAPI", "SnapchatAdsCapi", "Spotify", "StackAdaptAPI", "Taboola", "Tatari",
-	// "TatariCAPI", "TheTradeDesk", "TikTok", "Trybe", "UniversalAds", "VWO", "Viant",
-	// "ViantCAPI", "Vibe", "VibeAudience", "Woopra", "XAds", "XAdsV2", "YelpCAPI",
-	// "Zendesk", "ZohoCRM", "ZoomInfo".
+	// "MicrosoftAdsAudience", "MicrosoftCAPI", "Mixpanel", "NextdoorAds", "OpenAIAds",
+	// "OursSyntheticData", "Outbrain", "Partnerize", "Pinterest", "Plausible",
+	// "Podscribe", "PostHog", "QuantcastCAPI", "QuoraAds", "Reddit", "RedditCapiV3",
+	// "Renshu", "Rokt", "RokuCAPI", "SnapchatAdsCapi", "Spotify", "StackAdaptAPI",
+	// "Taboola", "Tatari", "TatariCAPI", "TheTradeDesk", "TikTok", "Trybe",
+	// "UniversalAds", "VWO", "Viant", "ViantCAPI", "Vibe", "VibeAudience", "Woopra",
+	// "XAds", "XAdsV2", "YelpCAPI", "Zendesk", "ZohoCRM", "ZoomInfo".
 	Type               DestinationNewResponseType                    `json:"type" api:"required"`
 	HashingSalt        string                                        `json:"hashingSalt" api:"nullable"`
 	LimitedToSourceIDs []string                                      `json:"limitedToSourceIds" api:"nullable"`
@@ -550,6 +551,7 @@ const (
 	DestinationNewResponseTypeMntnAudience                 DestinationNewResponseType = "MNTNAudience"
 	DestinationNewResponseTypeMailchimp                    DestinationNewResponseType = "Mailchimp"
 	DestinationNewResponseTypeMailchimpAudience            DestinationNewResponseType = "MailchimpAudience"
+	DestinationNewResponseTypeMicrosoftAdsAudience         DestinationNewResponseType = "MicrosoftAdsAudience"
 	DestinationNewResponseTypeMicrosoftCapi                DestinationNewResponseType = "MicrosoftCAPI"
 	DestinationNewResponseTypeMixpanel                     DestinationNewResponseType = "Mixpanel"
 	DestinationNewResponseTypeNextdoorAds                  DestinationNewResponseType = "NextdoorAds"
@@ -675,13 +677,13 @@ type DestinationGetResponse struct {
 	// "HTTPDestination", "Hubspot", "IHeartMediaMagellan", "Impact", "Iterable",
 	// "Katalys", "Klaviyo", "LeadSquared", "LinkedInAdsCAPI", "LiveIntent",
 	// "LiveRampWarehouse", "MNTN", "MNTNAudience", "Mailchimp", "MailchimpAudience",
-	// "MicrosoftCAPI", "Mixpanel", "NextdoorAds", "OpenAIAds", "OursSyntheticData",
-	// "Outbrain", "Partnerize", "Pinterest", "Plausible", "Podscribe", "PostHog",
-	// "QuantcastCAPI", "QuoraAds", "Reddit", "RedditCapiV3", "Renshu", "Rokt",
-	// "RokuCAPI", "SnapchatAdsCapi", "Spotify", "StackAdaptAPI", "Taboola", "Tatari",
-	// "TatariCAPI", "TheTradeDesk", "TikTok", "Trybe", "UniversalAds", "VWO", "Viant",
-	// "ViantCAPI", "Vibe", "VibeAudience", "Woopra", "XAds", "XAdsV2", "YelpCAPI",
-	// "Zendesk", "ZohoCRM", "ZoomInfo".
+	// "MicrosoftAdsAudience", "MicrosoftCAPI", "Mixpanel", "NextdoorAds", "OpenAIAds",
+	// "OursSyntheticData", "Outbrain", "Partnerize", "Pinterest", "Plausible",
+	// "Podscribe", "PostHog", "QuantcastCAPI", "QuoraAds", "Reddit", "RedditCapiV3",
+	// "Renshu", "Rokt", "RokuCAPI", "SnapchatAdsCapi", "Spotify", "StackAdaptAPI",
+	// "Taboola", "Tatari", "TatariCAPI", "TheTradeDesk", "TikTok", "Trybe",
+	// "UniversalAds", "VWO", "Viant", "ViantCAPI", "Vibe", "VibeAudience", "Woopra",
+	// "XAds", "XAdsV2", "YelpCAPI", "Zendesk", "ZohoCRM", "ZoomInfo".
 	Type               DestinationGetResponseType                    `json:"type" api:"required"`
 	HashingSalt        string                                        `json:"hashingSalt" api:"nullable"`
 	LimitedToSourceIDs []string                                      `json:"limitedToSourceIds" api:"nullable"`
@@ -786,6 +788,7 @@ const (
 	DestinationGetResponseTypeMntnAudience                 DestinationGetResponseType = "MNTNAudience"
 	DestinationGetResponseTypeMailchimp                    DestinationGetResponseType = "Mailchimp"
 	DestinationGetResponseTypeMailchimpAudience            DestinationGetResponseType = "MailchimpAudience"
+	DestinationGetResponseTypeMicrosoftAdsAudience         DestinationGetResponseType = "MicrosoftAdsAudience"
 	DestinationGetResponseTypeMicrosoftCapi                DestinationGetResponseType = "MicrosoftCAPI"
 	DestinationGetResponseTypeMixpanel                     DestinationGetResponseType = "Mixpanel"
 	DestinationGetResponseTypeNextdoorAds                  DestinationGetResponseType = "NextdoorAds"
@@ -911,13 +914,13 @@ type DestinationUpdateResponse struct {
 	// "HTTPDestination", "Hubspot", "IHeartMediaMagellan", "Impact", "Iterable",
 	// "Katalys", "Klaviyo", "LeadSquared", "LinkedInAdsCAPI", "LiveIntent",
 	// "LiveRampWarehouse", "MNTN", "MNTNAudience", "Mailchimp", "MailchimpAudience",
-	// "MicrosoftCAPI", "Mixpanel", "NextdoorAds", "OpenAIAds", "OursSyntheticData",
-	// "Outbrain", "Partnerize", "Pinterest", "Plausible", "Podscribe", "PostHog",
-	// "QuantcastCAPI", "QuoraAds", "Reddit", "RedditCapiV3", "Renshu", "Rokt",
-	// "RokuCAPI", "SnapchatAdsCapi", "Spotify", "StackAdaptAPI", "Taboola", "Tatari",
-	// "TatariCAPI", "TheTradeDesk", "TikTok", "Trybe", "UniversalAds", "VWO", "Viant",
-	// "ViantCAPI", "Vibe", "VibeAudience", "Woopra", "XAds", "XAdsV2", "YelpCAPI",
-	// "Zendesk", "ZohoCRM", "ZoomInfo".
+	// "MicrosoftAdsAudience", "MicrosoftCAPI", "Mixpanel", "NextdoorAds", "OpenAIAds",
+	// "OursSyntheticData", "Outbrain", "Partnerize", "Pinterest", "Plausible",
+	// "Podscribe", "PostHog", "QuantcastCAPI", "QuoraAds", "Reddit", "RedditCapiV3",
+	// "Renshu", "Rokt", "RokuCAPI", "SnapchatAdsCapi", "Spotify", "StackAdaptAPI",
+	// "Taboola", "Tatari", "TatariCAPI", "TheTradeDesk", "TikTok", "Trybe",
+	// "UniversalAds", "VWO", "Viant", "ViantCAPI", "Vibe", "VibeAudience", "Woopra",
+	// "XAds", "XAdsV2", "YelpCAPI", "Zendesk", "ZohoCRM", "ZoomInfo".
 	Type               DestinationUpdateResponseType                    `json:"type" api:"required"`
 	HashingSalt        string                                           `json:"hashingSalt" api:"nullable"`
 	LimitedToSourceIDs []string                                         `json:"limitedToSourceIds" api:"nullable"`
@@ -1022,6 +1025,7 @@ const (
 	DestinationUpdateResponseTypeMntnAudience                 DestinationUpdateResponseType = "MNTNAudience"
 	DestinationUpdateResponseTypeMailchimp                    DestinationUpdateResponseType = "Mailchimp"
 	DestinationUpdateResponseTypeMailchimpAudience            DestinationUpdateResponseType = "MailchimpAudience"
+	DestinationUpdateResponseTypeMicrosoftAdsAudience         DestinationUpdateResponseType = "MicrosoftAdsAudience"
 	DestinationUpdateResponseTypeMicrosoftCapi                DestinationUpdateResponseType = "MicrosoftCAPI"
 	DestinationUpdateResponseTypeMixpanel                     DestinationUpdateResponseType = "Mixpanel"
 	DestinationUpdateResponseTypeNextdoorAds                  DestinationUpdateResponseType = "NextdoorAds"
@@ -1147,13 +1151,13 @@ type DestinationCloneResponse struct {
 	// "HTTPDestination", "Hubspot", "IHeartMediaMagellan", "Impact", "Iterable",
 	// "Katalys", "Klaviyo", "LeadSquared", "LinkedInAdsCAPI", "LiveIntent",
 	// "LiveRampWarehouse", "MNTN", "MNTNAudience", "Mailchimp", "MailchimpAudience",
-	// "MicrosoftCAPI", "Mixpanel", "NextdoorAds", "OpenAIAds", "OursSyntheticData",
-	// "Outbrain", "Partnerize", "Pinterest", "Plausible", "Podscribe", "PostHog",
-	// "QuantcastCAPI", "QuoraAds", "Reddit", "RedditCapiV3", "Renshu", "Rokt",
-	// "RokuCAPI", "SnapchatAdsCapi", "Spotify", "StackAdaptAPI", "Taboola", "Tatari",
-	// "TatariCAPI", "TheTradeDesk", "TikTok", "Trybe", "UniversalAds", "VWO", "Viant",
-	// "ViantCAPI", "Vibe", "VibeAudience", "Woopra", "XAds", "XAdsV2", "YelpCAPI",
-	// "Zendesk", "ZohoCRM", "ZoomInfo".
+	// "MicrosoftAdsAudience", "MicrosoftCAPI", "Mixpanel", "NextdoorAds", "OpenAIAds",
+	// "OursSyntheticData", "Outbrain", "Partnerize", "Pinterest", "Plausible",
+	// "Podscribe", "PostHog", "QuantcastCAPI", "QuoraAds", "Reddit", "RedditCapiV3",
+	// "Renshu", "Rokt", "RokuCAPI", "SnapchatAdsCapi", "Spotify", "StackAdaptAPI",
+	// "Taboola", "Tatari", "TatariCAPI", "TheTradeDesk", "TikTok", "Trybe",
+	// "UniversalAds", "VWO", "Viant", "ViantCAPI", "Vibe", "VibeAudience", "Woopra",
+	// "XAds", "XAdsV2", "YelpCAPI", "Zendesk", "ZohoCRM", "ZoomInfo".
 	Type               DestinationCloneResponseType                    `json:"type" api:"required"`
 	HashingSalt        string                                          `json:"hashingSalt" api:"nullable"`
 	LimitedToSourceIDs []string                                        `json:"limitedToSourceIds" api:"nullable"`
@@ -1258,6 +1262,7 @@ const (
 	DestinationCloneResponseTypeMntnAudience                 DestinationCloneResponseType = "MNTNAudience"
 	DestinationCloneResponseTypeMailchimp                    DestinationCloneResponseType = "Mailchimp"
 	DestinationCloneResponseTypeMailchimpAudience            DestinationCloneResponseType = "MailchimpAudience"
+	DestinationCloneResponseTypeMicrosoftAdsAudience         DestinationCloneResponseType = "MicrosoftAdsAudience"
 	DestinationCloneResponseTypeMicrosoftCapi                DestinationCloneResponseType = "MicrosoftCAPI"
 	DestinationCloneResponseTypeMixpanel                     DestinationCloneResponseType = "Mixpanel"
 	DestinationCloneResponseTypeNextdoorAds                  DestinationCloneResponseType = "NextdoorAds"
@@ -1769,13 +1774,13 @@ type DestinationListParams struct {
 	// "HTTPDestination", "Hubspot", "IHeartMediaMagellan", "Impact", "Iterable",
 	// "Katalys", "Klaviyo", "LeadSquared", "LinkedInAdsCAPI", "LiveIntent",
 	// "LiveRampWarehouse", "MNTN", "MNTNAudience", "Mailchimp", "MailchimpAudience",
-	// "MicrosoftCAPI", "Mixpanel", "NextdoorAds", "OpenAIAds", "OursSyntheticData",
-	// "Outbrain", "Partnerize", "Pinterest", "Plausible", "Podscribe", "PostHog",
-	// "QuantcastCAPI", "QuoraAds", "Reddit", "RedditCapiV3", "Renshu", "Rokt",
-	// "RokuCAPI", "SnapchatAdsCapi", "Spotify", "StackAdaptAPI", "Taboola", "Tatari",
-	// "TatariCAPI", "TheTradeDesk", "TikTok", "Trybe", "UniversalAds", "VWO", "Viant",
-	// "ViantCAPI", "Vibe", "VibeAudience", "Woopra", "XAds", "XAdsV2", "YelpCAPI",
-	// "Zendesk", "ZohoCRM", "ZoomInfo".
+	// "MicrosoftAdsAudience", "MicrosoftCAPI", "Mixpanel", "NextdoorAds", "OpenAIAds",
+	// "OursSyntheticData", "Outbrain", "Partnerize", "Pinterest", "Plausible",
+	// "Podscribe", "PostHog", "QuantcastCAPI", "QuoraAds", "Reddit", "RedditCapiV3",
+	// "Renshu", "Rokt", "RokuCAPI", "SnapchatAdsCapi", "Spotify", "StackAdaptAPI",
+	// "Taboola", "Tatari", "TatariCAPI", "TheTradeDesk", "TikTok", "Trybe",
+	// "UniversalAds", "VWO", "Viant", "ViantCAPI", "Vibe", "VibeAudience", "Woopra",
+	// "XAds", "XAdsV2", "YelpCAPI", "Zendesk", "ZohoCRM", "ZoomInfo".
 	Type DestinationListParamsType `query:"type,omitzero" json:"-"`
 	paramObj
 }
@@ -1864,6 +1869,7 @@ const (
 	DestinationListParamsTypeMntnAudience                 DestinationListParamsType = "MNTNAudience"
 	DestinationListParamsTypeMailchimp                    DestinationListParamsType = "Mailchimp"
 	DestinationListParamsTypeMailchimpAudience            DestinationListParamsType = "MailchimpAudience"
+	DestinationListParamsTypeMicrosoftAdsAudience         DestinationListParamsType = "MicrosoftAdsAudience"
 	DestinationListParamsTypeMicrosoftCapi                DestinationListParamsType = "MicrosoftCAPI"
 	DestinationListParamsTypeMixpanel                     DestinationListParamsType = "Mixpanel"
 	DestinationListParamsTypeNextdoorAds                  DestinationListParamsType = "NextdoorAds"
