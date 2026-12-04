@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"slices"
+	"time"
 
 	"github.com/with-ours/platform-sdk-go/v2/internal/apijson"
 	"github.com/with-ours/platform-sdk-go/v2/internal/apiquery"
@@ -193,6 +194,9 @@ type ShortLinkListResponse struct {
 	ForwardUtmToDestination bool `json:"forwardUtmToDestination" api:"required"`
 	// Any of "Disabled", "Enabled".
 	Status ShortLinkListResponseStatus `json:"status" api:"required"`
+	// Optional RFC-3339 expiry instant. Expiry changes take effect after the source is
+	// published.
+	ExpiresAt time.Time `json:"expiresAt" api:"nullable" format:"date-time"`
 	// Whether a user selected this code instead of using a generated code.
 	HasCustomShortLinkCode bool `json:"hasCustomShortLinkCode" api:"nullable"`
 	// Whether this short link exists in the currently published version. An
@@ -220,6 +224,7 @@ type ShortLinkListResponse struct {
 		CreatedAt               respjson.Field
 		ForwardUtmToDestination respjson.Field
 		Status                  respjson.Field
+		ExpiresAt               respjson.Field
 		HasCustomShortLinkCode  respjson.Field
 		IsPublished             respjson.Field
 		Name                    respjson.Field
@@ -381,6 +386,9 @@ type ShortLinkNewResponse struct {
 	ForwardUtmToDestination bool `json:"forwardUtmToDestination" api:"required"`
 	// Any of "Disabled", "Enabled".
 	Status ShortLinkNewResponseStatus `json:"status" api:"required"`
+	// Optional RFC-3339 expiry instant. Expiry changes take effect after the source is
+	// published.
+	ExpiresAt time.Time `json:"expiresAt" api:"nullable" format:"date-time"`
 	// Whether a user selected this code instead of using a generated code.
 	HasCustomShortLinkCode bool `json:"hasCustomShortLinkCode" api:"nullable"`
 	// Whether this short link exists in the currently published version. An
@@ -408,6 +416,7 @@ type ShortLinkNewResponse struct {
 		CreatedAt               respjson.Field
 		ForwardUtmToDestination respjson.Field
 		Status                  respjson.Field
+		ExpiresAt               respjson.Field
 		HasCustomShortLinkCode  respjson.Field
 		IsPublished             respjson.Field
 		Name                    respjson.Field
@@ -569,6 +578,9 @@ type ShortLinkGetResponse struct {
 	ForwardUtmToDestination bool `json:"forwardUtmToDestination" api:"required"`
 	// Any of "Disabled", "Enabled".
 	Status ShortLinkGetResponseStatus `json:"status" api:"required"`
+	// Optional RFC-3339 expiry instant. Expiry changes take effect after the source is
+	// published.
+	ExpiresAt time.Time `json:"expiresAt" api:"nullable" format:"date-time"`
 	// Whether a user selected this code instead of using a generated code.
 	HasCustomShortLinkCode bool `json:"hasCustomShortLinkCode" api:"nullable"`
 	// Whether this short link exists in the currently published version. An
@@ -596,6 +608,7 @@ type ShortLinkGetResponse struct {
 		CreatedAt               respjson.Field
 		ForwardUtmToDestination respjson.Field
 		Status                  respjson.Field
+		ExpiresAt               respjson.Field
 		HasCustomShortLinkCode  respjson.Field
 		IsPublished             respjson.Field
 		Name                    respjson.Field
@@ -757,6 +770,9 @@ type ShortLinkUpdateResponse struct {
 	ForwardUtmToDestination bool `json:"forwardUtmToDestination" api:"required"`
 	// Any of "Disabled", "Enabled".
 	Status ShortLinkUpdateResponseStatus `json:"status" api:"required"`
+	// Optional RFC-3339 expiry instant. Expiry changes take effect after the source is
+	// published.
+	ExpiresAt time.Time `json:"expiresAt" api:"nullable" format:"date-time"`
 	// Whether a user selected this code instead of using a generated code.
 	HasCustomShortLinkCode bool `json:"hasCustomShortLinkCode" api:"nullable"`
 	// Whether this short link exists in the currently published version. An
@@ -784,6 +800,7 @@ type ShortLinkUpdateResponse struct {
 		CreatedAt               respjson.Field
 		ForwardUtmToDestination respjson.Field
 		Status                  respjson.Field
+		ExpiresAt               respjson.Field
 		HasCustomShortLinkCode  respjson.Field
 		IsPublished             respjson.Field
 		Name                    respjson.Field
@@ -962,6 +979,9 @@ type ShortLinkCloneResponse struct {
 	ForwardUtmToDestination bool `json:"forwardUtmToDestination" api:"required"`
 	// Any of "Disabled", "Enabled".
 	Status ShortLinkCloneResponseStatus `json:"status" api:"required"`
+	// Optional RFC-3339 expiry instant. Expiry changes take effect after the source is
+	// published.
+	ExpiresAt time.Time `json:"expiresAt" api:"nullable" format:"date-time"`
 	// Whether a user selected this code instead of using a generated code.
 	HasCustomShortLinkCode bool `json:"hasCustomShortLinkCode" api:"nullable"`
 	// Whether this short link exists in the currently published version. An
@@ -989,6 +1009,7 @@ type ShortLinkCloneResponse struct {
 		CreatedAt               respjson.Field
 		ForwardUtmToDestination respjson.Field
 		Status                  respjson.Field
+		ExpiresAt               respjson.Field
 		HasCustomShortLinkCode  respjson.Field
 		IsPublished             respjson.Field
 		Name                    respjson.Field
@@ -1418,7 +1439,9 @@ func (r *ShortLinkNewParamsUtm) UnmarshalJSON(data []byte) error {
 
 type ShortLinkUpdateParams struct {
 	Code param.Opt[string] `json:"code,omitzero"`
-	Name param.Opt[string] `json:"name,omitzero"`
+	// Optional RFC-3339 expiry instant. Send `null` to clear it.
+	ExpiresAt param.Opt[time.Time] `json:"expiresAt,omitzero" format:"date-time"`
+	Name      param.Opt[string]    `json:"name,omitzero"`
 	// Destination URL the short link redirects to. Must be a valid URL. Send `null` to
 	// clear it.
 	RedirectURL param.Opt[string] `json:"redirectUrl,omitzero" format:"uri"`

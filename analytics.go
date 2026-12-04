@@ -78,8 +78,9 @@ func (r *AnalyticsService) EventNames(ctx context.Context, opts ...option.Reques
 // observed JSON types, the share of events that carry it, an approximate distinct
 // count, and the most frequent values. Use it to check whether a field a mapping
 // expects ever arrives, whether a value is a string or an array, or how an event
-// name is cased, without exporting raw events. Statistics come from the 1,000 most
-// recent events in the window; `eventCount` is the exact total. Values are never
+// name is cased, without exporting raw events. Statistics come from up to the
+// 1,000 most recent events in the window, fewer when payloads are large
+// (`sampleSize` says how many); `eventCount` is the exact total. Values are never
 // returned for paths that identify a person (email, phone, name, IP, click IDs),
 // for objects and arrays, or for paths with more than 20 distinct values in the
 // sample. Find names with `GET /rest/v1/analytics/event-names`. The window

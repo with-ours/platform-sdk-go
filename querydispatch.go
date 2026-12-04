@@ -210,10 +210,12 @@ func (r *QueryDispatchBreakdownResponseRowIdentifierCount) UnmarshalJSON(data []
 
 type QueryDispatchBreakdownResponseRowKey struct {
 	// Dimension to group by. IDENTIFIER makes one group per identifier a dispatch
-	// carried, so a dispatch counts once in each.
+	// carried, so a dispatch counts once in each. SENT_AS is the event name the
+	// destination received after renames; null for failed dispatches and for
+	// destination types Ours does not read it from.
 	//
 	// Any of "DESTINATION", "DESTINATION_TYPE", "STATUS", "REASON", "EVENT_NAME",
-	// "SOURCE", "IDENTIFIER".
+	// "SOURCE", "IDENTIFIER", "SENT_AS".
 	Dimension string `json:"dimension" api:"required"`
 	// Display name for the value, such as the destination name, when one exists.
 	Label string `json:"label" api:"required"`
