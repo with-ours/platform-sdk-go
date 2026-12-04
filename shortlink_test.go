@@ -7,6 +7,7 @@ import (
 	"errors"
 	"os"
 	"testing"
+	"time"
 
 	"github.com/with-ours/platform-sdk-go/v2"
 	"github.com/with-ours/platform-sdk-go/v2/internal/testutil"
@@ -132,6 +133,7 @@ func TestShortLinkUpdateWithOptionalParams(t *testing.T) {
 		"id",
 		oursprivacy.ShortLinkUpdateParams{
 			Code:                    oursprivacy.String("code"),
+			ExpiresAt:               oursprivacy.Time(time.Now()),
 			ForwardUtmToDestination: oursprivacy.Bool(true),
 			Name:                    oursprivacy.String("name"),
 			Qr: oursprivacy.ShortLinkUpdateParamsQr{

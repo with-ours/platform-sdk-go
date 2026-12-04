@@ -7,6 +7,7 @@ import (
 	"errors"
 	"os"
 	"testing"
+	"time"
 
 	"github.com/with-ours/platform-sdk-go/v2"
 	"github.com/with-ours/platform-sdk-go/v2/internal/testutil"
@@ -111,6 +112,7 @@ func TestSourceUpdateWithOptionalParams(t *testing.T) {
 			BotControlMode:        oursprivacy.SourceUpdateParamsBotControlModeAllow,
 			BotScoreThreshold:     oursprivacy.Float(0),
 			ExcludeRequestContext: oursprivacy.Bool(true),
+			ExpiresAt:             oursprivacy.Time(time.Now()),
 			Name:                  oursprivacy.String("name"),
 			ProbabilisticIdentity: oursprivacy.SourceUpdateParamsProbabilisticIdentity{
 				Enabled:            true,

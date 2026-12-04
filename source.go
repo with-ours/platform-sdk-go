@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/url"
 	"slices"
+	"time"
 
 	"github.com/with-ours/platform-sdk-go/v2/internal/apijson"
 	"github.com/with-ours/platform-sdk-go/v2/internal/apiquery"
@@ -172,13 +173,15 @@ type SourceListResponse struct {
 	// "GoLangApi", "HTTPApiSource", "Healthie", "Heyflow", "HubspotAppActions",
 	// "HubspotFormWebhook", "JotFormWebhooks", "KotlinApi", "Liine", "Moonfall",
 	// "NodejsApi", "PHPApi", "PixelImage", "PythonApi", "ReactNativeApi",
-	// "RedirectSource", "RubyApi", "SegmentWebPlugin", "TypeformWebhooks",
+	// "RedirectSource", "RubyApi", "SegmentWebPlugin", "TypeformWebhooks", "Vonage",
 	// "WebSource", "Webhook", "WhatConverts", "iOSNativeApi".
 	Type SourceListResponseType `json:"type" api:"required"`
 	// Any of "Allow", "Block", "Threshold".
 	BotControlMode        SourceListResponseBotControlMode `json:"botControlMode" api:"nullable"`
 	BotScoreThreshold     float64                          `json:"botScoreThreshold" api:"nullable"`
 	ExcludeRequestContext bool                             `json:"excludeRequestContext" api:"nullable"`
+	// Optional RFC-3339 expiry instant for a RedirectSource. Send null to clear it.
+	ExpiresAt time.Time `json:"expiresAt" api:"nullable" format:"date-time"`
 	// Whether this source exists in the currently published version. A source that is
 	// not published will not accept events.
 	IsPublished           bool                                    `json:"isPublished" api:"nullable"`
@@ -207,6 +210,7 @@ type SourceListResponse struct {
 		BotControlMode          respjson.Field
 		BotScoreThreshold       respjson.Field
 		ExcludeRequestContext   respjson.Field
+		ExpiresAt               respjson.Field
 		IsPublished             respjson.Field
 		Name                    respjson.Field
 		ProbabilisticIdentity   respjson.Field
@@ -269,6 +273,7 @@ const (
 	SourceListResponseTypeRubyAPI             SourceListResponseType = "RubyApi"
 	SourceListResponseTypeSegmentWebPlugin    SourceListResponseType = "SegmentWebPlugin"
 	SourceListResponseTypeTypeformWebhooks    SourceListResponseType = "TypeformWebhooks"
+	SourceListResponseTypeVonage              SourceListResponseType = "Vonage"
 	SourceListResponseTypeWebSource           SourceListResponseType = "WebSource"
 	SourceListResponseTypeWebhook             SourceListResponseType = "Webhook"
 	SourceListResponseTypeWhatConverts        SourceListResponseType = "WhatConverts"
@@ -319,13 +324,15 @@ type SourceNewResponse struct {
 	// "GoLangApi", "HTTPApiSource", "Healthie", "Heyflow", "HubspotAppActions",
 	// "HubspotFormWebhook", "JotFormWebhooks", "KotlinApi", "Liine", "Moonfall",
 	// "NodejsApi", "PHPApi", "PixelImage", "PythonApi", "ReactNativeApi",
-	// "RedirectSource", "RubyApi", "SegmentWebPlugin", "TypeformWebhooks",
+	// "RedirectSource", "RubyApi", "SegmentWebPlugin", "TypeformWebhooks", "Vonage",
 	// "WebSource", "Webhook", "WhatConverts", "iOSNativeApi".
 	Type SourceNewResponseType `json:"type" api:"required"`
 	// Any of "Allow", "Block", "Threshold".
 	BotControlMode        SourceNewResponseBotControlMode `json:"botControlMode" api:"nullable"`
 	BotScoreThreshold     float64                         `json:"botScoreThreshold" api:"nullable"`
 	ExcludeRequestContext bool                            `json:"excludeRequestContext" api:"nullable"`
+	// Optional RFC-3339 expiry instant for a RedirectSource. Send null to clear it.
+	ExpiresAt time.Time `json:"expiresAt" api:"nullable" format:"date-time"`
 	// Whether this source exists in the currently published version. A source that is
 	// not published will not accept events.
 	IsPublished           bool                                   `json:"isPublished" api:"nullable"`
@@ -354,6 +361,7 @@ type SourceNewResponse struct {
 		BotControlMode          respjson.Field
 		BotScoreThreshold       respjson.Field
 		ExcludeRequestContext   respjson.Field
+		ExpiresAt               respjson.Field
 		IsPublished             respjson.Field
 		Name                    respjson.Field
 		ProbabilisticIdentity   respjson.Field
@@ -416,6 +424,7 @@ const (
 	SourceNewResponseTypeRubyAPI             SourceNewResponseType = "RubyApi"
 	SourceNewResponseTypeSegmentWebPlugin    SourceNewResponseType = "SegmentWebPlugin"
 	SourceNewResponseTypeTypeformWebhooks    SourceNewResponseType = "TypeformWebhooks"
+	SourceNewResponseTypeVonage              SourceNewResponseType = "Vonage"
 	SourceNewResponseTypeWebSource           SourceNewResponseType = "WebSource"
 	SourceNewResponseTypeWebhook             SourceNewResponseType = "Webhook"
 	SourceNewResponseTypeWhatConverts        SourceNewResponseType = "WhatConverts"
@@ -466,13 +475,15 @@ type SourceGetResponse struct {
 	// "GoLangApi", "HTTPApiSource", "Healthie", "Heyflow", "HubspotAppActions",
 	// "HubspotFormWebhook", "JotFormWebhooks", "KotlinApi", "Liine", "Moonfall",
 	// "NodejsApi", "PHPApi", "PixelImage", "PythonApi", "ReactNativeApi",
-	// "RedirectSource", "RubyApi", "SegmentWebPlugin", "TypeformWebhooks",
+	// "RedirectSource", "RubyApi", "SegmentWebPlugin", "TypeformWebhooks", "Vonage",
 	// "WebSource", "Webhook", "WhatConverts", "iOSNativeApi".
 	Type SourceGetResponseType `json:"type" api:"required"`
 	// Any of "Allow", "Block", "Threshold".
 	BotControlMode        SourceGetResponseBotControlMode `json:"botControlMode" api:"nullable"`
 	BotScoreThreshold     float64                         `json:"botScoreThreshold" api:"nullable"`
 	ExcludeRequestContext bool                            `json:"excludeRequestContext" api:"nullable"`
+	// Optional RFC-3339 expiry instant for a RedirectSource. Send null to clear it.
+	ExpiresAt time.Time `json:"expiresAt" api:"nullable" format:"date-time"`
 	// Whether this source exists in the currently published version. A source that is
 	// not published will not accept events.
 	IsPublished           bool                                   `json:"isPublished" api:"nullable"`
@@ -501,6 +512,7 @@ type SourceGetResponse struct {
 		BotControlMode          respjson.Field
 		BotScoreThreshold       respjson.Field
 		ExcludeRequestContext   respjson.Field
+		ExpiresAt               respjson.Field
 		IsPublished             respjson.Field
 		Name                    respjson.Field
 		ProbabilisticIdentity   respjson.Field
@@ -563,6 +575,7 @@ const (
 	SourceGetResponseTypeRubyAPI             SourceGetResponseType = "RubyApi"
 	SourceGetResponseTypeSegmentWebPlugin    SourceGetResponseType = "SegmentWebPlugin"
 	SourceGetResponseTypeTypeformWebhooks    SourceGetResponseType = "TypeformWebhooks"
+	SourceGetResponseTypeVonage              SourceGetResponseType = "Vonage"
 	SourceGetResponseTypeWebSource           SourceGetResponseType = "WebSource"
 	SourceGetResponseTypeWebhook             SourceGetResponseType = "Webhook"
 	SourceGetResponseTypeWhatConverts        SourceGetResponseType = "WhatConverts"
@@ -613,13 +626,15 @@ type SourceUpdateResponse struct {
 	// "GoLangApi", "HTTPApiSource", "Healthie", "Heyflow", "HubspotAppActions",
 	// "HubspotFormWebhook", "JotFormWebhooks", "KotlinApi", "Liine", "Moonfall",
 	// "NodejsApi", "PHPApi", "PixelImage", "PythonApi", "ReactNativeApi",
-	// "RedirectSource", "RubyApi", "SegmentWebPlugin", "TypeformWebhooks",
+	// "RedirectSource", "RubyApi", "SegmentWebPlugin", "TypeformWebhooks", "Vonage",
 	// "WebSource", "Webhook", "WhatConverts", "iOSNativeApi".
 	Type SourceUpdateResponseType `json:"type" api:"required"`
 	// Any of "Allow", "Block", "Threshold".
 	BotControlMode        SourceUpdateResponseBotControlMode `json:"botControlMode" api:"nullable"`
 	BotScoreThreshold     float64                            `json:"botScoreThreshold" api:"nullable"`
 	ExcludeRequestContext bool                               `json:"excludeRequestContext" api:"nullable"`
+	// Optional RFC-3339 expiry instant for a RedirectSource. Send null to clear it.
+	ExpiresAt time.Time `json:"expiresAt" api:"nullable" format:"date-time"`
 	// Whether this source exists in the currently published version. A source that is
 	// not published will not accept events.
 	IsPublished           bool                                      `json:"isPublished" api:"nullable"`
@@ -648,6 +663,7 @@ type SourceUpdateResponse struct {
 		BotControlMode          respjson.Field
 		BotScoreThreshold       respjson.Field
 		ExcludeRequestContext   respjson.Field
+		ExpiresAt               respjson.Field
 		IsPublished             respjson.Field
 		Name                    respjson.Field
 		ProbabilisticIdentity   respjson.Field
@@ -710,6 +726,7 @@ const (
 	SourceUpdateResponseTypeRubyAPI             SourceUpdateResponseType = "RubyApi"
 	SourceUpdateResponseTypeSegmentWebPlugin    SourceUpdateResponseType = "SegmentWebPlugin"
 	SourceUpdateResponseTypeTypeformWebhooks    SourceUpdateResponseType = "TypeformWebhooks"
+	SourceUpdateResponseTypeVonage              SourceUpdateResponseType = "Vonage"
 	SourceUpdateResponseTypeWebSource           SourceUpdateResponseType = "WebSource"
 	SourceUpdateResponseTypeWebhook             SourceUpdateResponseType = "Webhook"
 	SourceUpdateResponseTypeWhatConverts        SourceUpdateResponseType = "WhatConverts"
@@ -900,7 +917,7 @@ type SourceListParams struct {
 	// "GoLangApi", "HTTPApiSource", "Healthie", "Heyflow", "HubspotAppActions",
 	// "HubspotFormWebhook", "JotFormWebhooks", "KotlinApi", "Liine", "Moonfall",
 	// "NodejsApi", "PHPApi", "PixelImage", "PythonApi", "ReactNativeApi",
-	// "RedirectSource", "RubyApi", "SegmentWebPlugin", "TypeformWebhooks",
+	// "RedirectSource", "RubyApi", "SegmentWebPlugin", "TypeformWebhooks", "Vonage",
 	// "WebSource", "Webhook", "WhatConverts", "iOSNativeApi".
 	Type SourceListParamsType `query:"type,omitzero" json:"-"`
 	paramObj
@@ -976,6 +993,7 @@ const (
 	SourceListParamsTypeRubyAPI             SourceListParamsType = "RubyApi"
 	SourceListParamsTypeSegmentWebPlugin    SourceListParamsType = "SegmentWebPlugin"
 	SourceListParamsTypeTypeformWebhooks    SourceListParamsType = "TypeformWebhooks"
+	SourceListParamsTypeVonage              SourceListParamsType = "Vonage"
 	SourceListParamsTypeWebSource           SourceListParamsType = "WebSource"
 	SourceListParamsTypeWebhook             SourceListParamsType = "Webhook"
 	SourceListParamsTypeWhatConverts        SourceListParamsType = "WhatConverts"
@@ -989,7 +1007,7 @@ type SourceNewParams struct {
 	// "GoLangApi", "HTTPApiSource", "Healthie", "Heyflow", "HubspotAppActions",
 	// "HubspotFormWebhook", "JotFormWebhooks", "KotlinApi", "Liine", "Moonfall",
 	// "NodejsApi", "PHPApi", "PixelImage", "PythonApi", "ReactNativeApi",
-	// "RedirectSource", "RubyApi", "SegmentWebPlugin", "TypeformWebhooks",
+	// "RedirectSource", "RubyApi", "SegmentWebPlugin", "TypeformWebhooks", "Vonage",
 	// "WebSource", "Webhook", "WhatConverts", "iOSNativeApi".
 	Type SourceNewParamsType `json:"type,omitzero" api:"required"`
 	Name param.Opt[string]   `json:"name,omitzero"`
@@ -1042,6 +1060,7 @@ const (
 	SourceNewParamsTypeRubyAPI             SourceNewParamsType = "RubyApi"
 	SourceNewParamsTypeSegmentWebPlugin    SourceNewParamsType = "SegmentWebPlugin"
 	SourceNewParamsTypeTypeformWebhooks    SourceNewParamsType = "TypeformWebhooks"
+	SourceNewParamsTypeVonage              SourceNewParamsType = "Vonage"
 	SourceNewParamsTypeWebSource           SourceNewParamsType = "WebSource"
 	SourceNewParamsTypeWebhook             SourceNewParamsType = "Webhook"
 	SourceNewParamsTypeWhatConverts        SourceNewParamsType = "WhatConverts"
@@ -1051,10 +1070,12 @@ const (
 type SourceUpdateParams struct {
 	BotScoreThreshold     param.Opt[float64] `json:"botScoreThreshold,omitzero"`
 	ExcludeRequestContext param.Opt[bool]    `json:"excludeRequestContext,omitzero"`
-	Name                  param.Opt[string]  `json:"name,omitzero"`
-	ProjectAPIKey         param.Opt[string]  `json:"projectAPIKey,omitzero"`
-	RedirectURL           param.Opt[string]  `json:"redirectUrl,omitzero" format:"uri"`
-	SelectedAccountID     param.Opt[string]  `json:"selectedAccountId,omitzero"`
+	// Optional RFC-3339 expiry instant for a RedirectSource. Send null to clear it.
+	ExpiresAt         param.Opt[time.Time] `json:"expiresAt,omitzero" format:"date-time"`
+	Name              param.Opt[string]    `json:"name,omitzero"`
+	ProjectAPIKey     param.Opt[string]    `json:"projectAPIKey,omitzero"`
+	RedirectURL       param.Opt[string]    `json:"redirectUrl,omitzero" format:"uri"`
+	SelectedAccountID param.Opt[string]    `json:"selectedAccountId,omitzero"`
 	// Any of "Allow", "Block", "Threshold".
 	BotControlMode        SourceUpdateParamsBotControlMode        `json:"botControlMode,omitzero"`
 	ProbabilisticIdentity SourceUpdateParamsProbabilisticIdentity `json:"probabilisticIdentity,omitzero"`
