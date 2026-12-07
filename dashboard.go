@@ -9776,7 +9776,8 @@ type DashboardPreviewResponseObject2ResultScope struct {
 	EntryTo         string `json:"entryTo" api:"required"`
 	ObservationFrom string `json:"observationFrom" api:"required"`
 	ObservationTo   string `json:"observationTo" api:"required"`
-	// Any of "UTC".
+	// The organization's reporting time zone the entry days were counted in (UTC
+	// unless set).
 	Timezone            string `json:"timezone" api:"required"`
 	WindowMs            int64  `json:"windowMs" api:"required"`
 	ObservationComplete bool   `json:"observationComplete" api:"nullable"`
@@ -10250,7 +10251,9 @@ type DashboardPreviewResponseObject3Report struct {
 	// requires source:view permission.
 	Definition DashboardPreviewResponseObject3ReportDefinition `json:"definition" api:"required"`
 	Name       string                                          `json:"name" api:"required"`
-	// Complete UTC date range and comparisons for this Journey Flow.
+	// Calendar date range, counted in the organization reporting time zone (UTC unless
+	// set), and comparisons for this Journey Flow. A sent timeZone is accepted and
+	// ignored.
 	ReportContext   DashboardPreviewResponseObject3ReportReportContext `json:"reportContext" api:"required"`
 	Revision        string                                             `json:"revision" api:"required" format:"uuid"`
 	UpdatedAt       string                                             `json:"updatedAt" api:"required"`
@@ -15349,7 +15352,9 @@ func (r *DashboardPreviewResponseObject3ReportDefinitionNodeExpansionProperty) U
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Complete UTC date range and comparisons for this Journey Flow.
+// Calendar date range, counted in the organization reporting time zone (UTC unless
+// set), and comparisons for this Journey Flow. A sent timeZone is accepted and
+// ignored.
 type DashboardPreviewResponseObject3ReportReportContext struct {
 	DateRange   DashboardPreviewResponseObject3ReportReportContextDateRange    `json:"dateRange" api:"required"`
 	Comparisons []DashboardPreviewResponseObject3ReportReportContextComparison `json:"comparisons"`
@@ -15370,13 +15375,13 @@ func (r *DashboardPreviewResponseObject3ReportReportContext) UnmarshalJSON(data 
 
 type DashboardPreviewResponseObject3ReportReportContextDateRange struct {
 	From     string `json:"from" api:"required"`
-	TimeZone string `json:"timeZone" api:"required"`
 	To       string `json:"to" api:"required"`
+	TimeZone string `json:"timeZone"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		From        respjson.Field
-		TimeZone    respjson.Field
 		To          respjson.Field
+		TimeZone    respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -15418,13 +15423,13 @@ func (r *DashboardPreviewResponseObject3ReportReportContextComparison) Unmarshal
 
 type DashboardPreviewResponseObject3ReportReportContextComparisonDateRange struct {
 	From     string `json:"from" api:"required"`
-	TimeZone string `json:"timeZone" api:"required"`
 	To       string `json:"to" api:"required"`
+	TimeZone string `json:"timeZone"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		From        respjson.Field
-		TimeZone    respjson.Field
 		To          respjson.Field
+		TimeZone    respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -22392,7 +22397,8 @@ type DashboardResultsResponseObject2ResultScope struct {
 	EntryTo         string `json:"entryTo" api:"required"`
 	ObservationFrom string `json:"observationFrom" api:"required"`
 	ObservationTo   string `json:"observationTo" api:"required"`
-	// Any of "UTC".
+	// The organization's reporting time zone the entry days were counted in (UTC
+	// unless set).
 	Timezone            string `json:"timezone" api:"required"`
 	WindowMs            int64  `json:"windowMs" api:"required"`
 	ObservationComplete bool   `json:"observationComplete" api:"nullable"`
@@ -22866,7 +22872,9 @@ type DashboardResultsResponseObject3Report struct {
 	// requires source:view permission.
 	Definition DashboardResultsResponseObject3ReportDefinition `json:"definition" api:"required"`
 	Name       string                                          `json:"name" api:"required"`
-	// Complete UTC date range and comparisons for this Journey Flow.
+	// Calendar date range, counted in the organization reporting time zone (UTC unless
+	// set), and comparisons for this Journey Flow. A sent timeZone is accepted and
+	// ignored.
 	ReportContext   DashboardResultsResponseObject3ReportReportContext `json:"reportContext" api:"required"`
 	Revision        string                                             `json:"revision" api:"required" format:"uuid"`
 	UpdatedAt       string                                             `json:"updatedAt" api:"required"`
@@ -27965,7 +27973,9 @@ func (r *DashboardResultsResponseObject3ReportDefinitionNodeExpansionProperty) U
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Complete UTC date range and comparisons for this Journey Flow.
+// Calendar date range, counted in the organization reporting time zone (UTC unless
+// set), and comparisons for this Journey Flow. A sent timeZone is accepted and
+// ignored.
 type DashboardResultsResponseObject3ReportReportContext struct {
 	DateRange   DashboardResultsResponseObject3ReportReportContextDateRange    `json:"dateRange" api:"required"`
 	Comparisons []DashboardResultsResponseObject3ReportReportContextComparison `json:"comparisons"`
@@ -27986,13 +27996,13 @@ func (r *DashboardResultsResponseObject3ReportReportContext) UnmarshalJSON(data 
 
 type DashboardResultsResponseObject3ReportReportContextDateRange struct {
 	From     string `json:"from" api:"required"`
-	TimeZone string `json:"timeZone" api:"required"`
 	To       string `json:"to" api:"required"`
+	TimeZone string `json:"timeZone"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		From        respjson.Field
-		TimeZone    respjson.Field
 		To          respjson.Field
+		TimeZone    respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -28034,13 +28044,13 @@ func (r *DashboardResultsResponseObject3ReportReportContextComparison) Unmarshal
 
 type DashboardResultsResponseObject3ReportReportContextComparisonDateRange struct {
 	From     string `json:"from" api:"required"`
-	TimeZone string `json:"timeZone" api:"required"`
 	To       string `json:"to" api:"required"`
+	TimeZone string `json:"timeZone"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		From        respjson.Field
-		TimeZone    respjson.Field
 		To          respjson.Field
+		TimeZone    respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`

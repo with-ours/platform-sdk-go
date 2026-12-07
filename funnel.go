@@ -4747,7 +4747,8 @@ type FunnelResultsResponseScope struct {
 	EntryTo         string `json:"entryTo" api:"required"`
 	ObservationFrom string `json:"observationFrom" api:"required"`
 	ObservationTo   string `json:"observationTo" api:"required"`
-	// Any of "UTC".
+	// The organization's reporting time zone the entry days were counted in (UTC
+	// unless set).
 	Timezone            string `json:"timezone" api:"required"`
 	WindowMs            int64  `json:"windowMs" api:"required"`
 	ObservationComplete bool   `json:"observationComplete" api:"nullable"`
@@ -6228,13 +6229,14 @@ func (u *FunnelUpdateParamsQueryDefinitionFilterFilterObject3ValueArrayItemUnion
 }
 
 type FunnelResultsParams struct {
-	// Inclusive lower bound of the analysis window, as a UTC calendar day in
-	// `YYYY-MM-DD` format. The window may span at most 93 days including both
-	// endpoints.
+	// Inclusive lower bound of the analysis window, as a calendar day in the
+	// organization reporting time zone (UTC unless set), in `YYYY-MM-DD` format. The
+	// window may span at most 93 days including both endpoints.
 	From string `query:"from" api:"required" json:"-"`
-	// Inclusive upper bound of the analysis window, as a UTC calendar day in
-	// `YYYY-MM-DD` format. Must be on or after `from`, and the window may span at most
-	// 93 days including both endpoints.
+	// Inclusive upper bound of the analysis window, as a calendar day in the
+	// organization reporting time zone (UTC unless set), in `YYYY-MM-DD` format. Must
+	// be on or after `from`, and the window may span at most 93 days including both
+	// endpoints.
 	To string `query:"to" api:"required" json:"-"`
 	// Split results by a property. JSON object
 	// {property:{property,path?,type},limit?}. type is string, number or boolean;
