@@ -11,6 +11,7 @@ import (
 	"slices"
 
 	"github.com/with-ours/platform-sdk-go/v2/internal/apijson"
+	"github.com/with-ours/platform-sdk-go/v2/internal/apiquery"
 	"github.com/with-ours/platform-sdk-go/v2/internal/requestconfig"
 	"github.com/with-ours/platform-sdk-go/v2/option"
 	"github.com/with-ours/platform-sdk-go/v2/packages/param"
@@ -140,6 +141,48 @@ func (r *AllowedEventService) Delete(ctx context.Context, id string, opts ...opt
 	return res, err
 }
 
+// Route this event to one more destination, leaving its other destinations
+// unchanged. Unlike PATCH, which replaces `destinationIds` wholesale, this cannot
+// drop a destination another caller added since you last read the event. Adding a
+// destination that is already routed changes nothing and returns the event. Find
+// destination ids with `GET /destinations`; undo with
+// `DELETE /allowed-events/{id}/destinations`. Requires API-key scope or current
+// OAuth user permission: allowedEvent:update
+func (r *AllowedEventService) AddDestination(ctx context.Context, id string, body AllowedEventAddDestinationParams, opts ...option.RequestOption) (res *AllowedEventAddDestinationResponse, err error) {
+	opts = slices.Concat(r.Options, opts)
+	if id == "" {
+		err = errors.New("missing required id parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("rest/v1/allowed-events/%s/destinations", url.PathEscape(id))
+	err = requestconfig.CheckPathSegments(path)
+	if err != nil {
+		return nil, err
+	}
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
+	return res, err
+}
+
+// Stop routing this event to one destination, identified by the `destinationId`
+// query parameter, leaving its other destinations unchanged. The destination and
+// the allowed event are not deleted. Removing a destination that is not routed
+// changes nothing and returns the event. Requires API-key scope or current OAuth
+// user permission: allowedEvent:update
+func (r *AllowedEventService) RemoveDestination(ctx context.Context, id string, body AllowedEventRemoveDestinationParams, opts ...option.RequestOption) (res *AllowedEventRemoveDestinationResponse, err error) {
+	opts = slices.Concat(r.Options, opts)
+	if id == "" {
+		err = errors.New("missing required id parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("rest/v1/allowed-events/%s/destinations", url.PathEscape(id))
+	err = requestconfig.CheckPathSegments(path)
+	if err != nil {
+		return nil, err
+	}
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodDelete, path, body, &res, opts...)
+	return res, err
+}
+
 type AllowedEventListResponse struct {
 	Entities []AllowedEventListResponseEntity `json:"entities" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -162,7 +205,9 @@ type AllowedEventListResponseEntity struct {
 	// ISO 8601 timestamp when the allowed event was created.
 	CreatedAt string `json:"createdAt" api:"required"`
 	// Destinations that receive this event. Empty array means the event is allowed but
-	// routed nowhere (effectively dropped). PATCH replaces this list wholesale.
+	// routed nowhere (effectively dropped). Add or remove one destination with `POST`
+	// or `DELETE /allowed-events/{id}/destinations`; PATCH replaces this list
+	// wholesale.
 	DestinationIDs []string `json:"destinationIds" api:"required"`
 	// Case-insensitive event name. Inbound events whose `event` field matches this
 	// value are gated through this allowed event. Reserved: names starting with `$`
@@ -199,7 +244,9 @@ type AllowedEventNewResponse struct {
 	// ISO 8601 timestamp when the allowed event was created.
 	CreatedAt string `json:"createdAt" api:"required"`
 	// Destinations that receive this event. Empty array means the event is allowed but
-	// routed nowhere (effectively dropped). PATCH replaces this list wholesale.
+	// routed nowhere (effectively dropped). Add or remove one destination with `POST`
+	// or `DELETE /allowed-events/{id}/destinations`; PATCH replaces this list
+	// wholesale.
 	DestinationIDs []string `json:"destinationIds" api:"required"`
 	// Case-insensitive event name. Inbound events whose `event` field matches this
 	// value are gated through this allowed event. Reserved: names starting with `$`
@@ -236,7 +283,9 @@ type AllowedEventGetResponse struct {
 	// ISO 8601 timestamp when the allowed event was created.
 	CreatedAt string `json:"createdAt" api:"required"`
 	// Destinations that receive this event. Empty array means the event is allowed but
-	// routed nowhere (effectively dropped). PATCH replaces this list wholesale.
+	// routed nowhere (effectively dropped). Add or remove one destination with `POST`
+	// or `DELETE /allowed-events/{id}/destinations`; PATCH replaces this list
+	// wholesale.
 	DestinationIDs []string `json:"destinationIds" api:"required"`
 	// Case-insensitive event name. Inbound events whose `event` field matches this
 	// value are gated through this allowed event. Reserved: names starting with `$`
@@ -273,7 +322,9 @@ type AllowedEventUpdateResponse struct {
 	// ISO 8601 timestamp when the allowed event was created.
 	CreatedAt string `json:"createdAt" api:"required"`
 	// Destinations that receive this event. Empty array means the event is allowed but
-	// routed nowhere (effectively dropped). PATCH replaces this list wholesale.
+	// routed nowhere (effectively dropped). Add or remove one destination with `POST`
+	// or `DELETE /allowed-events/{id}/destinations`; PATCH replaces this list
+	// wholesale.
 	DestinationIDs []string `json:"destinationIds" api:"required"`
 	// Case-insensitive event name. Inbound events whose `event` field matches this
 	// value are gated through this allowed event. Reserved: names starting with `$`
@@ -301,6 +352,84 @@ type AllowedEventUpdateResponse struct {
 // Returns the unmodified JSON received from the API
 func (r AllowedEventUpdateResponse) RawJSON() string { return r.JSON.raw }
 func (r *AllowedEventUpdateResponse) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type AllowedEventAddDestinationResponse struct {
+	// Server-assigned UUID for this allowed event.
+	ID string `json:"id" api:"required"`
+	// ISO 8601 timestamp when the allowed event was created.
+	CreatedAt string `json:"createdAt" api:"required"`
+	// Destinations that receive this event. Empty array means the event is allowed but
+	// routed nowhere (effectively dropped). Add or remove one destination with `POST`
+	// or `DELETE /allowed-events/{id}/destinations`; PATCH replaces this list
+	// wholesale.
+	DestinationIDs []string `json:"destinationIds" api:"required"`
+	// Case-insensitive event name. Inbound events whose `event` field matches this
+	// value are gated through this allowed event. Reserved: names starting with `$`
+	// are system events and cannot be created (except `$identify`).
+	Name string `json:"name" api:"required"`
+	// Optional free-form trigger description. Not used by the dispatch pipeline —
+	// surfaced in the dashboard so teams can record where each event fires.
+	Trigger string `json:"trigger" api:"nullable"`
+	// ISO 8601 timestamp of the last PATCH. Equal to createdAt on a freshly created
+	// event.
+	UpdatedAt string `json:"updatedAt" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID             respjson.Field
+		CreatedAt      respjson.Field
+		DestinationIDs respjson.Field
+		Name           respjson.Field
+		Trigger        respjson.Field
+		UpdatedAt      respjson.Field
+		ExtraFields    map[string]respjson.Field
+		raw            string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AllowedEventAddDestinationResponse) RawJSON() string { return r.JSON.raw }
+func (r *AllowedEventAddDestinationResponse) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type AllowedEventRemoveDestinationResponse struct {
+	// Server-assigned UUID for this allowed event.
+	ID string `json:"id" api:"required"`
+	// ISO 8601 timestamp when the allowed event was created.
+	CreatedAt string `json:"createdAt" api:"required"`
+	// Destinations that receive this event. Empty array means the event is allowed but
+	// routed nowhere (effectively dropped). Add or remove one destination with `POST`
+	// or `DELETE /allowed-events/{id}/destinations`; PATCH replaces this list
+	// wholesale.
+	DestinationIDs []string `json:"destinationIds" api:"required"`
+	// Case-insensitive event name. Inbound events whose `event` field matches this
+	// value are gated through this allowed event. Reserved: names starting with `$`
+	// are system events and cannot be created (except `$identify`).
+	Name string `json:"name" api:"required"`
+	// Optional free-form trigger description. Not used by the dispatch pipeline —
+	// surfaced in the dashboard so teams can record where each event fires.
+	Trigger string `json:"trigger" api:"nullable"`
+	// ISO 8601 timestamp of the last PATCH. Equal to createdAt on a freshly created
+	// event.
+	UpdatedAt string `json:"updatedAt" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID             respjson.Field
+		CreatedAt      respjson.Field
+		DestinationIDs respjson.Field
+		Name           respjson.Field
+		Trigger        respjson.Field
+		UpdatedAt      respjson.Field
+		ExtraFields    map[string]respjson.Field
+		raw            string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AllowedEventRemoveDestinationResponse) RawJSON() string { return r.JSON.raw }
+func (r *AllowedEventRemoveDestinationResponse) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -340,4 +469,35 @@ func (r AllowedEventUpdateParams) MarshalJSON() (data []byte, err error) {
 }
 func (r *AllowedEventUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+type AllowedEventAddDestinationParams struct {
+	// A destination on this account. Use list_destinations or GET /destinations to
+	// find it. A missing id and another account’s id return the same 400.
+	DestinationID string `json:"destinationId" api:"required" format:"uuid"`
+	paramObj
+}
+
+func (r AllowedEventAddDestinationParams) MarshalJSON() (data []byte, err error) {
+	type shadow AllowedEventAddDestinationParams
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *AllowedEventAddDestinationParams) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type AllowedEventRemoveDestinationParams struct {
+	// A destination on this account. Use list_destinations or GET /destinations to
+	// find it. A missing id and another account’s id return the same 400.
+	DestinationID string `query:"destinationId" api:"required" format:"uuid" json:"-"`
+	paramObj
+}
+
+// URLQuery serializes [AllowedEventRemoveDestinationParams]'s query parameters as
+// `url.Values`.
+func (r AllowedEventRemoveDestinationParams) URLQuery() (v url.Values, err error) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatComma,
+		NestedFormat: apiquery.NestedQueryFormatBrackets,
+	})
 }

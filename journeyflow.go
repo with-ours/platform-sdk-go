@@ -212,7 +212,9 @@ type JourneyFlowListResponse struct {
 	// requires source:view permission.
 	Definition JourneyFlowListResponseDefinition `json:"definition" api:"required"`
 	Name       string                            `json:"name" api:"required"`
-	// Complete UTC date range and comparisons for this Journey Flow.
+	// Calendar date range, counted in the organization reporting time zone (UTC unless
+	// set), and comparisons for this Journey Flow. A sent timeZone is accepted and
+	// ignored.
 	ReportContext   JourneyFlowListResponseReportContext `json:"reportContext" api:"required"`
 	Revision        string                               `json:"revision" api:"required" format:"uuid"`
 	UpdatedAt       string                               `json:"updatedAt" api:"required"`
@@ -5260,7 +5262,9 @@ func (r *JourneyFlowListResponseDefinitionNodeExpansionProperty) UnmarshalJSON(d
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Complete UTC date range and comparisons for this Journey Flow.
+// Calendar date range, counted in the organization reporting time zone (UTC unless
+// set), and comparisons for this Journey Flow. A sent timeZone is accepted and
+// ignored.
 type JourneyFlowListResponseReportContext struct {
 	DateRange   JourneyFlowListResponseReportContextDateRange    `json:"dateRange" api:"required"`
 	Comparisons []JourneyFlowListResponseReportContextComparison `json:"comparisons"`
@@ -5281,13 +5285,13 @@ func (r *JourneyFlowListResponseReportContext) UnmarshalJSON(data []byte) error 
 
 type JourneyFlowListResponseReportContextDateRange struct {
 	From     string `json:"from" api:"required"`
-	TimeZone string `json:"timeZone" api:"required"`
 	To       string `json:"to" api:"required"`
+	TimeZone string `json:"timeZone"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		From        respjson.Field
-		TimeZone    respjson.Field
 		To          respjson.Field
+		TimeZone    respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -5325,13 +5329,13 @@ func (r *JourneyFlowListResponseReportContextComparison) UnmarshalJSON(data []by
 
 type JourneyFlowListResponseReportContextComparisonDateRange struct {
 	From     string `json:"from" api:"required"`
-	TimeZone string `json:"timeZone" api:"required"`
 	To       string `json:"to" api:"required"`
+	TimeZone string `json:"timeZone"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		From        respjson.Field
-		TimeZone    respjson.Field
 		To          respjson.Field
+		TimeZone    respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -5909,7 +5913,9 @@ type JourneyFlowNewResponse struct {
 	// requires source:view permission.
 	Definition JourneyFlowNewResponseDefinition `json:"definition" api:"required"`
 	Name       string                           `json:"name" api:"required"`
-	// Complete UTC date range and comparisons for this Journey Flow.
+	// Calendar date range, counted in the organization reporting time zone (UTC unless
+	// set), and comparisons for this Journey Flow. A sent timeZone is accepted and
+	// ignored.
 	ReportContext   JourneyFlowNewResponseReportContext `json:"reportContext" api:"required"`
 	Revision        string                              `json:"revision" api:"required" format:"uuid"`
 	UpdatedAt       string                              `json:"updatedAt" api:"required"`
@@ -10948,7 +10954,9 @@ func (r *JourneyFlowNewResponseDefinitionNodeExpansionProperty) UnmarshalJSON(da
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Complete UTC date range and comparisons for this Journey Flow.
+// Calendar date range, counted in the organization reporting time zone (UTC unless
+// set), and comparisons for this Journey Flow. A sent timeZone is accepted and
+// ignored.
 type JourneyFlowNewResponseReportContext struct {
 	DateRange   JourneyFlowNewResponseReportContextDateRange    `json:"dateRange" api:"required"`
 	Comparisons []JourneyFlowNewResponseReportContextComparison `json:"comparisons"`
@@ -10969,13 +10977,13 @@ func (r *JourneyFlowNewResponseReportContext) UnmarshalJSON(data []byte) error {
 
 type JourneyFlowNewResponseReportContextDateRange struct {
 	From     string `json:"from" api:"required"`
-	TimeZone string `json:"timeZone" api:"required"`
 	To       string `json:"to" api:"required"`
+	TimeZone string `json:"timeZone"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		From        respjson.Field
-		TimeZone    respjson.Field
 		To          respjson.Field
+		TimeZone    respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -11013,13 +11021,13 @@ func (r *JourneyFlowNewResponseReportContextComparison) UnmarshalJSON(data []byt
 
 type JourneyFlowNewResponseReportContextComparisonDateRange struct {
 	From     string `json:"from" api:"required"`
-	TimeZone string `json:"timeZone" api:"required"`
 	To       string `json:"to" api:"required"`
+	TimeZone string `json:"timeZone"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		From        respjson.Field
-		TimeZone    respjson.Field
 		To          respjson.Field
+		TimeZone    respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -11595,7 +11603,9 @@ type JourneyFlowGetResponse struct {
 	// requires source:view permission.
 	Definition JourneyFlowGetResponseDefinition `json:"definition" api:"required"`
 	Name       string                           `json:"name" api:"required"`
-	// Complete UTC date range and comparisons for this Journey Flow.
+	// Calendar date range, counted in the organization reporting time zone (UTC unless
+	// set), and comparisons for this Journey Flow. A sent timeZone is accepted and
+	// ignored.
 	ReportContext   JourneyFlowGetResponseReportContext `json:"reportContext" api:"required"`
 	Revision        string                              `json:"revision" api:"required" format:"uuid"`
 	UpdatedAt       string                              `json:"updatedAt" api:"required"`
@@ -16634,7 +16644,9 @@ func (r *JourneyFlowGetResponseDefinitionNodeExpansionProperty) UnmarshalJSON(da
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Complete UTC date range and comparisons for this Journey Flow.
+// Calendar date range, counted in the organization reporting time zone (UTC unless
+// set), and comparisons for this Journey Flow. A sent timeZone is accepted and
+// ignored.
 type JourneyFlowGetResponseReportContext struct {
 	DateRange   JourneyFlowGetResponseReportContextDateRange    `json:"dateRange" api:"required"`
 	Comparisons []JourneyFlowGetResponseReportContextComparison `json:"comparisons"`
@@ -16655,13 +16667,13 @@ func (r *JourneyFlowGetResponseReportContext) UnmarshalJSON(data []byte) error {
 
 type JourneyFlowGetResponseReportContextDateRange struct {
 	From     string `json:"from" api:"required"`
-	TimeZone string `json:"timeZone" api:"required"`
 	To       string `json:"to" api:"required"`
+	TimeZone string `json:"timeZone"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		From        respjson.Field
-		TimeZone    respjson.Field
 		To          respjson.Field
+		TimeZone    respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -16699,13 +16711,13 @@ func (r *JourneyFlowGetResponseReportContextComparison) UnmarshalJSON(data []byt
 
 type JourneyFlowGetResponseReportContextComparisonDateRange struct {
 	From     string `json:"from" api:"required"`
-	TimeZone string `json:"timeZone" api:"required"`
 	To       string `json:"to" api:"required"`
+	TimeZone string `json:"timeZone"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		From        respjson.Field
-		TimeZone    respjson.Field
 		To          respjson.Field
+		TimeZone    respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -17281,7 +17293,9 @@ type JourneyFlowUpdateResponse struct {
 	// requires source:view permission.
 	Definition JourneyFlowUpdateResponseDefinition `json:"definition" api:"required"`
 	Name       string                              `json:"name" api:"required"`
-	// Complete UTC date range and comparisons for this Journey Flow.
+	// Calendar date range, counted in the organization reporting time zone (UTC unless
+	// set), and comparisons for this Journey Flow. A sent timeZone is accepted and
+	// ignored.
 	ReportContext   JourneyFlowUpdateResponseReportContext `json:"reportContext" api:"required"`
 	Revision        string                                 `json:"revision" api:"required" format:"uuid"`
 	UpdatedAt       string                                 `json:"updatedAt" api:"required"`
@@ -22350,7 +22364,9 @@ func (r *JourneyFlowUpdateResponseDefinitionNodeExpansionProperty) UnmarshalJSON
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Complete UTC date range and comparisons for this Journey Flow.
+// Calendar date range, counted in the organization reporting time zone (UTC unless
+// set), and comparisons for this Journey Flow. A sent timeZone is accepted and
+// ignored.
 type JourneyFlowUpdateResponseReportContext struct {
 	DateRange   JourneyFlowUpdateResponseReportContextDateRange    `json:"dateRange" api:"required"`
 	Comparisons []JourneyFlowUpdateResponseReportContextComparison `json:"comparisons"`
@@ -22371,13 +22387,13 @@ func (r *JourneyFlowUpdateResponseReportContext) UnmarshalJSON(data []byte) erro
 
 type JourneyFlowUpdateResponseReportContextDateRange struct {
 	From     string `json:"from" api:"required"`
-	TimeZone string `json:"timeZone" api:"required"`
 	To       string `json:"to" api:"required"`
+	TimeZone string `json:"timeZone"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		From        respjson.Field
-		TimeZone    respjson.Field
 		To          respjson.Field
+		TimeZone    respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -22415,13 +22431,13 @@ func (r *JourneyFlowUpdateResponseReportContextComparison) UnmarshalJSON(data []
 
 type JourneyFlowUpdateResponseReportContextComparisonDateRange struct {
 	From     string `json:"from" api:"required"`
-	TimeZone string `json:"timeZone" api:"required"`
 	To       string `json:"to" api:"required"`
+	TimeZone string `json:"timeZone"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		From        respjson.Field
-		TimeZone    respjson.Field
 		To          respjson.Field
+		TimeZone    respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -30606,7 +30622,9 @@ type JourneyFlowNewParams struct {
 	Definition JourneyFlowNewParamsDefinition `json:"definition,omitzero" api:"required"`
 	// Display name for the saved Journey Flow.
 	Name string `json:"name" api:"required"`
-	// Complete UTC date range and comparisons for this Journey Flow.
+	// Calendar date range, counted in the organization reporting time zone (UTC unless
+	// set), and comparisons for this Journey Flow. A sent timeZone is accepted and
+	// ignored.
 	ReportContext JourneyFlowNewParamsReportContext `json:"reportContext,omitzero" api:"required"`
 	// Complete visualization settings. Supplied view replaces the saved value on
 	// PATCH.
@@ -33243,7 +33261,9 @@ func init() {
 	)
 }
 
-// Complete UTC date range and comparisons for this Journey Flow.
+// Calendar date range, counted in the organization reporting time zone (UTC unless
+// set), and comparisons for this Journey Flow. A sent timeZone is accepted and
+// ignored.
 //
 // The property DateRange is required.
 type JourneyFlowNewParamsReportContext struct {
@@ -33260,11 +33280,11 @@ func (r *JourneyFlowNewParamsReportContext) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// The properties From, TimeZone, To are required.
+// The properties From, To are required.
 type JourneyFlowNewParamsReportContextDateRange struct {
-	From     string `json:"from" api:"required"`
-	TimeZone string `json:"timeZone" api:"required"`
-	To       string `json:"to" api:"required"`
+	From     string            `json:"from" api:"required"`
+	To       string            `json:"to" api:"required"`
+	TimeZone param.Opt[string] `json:"timeZone,omitzero"`
 	paramObj
 }
 
@@ -33294,11 +33314,11 @@ func (r *JourneyFlowNewParamsReportContextComparison) UnmarshalJSON(data []byte)
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// The properties From, TimeZone, To are required.
+// The properties From, To are required.
 type JourneyFlowNewParamsReportContextComparisonDateRange struct {
-	From     string `json:"from" api:"required"`
-	TimeZone string `json:"timeZone" api:"required"`
-	To       string `json:"to" api:"required"`
+	From     string            `json:"from" api:"required"`
+	To       string            `json:"to" api:"required"`
+	TimeZone param.Opt[string] `json:"timeZone,omitzero"`
 	paramObj
 }
 
@@ -33638,7 +33658,9 @@ type JourneyFlowUpdateParams struct {
 	// counting, scope, and exploration settings. Selecting specific sourceIds also
 	// requires source:view permission.
 	Definition JourneyFlowUpdateParamsDefinition `json:"definition,omitzero"`
-	// Complete UTC date range and comparisons for this Journey Flow.
+	// Calendar date range, counted in the organization reporting time zone (UTC unless
+	// set), and comparisons for this Journey Flow. A sent timeZone is accepted and
+	// ignored.
 	ReportContext JourneyFlowUpdateParamsReportContext `json:"reportContext,omitzero"`
 	// Complete visualization settings. Supplied view replaces the saved value on
 	// PATCH.
@@ -36273,7 +36295,9 @@ func init() {
 	)
 }
 
-// Complete UTC date range and comparisons for this Journey Flow.
+// Calendar date range, counted in the organization reporting time zone (UTC unless
+// set), and comparisons for this Journey Flow. A sent timeZone is accepted and
+// ignored.
 //
 // The property DateRange is required.
 type JourneyFlowUpdateParamsReportContext struct {
@@ -36290,11 +36314,11 @@ func (r *JourneyFlowUpdateParamsReportContext) UnmarshalJSON(data []byte) error 
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// The properties From, TimeZone, To are required.
+// The properties From, To are required.
 type JourneyFlowUpdateParamsReportContextDateRange struct {
-	From     string `json:"from" api:"required"`
-	TimeZone string `json:"timeZone" api:"required"`
-	To       string `json:"to" api:"required"`
+	From     string            `json:"from" api:"required"`
+	To       string            `json:"to" api:"required"`
+	TimeZone param.Opt[string] `json:"timeZone,omitzero"`
 	paramObj
 }
 
@@ -36324,11 +36348,11 @@ func (r *JourneyFlowUpdateParamsReportContextComparison) UnmarshalJSON(data []by
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// The properties From, TimeZone, To are required.
+// The properties From, To are required.
 type JourneyFlowUpdateParamsReportContextComparisonDateRange struct {
-	From     string `json:"from" api:"required"`
-	TimeZone string `json:"timeZone" api:"required"`
-	To       string `json:"to" api:"required"`
+	From     string            `json:"from" api:"required"`
+	To       string            `json:"to" api:"required"`
+	TimeZone param.Opt[string] `json:"timeZone,omitzero"`
 	paramObj
 }
 
