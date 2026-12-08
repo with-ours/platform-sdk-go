@@ -64,6 +64,7 @@ type Client struct {
 	VisitorProfiles            VisitorProfileService
 	Insights                   InsightService
 	JourneyFlows               JourneyFlowService
+	Surveys                    SurveyService
 	TestEvents                 TestEventService
 	Issues                     IssueService
 }
@@ -144,6 +145,7 @@ func NewClient(opts ...option.RequestOption) (r Client) {
 	r.VisitorProfiles = NewVisitorProfileService(opts...)
 	r.Insights = NewInsightService(opts...)
 	r.JourneyFlows = NewJourneyFlowService(opts...)
+	r.Surveys = NewSurveyService(opts...)
 	r.TestEvents = NewTestEventService(opts...)
 	r.Issues = NewIssueService(opts...)
 
