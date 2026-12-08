@@ -1390,16 +1390,17 @@ type DestinationTypesResponseEntity struct {
 	// "GoogleAdsServerContainer", "G4Analytics", "GA4ServerProxy",
 	// "GA4MeasurementProtocol", "GoogleAds360", "Facebook", "Mixpanel", "Amplitude",
 	// "TikTok", "Reddit", "RedditCapiV3", "Podscribe", "Pinterest", "Mailchimp",
-	// "AWSKinesis", "AWSLambda", "AWSSNS", "GooglePubSub", "LinkedInAdsCAPI",
-	// "ActiveCampaignApi", "StackAdaptAPI", "Hubspot", "Klaviyo", "XAds", "XAdsV2",
-	// "QuoraAds", "SnapchatAdsCapi", "Partnerize", "NextdoorAds", "Tatari",
-	// "TatariCAPI", "Viant", "ViantCAPI", "Impact", "Spotify", "Taboola", "AmazonDSP",
-	// "AppLovin", "IHeartMediaMagellan", "Vibe", "GoogleDataManagerEventIngest",
-	// "Zendesk", "Iterable", "ArtsAI", "QuantcastCAPI", "FloodlightSGTM", "VWO",
-	// "Attentive", "Admitad", "Plausible", "PostHog", "RokuCAPI", "Everflow",
-	// "BeeswaxPostback", "AdobeAnalytics", "UniversalAds", "OpenAIAds", "YelpCAPI",
-	// "AdRollCAPI", "MNTN", "ZohoCRM", "Rokt", "Fullstory", "GravityCAPI",
-	// "LeadSquared", "Trybe", "Affiliatly", "Katalys", "GrowthChannel", "Renshu".
+	// "AWSKinesis", "AWSEventBridge", "AWSLambda", "AWSSNS", "GooglePubSub",
+	// "LinkedInAdsCAPI", "ActiveCampaignApi", "StackAdaptAPI", "Hubspot", "Klaviyo",
+	// "XAds", "XAdsV2", "QuoraAds", "SnapchatAdsCapi", "Partnerize", "NextdoorAds",
+	// "Tatari", "TatariCAPI", "Viant", "ViantCAPI", "Impact", "Spotify", "Taboola",
+	// "AmazonDSP", "AppLovin", "IHeartMediaMagellan", "Vibe",
+	// "GoogleDataManagerEventIngest", "Zendesk", "Iterable", "ArtsAI",
+	// "QuantcastCAPI", "FloodlightSGTM", "VWO", "Attentive", "Admitad", "Plausible",
+	// "PostHog", "RokuCAPI", "Everflow", "BeeswaxPostback", "AdobeAnalytics",
+	// "UniversalAds", "OpenAIAds", "YelpCAPI", "AdRollCAPI", "MNTN", "ZohoCRM",
+	// "Rokt", "Fullstory", "GravityCAPI", "LeadSquared", "Trybe", "Affiliatly",
+	// "Katalys", "GrowthChannel", "Renshu".
 	ID           string                                       `json:"id" api:"required"`
 	Capabilities DestinationTypesResponseEntityCapabilities   `json:"capabilities" api:"required"`
 	Label        string                                       `json:"label" api:"required"`
@@ -1926,16 +1927,17 @@ type DestinationNewParams struct {
 	// "GoogleAdsServerContainer", "G4Analytics", "GA4ServerProxy",
 	// "GA4MeasurementProtocol", "GoogleAds360", "Facebook", "Mixpanel", "Amplitude",
 	// "TikTok", "Reddit", "RedditCapiV3", "Podscribe", "Pinterest", "Mailchimp",
-	// "AWSKinesis", "AWSLambda", "AWSSNS", "GooglePubSub", "LinkedInAdsCAPI",
-	// "ActiveCampaignApi", "StackAdaptAPI", "Hubspot", "Klaviyo", "XAds", "XAdsV2",
-	// "QuoraAds", "SnapchatAdsCapi", "Partnerize", "NextdoorAds", "Tatari",
-	// "TatariCAPI", "Viant", "ViantCAPI", "Impact", "Spotify", "Taboola", "AmazonDSP",
-	// "AppLovin", "IHeartMediaMagellan", "Vibe", "GoogleDataManagerEventIngest",
-	// "Zendesk", "Iterable", "ArtsAI", "QuantcastCAPI", "FloodlightSGTM", "VWO",
-	// "Attentive", "Admitad", "Plausible", "PostHog", "RokuCAPI", "Everflow",
-	// "BeeswaxPostback", "AdobeAnalytics", "UniversalAds", "OpenAIAds", "YelpCAPI",
-	// "AdRollCAPI", "MNTN", "ZohoCRM", "Rokt", "Fullstory", "GravityCAPI",
-	// "LeadSquared", "Trybe", "Affiliatly", "Katalys", "GrowthChannel", "Renshu".
+	// "AWSKinesis", "AWSEventBridge", "AWSLambda", "AWSSNS", "GooglePubSub",
+	// "LinkedInAdsCAPI", "ActiveCampaignApi", "StackAdaptAPI", "Hubspot", "Klaviyo",
+	// "XAds", "XAdsV2", "QuoraAds", "SnapchatAdsCapi", "Partnerize", "NextdoorAds",
+	// "Tatari", "TatariCAPI", "Viant", "ViantCAPI", "Impact", "Spotify", "Taboola",
+	// "AmazonDSP", "AppLovin", "IHeartMediaMagellan", "Vibe",
+	// "GoogleDataManagerEventIngest", "Zendesk", "Iterable", "ArtsAI",
+	// "QuantcastCAPI", "FloodlightSGTM", "VWO", "Attentive", "Admitad", "Plausible",
+	// "PostHog", "RokuCAPI", "Everflow", "BeeswaxPostback", "AdobeAnalytics",
+	// "UniversalAds", "OpenAIAds", "YelpCAPI", "AdRollCAPI", "MNTN", "ZohoCRM",
+	// "Rokt", "Fullstory", "GravityCAPI", "LeadSquared", "Trybe", "Affiliatly",
+	// "Katalys", "GrowthChannel", "Renshu".
 	Type DestinationNewParamsType `json:"type,omitzero" api:"required"`
 	// Human-readable label shown in dashboards. Defaults to the type name when
 	// omitted.
@@ -2007,6 +2009,7 @@ const (
 	DestinationNewParamsTypePinterest                    DestinationNewParamsType = "Pinterest"
 	DestinationNewParamsTypeMailchimp                    DestinationNewParamsType = "Mailchimp"
 	DestinationNewParamsTypeAwsKinesis                   DestinationNewParamsType = "AWSKinesis"
+	DestinationNewParamsTypeAwsEventBridge               DestinationNewParamsType = "AWSEventBridge"
 	DestinationNewParamsTypeAwsLambda                    DestinationNewParamsType = "AWSLambda"
 	DestinationNewParamsTypeAwssns                       DestinationNewParamsType = "AWSSNS"
 	DestinationNewParamsTypeGooglePubSub                 DestinationNewParamsType = "GooglePubSub"
@@ -2168,16 +2171,17 @@ type DestinationCloneParams struct {
 	// "GoogleAdsServerContainer", "G4Analytics", "GA4ServerProxy",
 	// "GA4MeasurementProtocol", "GoogleAds360", "Facebook", "Mixpanel", "Amplitude",
 	// "TikTok", "Reddit", "RedditCapiV3", "Podscribe", "Pinterest", "Mailchimp",
-	// "AWSKinesis", "AWSLambda", "AWSSNS", "GooglePubSub", "LinkedInAdsCAPI",
-	// "ActiveCampaignApi", "StackAdaptAPI", "Hubspot", "Klaviyo", "XAds", "XAdsV2",
-	// "QuoraAds", "SnapchatAdsCapi", "Partnerize", "NextdoorAds", "Tatari",
-	// "TatariCAPI", "Viant", "ViantCAPI", "Impact", "Spotify", "Taboola", "AmazonDSP",
-	// "AppLovin", "IHeartMediaMagellan", "Vibe", "GoogleDataManagerEventIngest",
-	// "Zendesk", "Iterable", "ArtsAI", "QuantcastCAPI", "FloodlightSGTM", "VWO",
-	// "Attentive", "Admitad", "Plausible", "PostHog", "RokuCAPI", "Everflow",
-	// "BeeswaxPostback", "AdobeAnalytics", "UniversalAds", "OpenAIAds", "YelpCAPI",
-	// "AdRollCAPI", "MNTN", "ZohoCRM", "Rokt", "Fullstory", "GravityCAPI",
-	// "LeadSquared", "Trybe", "Affiliatly", "Katalys", "GrowthChannel", "Renshu".
+	// "AWSKinesis", "AWSEventBridge", "AWSLambda", "AWSSNS", "GooglePubSub",
+	// "LinkedInAdsCAPI", "ActiveCampaignApi", "StackAdaptAPI", "Hubspot", "Klaviyo",
+	// "XAds", "XAdsV2", "QuoraAds", "SnapchatAdsCapi", "Partnerize", "NextdoorAds",
+	// "Tatari", "TatariCAPI", "Viant", "ViantCAPI", "Impact", "Spotify", "Taboola",
+	// "AmazonDSP", "AppLovin", "IHeartMediaMagellan", "Vibe",
+	// "GoogleDataManagerEventIngest", "Zendesk", "Iterable", "ArtsAI",
+	// "QuantcastCAPI", "FloodlightSGTM", "VWO", "Attentive", "Admitad", "Plausible",
+	// "PostHog", "RokuCAPI", "Everflow", "BeeswaxPostback", "AdobeAnalytics",
+	// "UniversalAds", "OpenAIAds", "YelpCAPI", "AdRollCAPI", "MNTN", "ZohoCRM",
+	// "Rokt", "Fullstory", "GravityCAPI", "LeadSquared", "Trybe", "Affiliatly",
+	// "Katalys", "GrowthChannel", "Renshu".
 	DestinationType DestinationCloneParamsDestinationType `json:"destinationType,omitzero"`
 	paramObj
 }
@@ -2230,6 +2234,7 @@ const (
 	DestinationCloneParamsDestinationTypePinterest                    DestinationCloneParamsDestinationType = "Pinterest"
 	DestinationCloneParamsDestinationTypeMailchimp                    DestinationCloneParamsDestinationType = "Mailchimp"
 	DestinationCloneParamsDestinationTypeAwsKinesis                   DestinationCloneParamsDestinationType = "AWSKinesis"
+	DestinationCloneParamsDestinationTypeAwsEventBridge               DestinationCloneParamsDestinationType = "AWSEventBridge"
 	DestinationCloneParamsDestinationTypeAwsLambda                    DestinationCloneParamsDestinationType = "AWSLambda"
 	DestinationCloneParamsDestinationTypeAwssns                       DestinationCloneParamsDestinationType = "AWSSNS"
 	DestinationCloneParamsDestinationTypeGooglePubSub                 DestinationCloneParamsDestinationType = "GooglePubSub"

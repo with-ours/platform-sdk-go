@@ -240,16 +240,16 @@ func TestJourneyFlowNewWithOptionalParams(t *testing.T) {
 		ReportContext: oursprivacy.JourneyFlowNewParamsReportContext{
 			DateRange: oursprivacy.JourneyFlowNewParamsReportContextDateRange{
 				From:     "7321-69-10",
-				TimeZone: "x",
 				To:       "7321-69-10",
+				TimeZone: oursprivacy.String("x"),
 			},
 			Comparisons: []oursprivacy.JourneyFlowNewParamsReportContextComparison{{
 				ID:    "x",
 				Label: "x",
 				DateRange: oursprivacy.JourneyFlowNewParamsReportContextComparisonDateRange{
 					From:     "7321-69-10",
-					TimeZone: "x",
 					To:       "7321-69-10",
+					TimeZone: oursprivacy.String("x"),
 				},
 				EntryFilter: oursprivacy.JourneyFlowNewParamsReportContextComparisonEntryFilter{
 					Filter: oursprivacy.JourneyFlowNewParamsReportContextComparisonEntryFilterFilterUnion{
@@ -517,16 +517,16 @@ func TestJourneyFlowUpdateWithOptionalParams(t *testing.T) {
 			ReportContext: oursprivacy.JourneyFlowUpdateParamsReportContext{
 				DateRange: oursprivacy.JourneyFlowUpdateParamsReportContextDateRange{
 					From:     "7321-69-10",
-					TimeZone: "x",
 					To:       "7321-69-10",
+					TimeZone: oursprivacy.String("x"),
 				},
 				Comparisons: []oursprivacy.JourneyFlowUpdateParamsReportContextComparison{{
 					ID:    "x",
 					Label: "x",
 					DateRange: oursprivacy.JourneyFlowUpdateParamsReportContextComparisonDateRange{
 						From:     "7321-69-10",
-						TimeZone: "x",
 						To:       "7321-69-10",
+						TimeZone: oursprivacy.String("x"),
 					},
 					EntryFilter: oursprivacy.JourneyFlowUpdateParamsReportContextComparisonEntryFilter{
 						Filter: oursprivacy.JourneyFlowUpdateParamsReportContextComparisonEntryFilterFilterUnion{
