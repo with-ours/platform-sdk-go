@@ -209,7 +209,7 @@ type DestinationListResponse struct {
 	// "Renshu", "Rokt", "RokuCAPI", "SnapchatAdsCapi", "Spotify", "StackAdaptAPI",
 	// "Taboola", "Tatari", "TatariCAPI", "TheTradeDesk", "TikTok", "Trybe",
 	// "UniversalAds", "VWO", "Viant", "ViantCAPI", "Vibe", "VibeAudience", "Woopra",
-	// "XAds", "XAdsV2", "YelpCAPI", "Zendesk", "ZohoCRM", "ZoomInfo".
+	// "Workflow", "XAds", "XAdsV2", "YelpCAPI", "Zendesk", "ZohoCRM", "ZoomInfo".
 	Type               DestinationListResponseType                    `json:"type" api:"required"`
 	HashingSalt        string                                         `json:"hashingSalt" api:"nullable"`
 	LimitedToSourceIDs []string                                       `json:"limitedToSourceIds" api:"nullable"`
@@ -349,6 +349,7 @@ const (
 	DestinationListResponseTypeVibe                         DestinationListResponseType = "Vibe"
 	DestinationListResponseTypeVibeAudience                 DestinationListResponseType = "VibeAudience"
 	DestinationListResponseTypeWoopra                       DestinationListResponseType = "Woopra"
+	DestinationListResponseTypeWorkflow                     DestinationListResponseType = "Workflow"
 	DestinationListResponseTypeXAds                         DestinationListResponseType = "XAds"
 	DestinationListResponseTypeXAdsV2                       DestinationListResponseType = "XAdsV2"
 	DestinationListResponseTypeYelpCapi                     DestinationListResponseType = "YelpCAPI"
@@ -446,7 +447,7 @@ type DestinationNewResponse struct {
 	// "Renshu", "Rokt", "RokuCAPI", "SnapchatAdsCapi", "Spotify", "StackAdaptAPI",
 	// "Taboola", "Tatari", "TatariCAPI", "TheTradeDesk", "TikTok", "Trybe",
 	// "UniversalAds", "VWO", "Viant", "ViantCAPI", "Vibe", "VibeAudience", "Woopra",
-	// "XAds", "XAdsV2", "YelpCAPI", "Zendesk", "ZohoCRM", "ZoomInfo".
+	// "Workflow", "XAds", "XAdsV2", "YelpCAPI", "Zendesk", "ZohoCRM", "ZoomInfo".
 	Type               DestinationNewResponseType                    `json:"type" api:"required"`
 	HashingSalt        string                                        `json:"hashingSalt" api:"nullable"`
 	LimitedToSourceIDs []string                                      `json:"limitedToSourceIds" api:"nullable"`
@@ -586,6 +587,7 @@ const (
 	DestinationNewResponseTypeVibe                         DestinationNewResponseType = "Vibe"
 	DestinationNewResponseTypeVibeAudience                 DestinationNewResponseType = "VibeAudience"
 	DestinationNewResponseTypeWoopra                       DestinationNewResponseType = "Woopra"
+	DestinationNewResponseTypeWorkflow                     DestinationNewResponseType = "Workflow"
 	DestinationNewResponseTypeXAds                         DestinationNewResponseType = "XAds"
 	DestinationNewResponseTypeXAdsV2                       DestinationNewResponseType = "XAdsV2"
 	DestinationNewResponseTypeYelpCapi                     DestinationNewResponseType = "YelpCAPI"
@@ -683,7 +685,7 @@ type DestinationGetResponse struct {
 	// "Renshu", "Rokt", "RokuCAPI", "SnapchatAdsCapi", "Spotify", "StackAdaptAPI",
 	// "Taboola", "Tatari", "TatariCAPI", "TheTradeDesk", "TikTok", "Trybe",
 	// "UniversalAds", "VWO", "Viant", "ViantCAPI", "Vibe", "VibeAudience", "Woopra",
-	// "XAds", "XAdsV2", "YelpCAPI", "Zendesk", "ZohoCRM", "ZoomInfo".
+	// "Workflow", "XAds", "XAdsV2", "YelpCAPI", "Zendesk", "ZohoCRM", "ZoomInfo".
 	Type               DestinationGetResponseType                    `json:"type" api:"required"`
 	HashingSalt        string                                        `json:"hashingSalt" api:"nullable"`
 	LimitedToSourceIDs []string                                      `json:"limitedToSourceIds" api:"nullable"`
@@ -823,6 +825,7 @@ const (
 	DestinationGetResponseTypeVibe                         DestinationGetResponseType = "Vibe"
 	DestinationGetResponseTypeVibeAudience                 DestinationGetResponseType = "VibeAudience"
 	DestinationGetResponseTypeWoopra                       DestinationGetResponseType = "Woopra"
+	DestinationGetResponseTypeWorkflow                     DestinationGetResponseType = "Workflow"
 	DestinationGetResponseTypeXAds                         DestinationGetResponseType = "XAds"
 	DestinationGetResponseTypeXAdsV2                       DestinationGetResponseType = "XAdsV2"
 	DestinationGetResponseTypeYelpCapi                     DestinationGetResponseType = "YelpCAPI"
@@ -920,7 +923,7 @@ type DestinationUpdateResponse struct {
 	// "Renshu", "Rokt", "RokuCAPI", "SnapchatAdsCapi", "Spotify", "StackAdaptAPI",
 	// "Taboola", "Tatari", "TatariCAPI", "TheTradeDesk", "TikTok", "Trybe",
 	// "UniversalAds", "VWO", "Viant", "ViantCAPI", "Vibe", "VibeAudience", "Woopra",
-	// "XAds", "XAdsV2", "YelpCAPI", "Zendesk", "ZohoCRM", "ZoomInfo".
+	// "Workflow", "XAds", "XAdsV2", "YelpCAPI", "Zendesk", "ZohoCRM", "ZoomInfo".
 	Type               DestinationUpdateResponseType                    `json:"type" api:"required"`
 	HashingSalt        string                                           `json:"hashingSalt" api:"nullable"`
 	LimitedToSourceIDs []string                                         `json:"limitedToSourceIds" api:"nullable"`
@@ -1060,6 +1063,7 @@ const (
 	DestinationUpdateResponseTypeVibe                         DestinationUpdateResponseType = "Vibe"
 	DestinationUpdateResponseTypeVibeAudience                 DestinationUpdateResponseType = "VibeAudience"
 	DestinationUpdateResponseTypeWoopra                       DestinationUpdateResponseType = "Woopra"
+	DestinationUpdateResponseTypeWorkflow                     DestinationUpdateResponseType = "Workflow"
 	DestinationUpdateResponseTypeXAds                         DestinationUpdateResponseType = "XAds"
 	DestinationUpdateResponseTypeXAdsV2                       DestinationUpdateResponseType = "XAdsV2"
 	DestinationUpdateResponseTypeYelpCapi                     DestinationUpdateResponseType = "YelpCAPI"
@@ -1157,7 +1161,7 @@ type DestinationCloneResponse struct {
 	// "Renshu", "Rokt", "RokuCAPI", "SnapchatAdsCapi", "Spotify", "StackAdaptAPI",
 	// "Taboola", "Tatari", "TatariCAPI", "TheTradeDesk", "TikTok", "Trybe",
 	// "UniversalAds", "VWO", "Viant", "ViantCAPI", "Vibe", "VibeAudience", "Woopra",
-	// "XAds", "XAdsV2", "YelpCAPI", "Zendesk", "ZohoCRM", "ZoomInfo".
+	// "Workflow", "XAds", "XAdsV2", "YelpCAPI", "Zendesk", "ZohoCRM", "ZoomInfo".
 	Type               DestinationCloneResponseType                    `json:"type" api:"required"`
 	HashingSalt        string                                          `json:"hashingSalt" api:"nullable"`
 	LimitedToSourceIDs []string                                        `json:"limitedToSourceIds" api:"nullable"`
@@ -1297,6 +1301,7 @@ const (
 	DestinationCloneResponseTypeVibe                         DestinationCloneResponseType = "Vibe"
 	DestinationCloneResponseTypeVibeAudience                 DestinationCloneResponseType = "VibeAudience"
 	DestinationCloneResponseTypeWoopra                       DestinationCloneResponseType = "Woopra"
+	DestinationCloneResponseTypeWorkflow                     DestinationCloneResponseType = "Workflow"
 	DestinationCloneResponseTypeXAds                         DestinationCloneResponseType = "XAds"
 	DestinationCloneResponseTypeXAdsV2                       DestinationCloneResponseType = "XAdsV2"
 	DestinationCloneResponseTypeYelpCapi                     DestinationCloneResponseType = "YelpCAPI"
@@ -1781,7 +1786,7 @@ type DestinationListParams struct {
 	// "Renshu", "Rokt", "RokuCAPI", "SnapchatAdsCapi", "Spotify", "StackAdaptAPI",
 	// "Taboola", "Tatari", "TatariCAPI", "TheTradeDesk", "TikTok", "Trybe",
 	// "UniversalAds", "VWO", "Viant", "ViantCAPI", "Vibe", "VibeAudience", "Woopra",
-	// "XAds", "XAdsV2", "YelpCAPI", "Zendesk", "ZohoCRM", "ZoomInfo".
+	// "Workflow", "XAds", "XAdsV2", "YelpCAPI", "Zendesk", "ZohoCRM", "ZoomInfo".
 	Type DestinationListParamsType `query:"type,omitzero" json:"-"`
 	paramObj
 }
@@ -1905,6 +1910,7 @@ const (
 	DestinationListParamsTypeVibe                         DestinationListParamsType = "Vibe"
 	DestinationListParamsTypeVibeAudience                 DestinationListParamsType = "VibeAudience"
 	DestinationListParamsTypeWoopra                       DestinationListParamsType = "Woopra"
+	DestinationListParamsTypeWorkflow                     DestinationListParamsType = "Workflow"
 	DestinationListParamsTypeXAds                         DestinationListParamsType = "XAds"
 	DestinationListParamsTypeXAdsV2                       DestinationListParamsType = "XAdsV2"
 	DestinationListParamsTypeYelpCapi                     DestinationListParamsType = "YelpCAPI"

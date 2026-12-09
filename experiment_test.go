@@ -72,6 +72,7 @@ func TestExperimentNewWithOptionalParams(t *testing.T) {
 			},
 			Sidedness: "GREATER_THAN_CONTROL",
 		},
+		ControlName:        oursprivacy.String("Standard"),
 		ControlWeight:      oursprivacy.Int(34),
 		Description:        oursprivacy.String("description"),
 		IncludeQueryString: oursprivacy.Bool(true),

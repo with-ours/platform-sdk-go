@@ -34615,6 +34615,9 @@ type ExperimentNewParams struct {
 	ExperimentSettingsID string `json:"experimentSettingsId" api:"required"`
 	// Short experiment name.
 	Name string `json:"name" api:"required"`
+	// Optional human-readable label for the baseline control variant. Defaults to
+	// Control.
+	ControlName param.Opt[string] `json:"controlName,omitzero"`
 	// Weight of the auto-created control variant, as a percentage (1–100). Defaults to
 	// 100 (a new experiment is all control until treatments are added). The control
 	// must keep at least 1% — a 0% control leaves visitors with no bucket to assign at
@@ -36815,7 +36818,7 @@ type ExperimentStopParams struct {
 	// Optional variant to roll out to 100% of traffic immediately on stop — the
 	// explicit serving decision that keeps the winning experience live (a winning
 	// redirect becomes an ongoing redirect). Must be a non-control variant. Reverse
-	// later via `POST /experiments/{id}/end-rollout`.
+	// later with end-rollout.
 	RolloutVariantID param.Opt[string] `json:"rolloutVariantId,omitzero"`
 	// Optional declared winner to record (reporting metadata only — does not change
 	// what visitors are served).
