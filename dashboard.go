@@ -7698,8 +7698,9 @@ type DashboardPreviewResponseObjectReport struct {
 	Definition DashboardPreviewResponseObjectReportDefinition `json:"definition" api:"required"`
 	// Display name for the saved Insight.
 	Name string `json:"name" api:"required"`
-	// UTC date range using either a preset or inclusive from/to calendar dates, up to
-	// 366 days.
+	// Date range using either a preset or inclusive from/to calendar dates, up to 366
+	// days, counted in the organization reporting time zone (UTC unless set). A sent
+	// timeZone must be UTC and is ignored.
 	ReportContext   DashboardPreviewResponseObjectReportReportContext `json:"reportContext" api:"required"`
 	Revision        string                                            `json:"revision" api:"required" format:"uuid"`
 	UpdatedAt       time.Time                                         `json:"updatedAt" api:"required" format:"date-time"`
@@ -8349,8 +8350,9 @@ func (r *DashboardPreviewResponseObjectReportDefinitionFilterFilterObject3ValueA
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// UTC date range using either a preset or inclusive from/to calendar dates, up to
-// 366 days.
+// Date range using either a preset or inclusive from/to calendar dates, up to 366
+// days, counted in the organization reporting time zone (UTC unless set). A sent
+// timeZone must be UTC and is ignored.
 type DashboardPreviewResponseObjectReportReportContext struct {
 	DateRange DashboardPreviewResponseObjectReportReportContextDateRangeUnion `json:"dateRange" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -8576,12 +8578,11 @@ type DashboardPreviewResponseObjectResultScope struct {
 	// Any of "hour", "day", "week", "month".
 	Interval string `json:"interval" api:"required"`
 	// Any of "unknown".
-	SourceCompleteness string `json:"sourceCompleteness" api:"required"`
-	// Any of "UTC".
-	TimeZone   string                                              `json:"timeZone" api:"required"`
-	To         string                                              `json:"to" api:"required"`
-	Breakdown  DashboardPreviewResponseObjectResultScopeBreakdown  `json:"breakdown" api:"nullable"`
-	Comparison DashboardPreviewResponseObjectResultScopeComparison `json:"comparison" api:"nullable"`
+	SourceCompleteness string                                              `json:"sourceCompleteness" api:"required"`
+	TimeZone           string                                              `json:"timeZone" api:"required"`
+	To                 string                                              `json:"to" api:"required"`
+	Breakdown          DashboardPreviewResponseObjectResultScopeBreakdown  `json:"breakdown" api:"nullable"`
+	Comparison         DashboardPreviewResponseObjectResultScopeComparison `json:"comparison" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Cumulative         respjson.Field
@@ -20319,8 +20320,9 @@ type DashboardResultsResponseObjectReport struct {
 	Definition DashboardResultsResponseObjectReportDefinition `json:"definition" api:"required"`
 	// Display name for the saved Insight.
 	Name string `json:"name" api:"required"`
-	// UTC date range using either a preset or inclusive from/to calendar dates, up to
-	// 366 days.
+	// Date range using either a preset or inclusive from/to calendar dates, up to 366
+	// days, counted in the organization reporting time zone (UTC unless set). A sent
+	// timeZone must be UTC and is ignored.
 	ReportContext   DashboardResultsResponseObjectReportReportContext `json:"reportContext" api:"required"`
 	Revision        string                                            `json:"revision" api:"required" format:"uuid"`
 	UpdatedAt       time.Time                                         `json:"updatedAt" api:"required" format:"date-time"`
@@ -20970,8 +20972,9 @@ func (r *DashboardResultsResponseObjectReportDefinitionFilterFilterObject3ValueA
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// UTC date range using either a preset or inclusive from/to calendar dates, up to
-// 366 days.
+// Date range using either a preset or inclusive from/to calendar dates, up to 366
+// days, counted in the organization reporting time zone (UTC unless set). A sent
+// timeZone must be UTC and is ignored.
 type DashboardResultsResponseObjectReportReportContext struct {
 	DateRange DashboardResultsResponseObjectReportReportContextDateRangeUnion `json:"dateRange" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -21197,12 +21200,11 @@ type DashboardResultsResponseObjectResultScope struct {
 	// Any of "hour", "day", "week", "month".
 	Interval string `json:"interval" api:"required"`
 	// Any of "unknown".
-	SourceCompleteness string `json:"sourceCompleteness" api:"required"`
-	// Any of "UTC".
-	TimeZone   string                                              `json:"timeZone" api:"required"`
-	To         string                                              `json:"to" api:"required"`
-	Breakdown  DashboardResultsResponseObjectResultScopeBreakdown  `json:"breakdown" api:"nullable"`
-	Comparison DashboardResultsResponseObjectResultScopeComparison `json:"comparison" api:"nullable"`
+	SourceCompleteness string                                              `json:"sourceCompleteness" api:"required"`
+	TimeZone           string                                              `json:"timeZone" api:"required"`
+	To                 string                                              `json:"to" api:"required"`
+	Breakdown          DashboardResultsResponseObjectResultScopeBreakdown  `json:"breakdown" api:"nullable"`
+	Comparison         DashboardResultsResponseObjectResultScopeComparison `json:"comparison" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Cumulative         respjson.Field
