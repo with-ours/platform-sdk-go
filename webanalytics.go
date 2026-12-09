@@ -169,12 +169,11 @@ type WebAnalyticsOverviewInsightResponseScope struct {
 	// Any of "hour", "day", "week", "month".
 	Interval string `json:"interval" api:"required"`
 	// Any of "unknown".
-	SourceCompleteness string `json:"sourceCompleteness" api:"required"`
-	// Any of "UTC".
-	TimeZone   string                                             `json:"timeZone" api:"required"`
-	To         string                                             `json:"to" api:"required"`
-	Breakdown  WebAnalyticsOverviewInsightResponseScopeBreakdown  `json:"breakdown" api:"nullable"`
-	Comparison WebAnalyticsOverviewInsightResponseScopeComparison `json:"comparison" api:"nullable"`
+	SourceCompleteness string                                             `json:"sourceCompleteness" api:"required"`
+	TimeZone           string                                             `json:"timeZone" api:"required"`
+	To                 string                                             `json:"to" api:"required"`
+	Breakdown          WebAnalyticsOverviewInsightResponseScopeBreakdown  `json:"breakdown" api:"nullable"`
+	Comparison         WebAnalyticsOverviewInsightResponseScopeComparison `json:"comparison" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Cumulative         respjson.Field

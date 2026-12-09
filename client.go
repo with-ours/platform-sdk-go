@@ -67,6 +67,7 @@ type Client struct {
 	Surveys                    SurveyService
 	TestEvents                 TestEventService
 	Issues                     IssueService
+	DataDeletions              DataDeletionService
 }
 
 // DefaultClientOptions read from the environment (OURS_PRIVACY_API_KEY,
@@ -148,6 +149,7 @@ func NewClient(opts ...option.RequestOption) (r Client) {
 	r.Surveys = NewSurveyService(opts...)
 	r.TestEvents = NewTestEventService(opts...)
 	r.Issues = NewIssueService(opts...)
+	r.DataDeletions = NewDataDeletionService(opts...)
 
 	return
 }
