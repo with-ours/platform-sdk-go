@@ -27,6 +27,7 @@ func TestExperimentListWithOptionalParams(t *testing.T) {
 	)
 	_, err := client.Experiments.List(context.TODO(), oursprivacy.ExperimentListParams{
 		Cursor: oursprivacy.String("cursor"),
+		Folder: oursprivacy.ExperimentListParamsFolder_Unassigned,
 		Limit:  oursprivacy.Int(25),
 		Search: oursprivacy.String("pricing hero"),
 		Status: oursprivacy.ExperimentListParamsStatusCompleted,
