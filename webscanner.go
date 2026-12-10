@@ -126,11 +126,13 @@ func (r *WebScannerService) Delete(ctx context.Context, id string, opts ...optio
 // Manually kick off a new scan for this web scanner. The request body is empty (or
 // `{}`). A successful response means the request was accepted; because the scan
 // starts asynchronously, the returned entity may still reflect pre-trigger values
-// for fields like `scanStatus` and `lastScanStartedAt`. The trigger is
-// rate-limited: a 409 is returned if another scan is already in flight, or if this
-// production monitor has `urlLimit >= 5000` and its previous scan completed within
-// the last 10 minutes; the reason is in the response `error` field. Requires
-// API-key scope or current OAuth user permission: webScanner:trigger
+// for fields like `scanStatus` and `lastScanStartedAt`. When the scan finishes,
+// `latestScanFailure` on GET /rest/v1/web-scanners/{id}/summary says whether it
+// failed. The trigger is rate-limited: a 409 is returned if another scan is
+// already in flight, or if this production monitor has `urlLimit >= 5000` and its
+// previous scan completed within the last 10 minutes; the reason is in the
+// response `error` field. Requires API-key scope or current OAuth user permission:
+// webScanner:trigger
 func (r *WebScannerService) Trigger(ctx context.Context, id string, opts ...option.RequestOption) (res *WebScannerTriggerResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {
@@ -1525,8 +1527,13 @@ type WebScannerSummaryResponse struct {
 	ConsentProbe     WebScannerSummaryResponseConsentProbe `json:"consentProbe" api:"nullable"`
 	CoverageRevision string                                `json:"coverageRevision" api:"nullable"`
 	Delta            WebScannerSummaryResponseDelta        `json:"delta" api:"nullable"`
-	RunDate          string                                `json:"runDate" api:"nullable"`
-	RunRevision      string                                `json:"runRevision" api:"nullable"`
+	// The scanner's latest finished scan attempt when it failed, whatever `date`
+	// selects. A failed attempt keeps the earlier run's report, so check this before
+	// reading the counts as current. Null while scanning, when the latest attempt
+	// succeeded, or when evidence is unavailable.
+	LatestScanFailure WebScannerSummaryResponseLatestScanFailure `json:"latestScanFailure" api:"nullable"`
+	RunDate           string                                     `json:"runDate" api:"nullable"`
+	RunRevision       string                                     `json:"runRevision" api:"nullable"`
 	// Pages the run crawled successfully. 0 means the run captured no pages, so zero
 	// hosts is not a clean result. Null when there is no run or no crawl record for
 	// it.
@@ -1552,6 +1559,7 @@ type WebScannerSummaryResponse struct {
 		ConsentProbe       respjson.Field
 		CoverageRevision   respjson.Field
 		Delta              respjson.Field
+		LatestScanFailure  respjson.Field
 		RunDate            respjson.Field
 		RunRevision        respjson.Field
 		SuccessURLCount    respjson.Field
@@ -2066,6 +2074,55 @@ type WebScannerSummaryResponseDelta struct {
 // Returns the unmodified JSON received from the API
 func (r WebScannerSummaryResponseDelta) RawJSON() string { return r.JSON.raw }
 func (r *WebScannerSummaryResponseDelta) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The scanner's latest finished scan attempt when it failed, whatever `date`
+// selects. A failed attempt keeps the earlier run's report, so check this before
+// reading the counts as current. Null while scanning, when the latest attempt
+// succeeded, or when evidence is unavailable.
+type WebScannerSummaryResponseLatestScanFailure struct {
+	// How many pages failed to load in this attempt.
+	FailedURLCount int64 `json:"failedUrlCount" api:"required"`
+	// The first 10 pages that failed to load, with the HTTP status when one was
+	// returned.
+	FailedURLs  []WebScannerSummaryResponseLatestScanFailureFailedURL `json:"failedUrls" api:"required"`
+	StartedAt   string                                                `json:"startedAt" api:"required"`
+	CompletedAt string                                                `json:"completedAt" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		FailedURLCount respjson.Field
+		FailedURLs     respjson.Field
+		StartedAt      respjson.Field
+		CompletedAt    respjson.Field
+		ExtraFields    map[string]respjson.Field
+		raw            string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r WebScannerSummaryResponseLatestScanFailure) RawJSON() string { return r.JSON.raw }
+func (r *WebScannerSummaryResponseLatestScanFailure) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type WebScannerSummaryResponseLatestScanFailureFailedURL struct {
+	URL        string  `json:"url" api:"required"`
+	Details    string  `json:"details" api:"nullable"`
+	StatusCode float64 `json:"status_code" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		URL         respjson.Field
+		Details     respjson.Field
+		StatusCode  respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r WebScannerSummaryResponseLatestScanFailureFailedURL) RawJSON() string { return r.JSON.raw }
+func (r *WebScannerSummaryResponseLatestScanFailureFailedURL) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 

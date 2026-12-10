@@ -183,10 +183,12 @@ func (r *DashboardService) Preview(ctx context.Context, query DashboardPreviewPa
 // JSON-encode context as {from,to,filter?} with inclusive UTC calendar dates;
 // optional JSON comparison applies to Insights. Query context never changes saved
 // defaults. Text tiles need no result, and replay tiles use GET
-// /rest/v1/dashboards/{id}/replay-tile-result; other tile kinds return 400.
-// Requires Analytics Suite access and report read access; Insights also require
-// variables:find-custom, and Journeys selecting sources require source:view.
-// Requires API-key scope or current OAuth user permission: web-analytics:view
+// /rest/v1/dashboards/{id}/replay-tile-result, and widget tile results are not
+// available through REST yet (open the Dashboard to see them); widget and other
+// tile kinds return 400. Requires Analytics Suite access and report read access;
+// Insights also require variables:find-custom, and Journeys selecting sources
+// require source:view. Requires API-key scope or current OAuth user permission:
+// web-analytics:view
 func (r *DashboardService) Results(ctx context.Context, id string, query DashboardResultsParams, opts ...option.RequestOption) (res *DashboardResultsResponseUnion, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {
@@ -252,9 +254,16 @@ type DashboardListResponse struct {
 	// Ordered collection of up to 12 tiles; every kind counts toward the limit. Each
 	// tile has id, layout { width 3-12, height }, and exactly one of report { kind:
 	// insight|funnel|journey, id }, text { markdown } (at most 10000 characters per
-	// tile and 20000 per Dashboard; height 80-960), or replays { title?, eventName?,
-	// pathname?, filter?, limit 5-25 } (height 240-960, like report tiles). Replaces
-	// the collection on PATCH; removing a tile does not delete its report. Referenced
+	// tile and 20000 per Dashboard; height 80-960), replays { title?, eventName?,
+	// pathname?, filter?, limit 5-25 } (height 240-960, like report tiles), or widget
+	// { surface, params } (height 240-960). Widget surfaces: unapproved-events (Event
+	// names tracked in the last 7 days that are not on the allowed events list, from
+	// the Unapproved Events report. Params: source (js-pixel, server-sdks,
+	// mobile-sdks, hubspot or integrations; omit for all sources) and limit (3 to 10
+	// names shown, default 5). Requires report:unapproved-events.). Widget tile
+	// results are not readable through this API yet; they show on the dashboard, which
+	// requires web-analytics:view plus each surface's permissions. Replaces the
+	// collection on PATCH; removing a tile does not delete its report. Referenced
 	// reports require web-analytics:view; Insights also require variables:find-custom
 	// and Journeys with selected sources require source:view. Replay tile results
 	// require web-analytics:view, like the Session Replay list.
@@ -392,14 +401,15 @@ func (r *DashboardListResponseReportContextDateRangeObject2) UnmarshalJSON(data 
 
 // DashboardListResponseTileUnion contains all possible properties and values from
 // [DashboardListResponseTileObject], [DashboardListResponseTileObject2],
-// [DashboardListResponseTileObject3].
+// [DashboardListResponseTileObject3], [DashboardListResponseTileObject4].
 //
 // Use the methods beginning with 'As' to cast the union to one of its variants.
 type DashboardListResponseTileUnion struct {
 	ID string `json:"id"`
 	// This field is a union of [DashboardListResponseTileObjectLayout],
 	// [DashboardListResponseTileObject2Layout],
-	// [DashboardListResponseTileObject3Layout]
+	// [DashboardListResponseTileObject3Layout],
+	// [DashboardListResponseTileObject4Layout]
 	Layout DashboardListResponseTileUnionLayout `json:"layout"`
 	// This field is from variant [DashboardListResponseTileObject].
 	Report DashboardListResponseTileObjectReport `json:"report"`
@@ -407,12 +417,15 @@ type DashboardListResponseTileUnion struct {
 	Text DashboardListResponseTileObject2Text `json:"text"`
 	// This field is from variant [DashboardListResponseTileObject3].
 	Replays DashboardListResponseTileObject3Replays `json:"replays"`
-	JSON    struct {
+	// This field is from variant [DashboardListResponseTileObject4].
+	Widget DashboardListResponseTileObject4Widget `json:"widget"`
+	JSON   struct {
 		ID      respjson.Field
 		Layout  respjson.Field
 		Report  respjson.Field
 		Text    respjson.Field
 		Replays respjson.Field
+		Widget  respjson.Field
 		raw     string
 	} `json:"-"`
 }
@@ -428,6 +441,11 @@ func (u DashboardListResponseTileUnion) AsDashboardListResponseTileObject2() (v 
 }
 
 func (u DashboardListResponseTileUnion) AsDashboardListResponseTileObject3() (v DashboardListResponseTileObject3) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u DashboardListResponseTileUnion) AsDashboardListResponseTileObject4() (v DashboardListResponseTileObject4) {
 	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -890,6 +908,124 @@ func (u DashboardListResponseTileObject3ReplaysFilterFilterObject3ValueArrayItem
 }
 
 func (r *DashboardListResponseTileObject3ReplaysFilterFilterObject3ValueArrayItemUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardListResponseTileObject4 struct {
+	ID     string                                 `json:"id" api:"required" format:"uuid"`
+	Layout DashboardListResponseTileObject4Layout `json:"layout" api:"required"`
+	Widget DashboardListResponseTileObject4Widget `json:"widget" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		Layout      respjson.Field
+		Widget      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardListResponseTileObject4) RawJSON() string { return r.JSON.raw }
+func (r *DashboardListResponseTileObject4) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardListResponseTileObject4Layout struct {
+	Height int64 `json:"height" api:"required"`
+	Width  int64 `json:"width" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Height      respjson.Field
+		Width       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardListResponseTileObject4Layout) RawJSON() string { return r.JSON.raw }
+func (r *DashboardListResponseTileObject4Layout) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardListResponseTileObject4Widget struct {
+	Params  map[string]DashboardListResponseTileObject4WidgetParamUnion `json:"params" api:"required"`
+	Surface string                                                      `json:"surface" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Params      respjson.Field
+		Surface     respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardListResponseTileObject4Widget) RawJSON() string { return r.JSON.raw }
+func (r *DashboardListResponseTileObject4Widget) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// DashboardListResponseTileObject4WidgetParamUnion contains all possible
+// properties and values from [string], [float64], [bool], [[]any],
+// [map[string]any].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool OfAnyArray
+// OfDashboardListResponseTileObject4WidgetMapItem]
+type DashboardListResponseTileObject4WidgetParamUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	// This field will be present if the value is a [[]any] instead of an object.
+	OfAnyArray []any `json:",inline"`
+	// This field will be present if the value is a [any] instead of an object.
+	OfDashboardListResponseTileObject4WidgetMapItem any `json:",inline"`
+	JSON                                            struct {
+		OfString                                        respjson.Field
+		OfFloat                                         respjson.Field
+		OfBool                                          respjson.Field
+		OfAnyArray                                      respjson.Field
+		OfDashboardListResponseTileObject4WidgetMapItem respjson.Field
+		raw                                             string
+	} `json:"-"`
+}
+
+func (u DashboardListResponseTileObject4WidgetParamUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u DashboardListResponseTileObject4WidgetParamUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u DashboardListResponseTileObject4WidgetParamUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u DashboardListResponseTileObject4WidgetParamUnion) AsAnyArray() (v []any) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u DashboardListResponseTileObject4WidgetParamUnion) AsAnyMap() (v map[string]any) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u DashboardListResponseTileObject4WidgetParamUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *DashboardListResponseTileObject4WidgetParamUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -1624,9 +1760,16 @@ type DashboardNewResponse struct {
 	// Ordered collection of up to 12 tiles; every kind counts toward the limit. Each
 	// tile has id, layout { width 3-12, height }, and exactly one of report { kind:
 	// insight|funnel|journey, id }, text { markdown } (at most 10000 characters per
-	// tile and 20000 per Dashboard; height 80-960), or replays { title?, eventName?,
-	// pathname?, filter?, limit 5-25 } (height 240-960, like report tiles). Replaces
-	// the collection on PATCH; removing a tile does not delete its report. Referenced
+	// tile and 20000 per Dashboard; height 80-960), replays { title?, eventName?,
+	// pathname?, filter?, limit 5-25 } (height 240-960, like report tiles), or widget
+	// { surface, params } (height 240-960). Widget surfaces: unapproved-events (Event
+	// names tracked in the last 7 days that are not on the allowed events list, from
+	// the Unapproved Events report. Params: source (js-pixel, server-sdks,
+	// mobile-sdks, hubspot or integrations; omit for all sources) and limit (3 to 10
+	// names shown, default 5). Requires report:unapproved-events.). Widget tile
+	// results are not readable through this API yet; they show on the dashboard, which
+	// requires web-analytics:view plus each surface's permissions. Replaces the
+	// collection on PATCH; removing a tile does not delete its report. Referenced
 	// reports require web-analytics:view; Insights also require variables:find-custom
 	// and Journeys with selected sources require source:view. Replay tile results
 	// require web-analytics:view, like the Session Replay list.
@@ -1764,13 +1907,14 @@ func (r *DashboardNewResponseReportContextDateRangeObject2) UnmarshalJSON(data [
 
 // DashboardNewResponseTileUnion contains all possible properties and values from
 // [DashboardNewResponseTileObject], [DashboardNewResponseTileObject2],
-// [DashboardNewResponseTileObject3].
+// [DashboardNewResponseTileObject3], [DashboardNewResponseTileObject4].
 //
 // Use the methods beginning with 'As' to cast the union to one of its variants.
 type DashboardNewResponseTileUnion struct {
 	ID string `json:"id"`
 	// This field is a union of [DashboardNewResponseTileObjectLayout],
-	// [DashboardNewResponseTileObject2Layout], [DashboardNewResponseTileObject3Layout]
+	// [DashboardNewResponseTileObject2Layout],
+	// [DashboardNewResponseTileObject3Layout], [DashboardNewResponseTileObject4Layout]
 	Layout DashboardNewResponseTileUnionLayout `json:"layout"`
 	// This field is from variant [DashboardNewResponseTileObject].
 	Report DashboardNewResponseTileObjectReport `json:"report"`
@@ -1778,12 +1922,15 @@ type DashboardNewResponseTileUnion struct {
 	Text DashboardNewResponseTileObject2Text `json:"text"`
 	// This field is from variant [DashboardNewResponseTileObject3].
 	Replays DashboardNewResponseTileObject3Replays `json:"replays"`
-	JSON    struct {
+	// This field is from variant [DashboardNewResponseTileObject4].
+	Widget DashboardNewResponseTileObject4Widget `json:"widget"`
+	JSON   struct {
 		ID      respjson.Field
 		Layout  respjson.Field
 		Report  respjson.Field
 		Text    respjson.Field
 		Replays respjson.Field
+		Widget  respjson.Field
 		raw     string
 	} `json:"-"`
 }
@@ -1799,6 +1946,11 @@ func (u DashboardNewResponseTileUnion) AsDashboardNewResponseTileObject2() (v Da
 }
 
 func (u DashboardNewResponseTileUnion) AsDashboardNewResponseTileObject3() (v DashboardNewResponseTileObject3) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u DashboardNewResponseTileUnion) AsDashboardNewResponseTileObject4() (v DashboardNewResponseTileObject4) {
 	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -2259,6 +2411,123 @@ func (u DashboardNewResponseTileObject3ReplaysFilterFilterObject3ValueArrayItemU
 }
 
 func (r *DashboardNewResponseTileObject3ReplaysFilterFilterObject3ValueArrayItemUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardNewResponseTileObject4 struct {
+	ID     string                                `json:"id" api:"required" format:"uuid"`
+	Layout DashboardNewResponseTileObject4Layout `json:"layout" api:"required"`
+	Widget DashboardNewResponseTileObject4Widget `json:"widget" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		Layout      respjson.Field
+		Widget      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardNewResponseTileObject4) RawJSON() string { return r.JSON.raw }
+func (r *DashboardNewResponseTileObject4) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardNewResponseTileObject4Layout struct {
+	Height int64 `json:"height" api:"required"`
+	Width  int64 `json:"width" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Height      respjson.Field
+		Width       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardNewResponseTileObject4Layout) RawJSON() string { return r.JSON.raw }
+func (r *DashboardNewResponseTileObject4Layout) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardNewResponseTileObject4Widget struct {
+	Params  map[string]DashboardNewResponseTileObject4WidgetParamUnion `json:"params" api:"required"`
+	Surface string                                                     `json:"surface" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Params      respjson.Field
+		Surface     respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardNewResponseTileObject4Widget) RawJSON() string { return r.JSON.raw }
+func (r *DashboardNewResponseTileObject4Widget) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// DashboardNewResponseTileObject4WidgetParamUnion contains all possible properties
+// and values from [string], [float64], [bool], [[]any], [map[string]any].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool OfAnyArray
+// OfDashboardNewResponseTileObject4WidgetMapItem]
+type DashboardNewResponseTileObject4WidgetParamUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	// This field will be present if the value is a [[]any] instead of an object.
+	OfAnyArray []any `json:",inline"`
+	// This field will be present if the value is a [any] instead of an object.
+	OfDashboardNewResponseTileObject4WidgetMapItem any `json:",inline"`
+	JSON                                           struct {
+		OfString                                       respjson.Field
+		OfFloat                                        respjson.Field
+		OfBool                                         respjson.Field
+		OfAnyArray                                     respjson.Field
+		OfDashboardNewResponseTileObject4WidgetMapItem respjson.Field
+		raw                                            string
+	} `json:"-"`
+}
+
+func (u DashboardNewResponseTileObject4WidgetParamUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u DashboardNewResponseTileObject4WidgetParamUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u DashboardNewResponseTileObject4WidgetParamUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u DashboardNewResponseTileObject4WidgetParamUnion) AsAnyArray() (v []any) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u DashboardNewResponseTileObject4WidgetParamUnion) AsAnyMap() (v map[string]any) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u DashboardNewResponseTileObject4WidgetParamUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *DashboardNewResponseTileObject4WidgetParamUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -2985,9 +3254,16 @@ type DashboardGetResponse struct {
 	// Ordered collection of up to 12 tiles; every kind counts toward the limit. Each
 	// tile has id, layout { width 3-12, height }, and exactly one of report { kind:
 	// insight|funnel|journey, id }, text { markdown } (at most 10000 characters per
-	// tile and 20000 per Dashboard; height 80-960), or replays { title?, eventName?,
-	// pathname?, filter?, limit 5-25 } (height 240-960, like report tiles). Replaces
-	// the collection on PATCH; removing a tile does not delete its report. Referenced
+	// tile and 20000 per Dashboard; height 80-960), replays { title?, eventName?,
+	// pathname?, filter?, limit 5-25 } (height 240-960, like report tiles), or widget
+	// { surface, params } (height 240-960). Widget surfaces: unapproved-events (Event
+	// names tracked in the last 7 days that are not on the allowed events list, from
+	// the Unapproved Events report. Params: source (js-pixel, server-sdks,
+	// mobile-sdks, hubspot or integrations; omit for all sources) and limit (3 to 10
+	// names shown, default 5). Requires report:unapproved-events.). Widget tile
+	// results are not readable through this API yet; they show on the dashboard, which
+	// requires web-analytics:view plus each surface's permissions. Replaces the
+	// collection on PATCH; removing a tile does not delete its report. Referenced
 	// reports require web-analytics:view; Insights also require variables:find-custom
 	// and Journeys with selected sources require source:view. Replay tile results
 	// require web-analytics:view, like the Session Replay list.
@@ -3125,13 +3401,14 @@ func (r *DashboardGetResponseReportContextDateRangeObject2) UnmarshalJSON(data [
 
 // DashboardGetResponseTileUnion contains all possible properties and values from
 // [DashboardGetResponseTileObject], [DashboardGetResponseTileObject2],
-// [DashboardGetResponseTileObject3].
+// [DashboardGetResponseTileObject3], [DashboardGetResponseTileObject4].
 //
 // Use the methods beginning with 'As' to cast the union to one of its variants.
 type DashboardGetResponseTileUnion struct {
 	ID string `json:"id"`
 	// This field is a union of [DashboardGetResponseTileObjectLayout],
-	// [DashboardGetResponseTileObject2Layout], [DashboardGetResponseTileObject3Layout]
+	// [DashboardGetResponseTileObject2Layout],
+	// [DashboardGetResponseTileObject3Layout], [DashboardGetResponseTileObject4Layout]
 	Layout DashboardGetResponseTileUnionLayout `json:"layout"`
 	// This field is from variant [DashboardGetResponseTileObject].
 	Report DashboardGetResponseTileObjectReport `json:"report"`
@@ -3139,12 +3416,15 @@ type DashboardGetResponseTileUnion struct {
 	Text DashboardGetResponseTileObject2Text `json:"text"`
 	// This field is from variant [DashboardGetResponseTileObject3].
 	Replays DashboardGetResponseTileObject3Replays `json:"replays"`
-	JSON    struct {
+	// This field is from variant [DashboardGetResponseTileObject4].
+	Widget DashboardGetResponseTileObject4Widget `json:"widget"`
+	JSON   struct {
 		ID      respjson.Field
 		Layout  respjson.Field
 		Report  respjson.Field
 		Text    respjson.Field
 		Replays respjson.Field
+		Widget  respjson.Field
 		raw     string
 	} `json:"-"`
 }
@@ -3160,6 +3440,11 @@ func (u DashboardGetResponseTileUnion) AsDashboardGetResponseTileObject2() (v Da
 }
 
 func (u DashboardGetResponseTileUnion) AsDashboardGetResponseTileObject3() (v DashboardGetResponseTileObject3) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u DashboardGetResponseTileUnion) AsDashboardGetResponseTileObject4() (v DashboardGetResponseTileObject4) {
 	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -3620,6 +3905,123 @@ func (u DashboardGetResponseTileObject3ReplaysFilterFilterObject3ValueArrayItemU
 }
 
 func (r *DashboardGetResponseTileObject3ReplaysFilterFilterObject3ValueArrayItemUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardGetResponseTileObject4 struct {
+	ID     string                                `json:"id" api:"required" format:"uuid"`
+	Layout DashboardGetResponseTileObject4Layout `json:"layout" api:"required"`
+	Widget DashboardGetResponseTileObject4Widget `json:"widget" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		Layout      respjson.Field
+		Widget      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardGetResponseTileObject4) RawJSON() string { return r.JSON.raw }
+func (r *DashboardGetResponseTileObject4) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardGetResponseTileObject4Layout struct {
+	Height int64 `json:"height" api:"required"`
+	Width  int64 `json:"width" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Height      respjson.Field
+		Width       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardGetResponseTileObject4Layout) RawJSON() string { return r.JSON.raw }
+func (r *DashboardGetResponseTileObject4Layout) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardGetResponseTileObject4Widget struct {
+	Params  map[string]DashboardGetResponseTileObject4WidgetParamUnion `json:"params" api:"required"`
+	Surface string                                                     `json:"surface" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Params      respjson.Field
+		Surface     respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardGetResponseTileObject4Widget) RawJSON() string { return r.JSON.raw }
+func (r *DashboardGetResponseTileObject4Widget) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// DashboardGetResponseTileObject4WidgetParamUnion contains all possible properties
+// and values from [string], [float64], [bool], [[]any], [map[string]any].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool OfAnyArray
+// OfDashboardGetResponseTileObject4WidgetMapItem]
+type DashboardGetResponseTileObject4WidgetParamUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	// This field will be present if the value is a [[]any] instead of an object.
+	OfAnyArray []any `json:",inline"`
+	// This field will be present if the value is a [any] instead of an object.
+	OfDashboardGetResponseTileObject4WidgetMapItem any `json:",inline"`
+	JSON                                           struct {
+		OfString                                       respjson.Field
+		OfFloat                                        respjson.Field
+		OfBool                                         respjson.Field
+		OfAnyArray                                     respjson.Field
+		OfDashboardGetResponseTileObject4WidgetMapItem respjson.Field
+		raw                                            string
+	} `json:"-"`
+}
+
+func (u DashboardGetResponseTileObject4WidgetParamUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u DashboardGetResponseTileObject4WidgetParamUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u DashboardGetResponseTileObject4WidgetParamUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u DashboardGetResponseTileObject4WidgetParamUnion) AsAnyArray() (v []any) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u DashboardGetResponseTileObject4WidgetParamUnion) AsAnyMap() (v map[string]any) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u DashboardGetResponseTileObject4WidgetParamUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *DashboardGetResponseTileObject4WidgetParamUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -4346,9 +4748,16 @@ type DashboardUpdateResponse struct {
 	// Ordered collection of up to 12 tiles; every kind counts toward the limit. Each
 	// tile has id, layout { width 3-12, height }, and exactly one of report { kind:
 	// insight|funnel|journey, id }, text { markdown } (at most 10000 characters per
-	// tile and 20000 per Dashboard; height 80-960), or replays { title?, eventName?,
-	// pathname?, filter?, limit 5-25 } (height 240-960, like report tiles). Replaces
-	// the collection on PATCH; removing a tile does not delete its report. Referenced
+	// tile and 20000 per Dashboard; height 80-960), replays { title?, eventName?,
+	// pathname?, filter?, limit 5-25 } (height 240-960, like report tiles), or widget
+	// { surface, params } (height 240-960). Widget surfaces: unapproved-events (Event
+	// names tracked in the last 7 days that are not on the allowed events list, from
+	// the Unapproved Events report. Params: source (js-pixel, server-sdks,
+	// mobile-sdks, hubspot or integrations; omit for all sources) and limit (3 to 10
+	// names shown, default 5). Requires report:unapproved-events.). Widget tile
+	// results are not readable through this API yet; they show on the dashboard, which
+	// requires web-analytics:view plus each surface's permissions. Replaces the
+	// collection on PATCH; removing a tile does not delete its report. Referenced
 	// reports require web-analytics:view; Insights also require variables:find-custom
 	// and Journeys with selected sources require source:view. Replay tile results
 	// require web-analytics:view, like the Session Replay list.
@@ -4490,14 +4899,15 @@ func (r *DashboardUpdateResponseReportContextDateRangeObject2) UnmarshalJSON(dat
 
 // DashboardUpdateResponseTileUnion contains all possible properties and values
 // from [DashboardUpdateResponseTileObject], [DashboardUpdateResponseTileObject2],
-// [DashboardUpdateResponseTileObject3].
+// [DashboardUpdateResponseTileObject3], [DashboardUpdateResponseTileObject4].
 //
 // Use the methods beginning with 'As' to cast the union to one of its variants.
 type DashboardUpdateResponseTileUnion struct {
 	ID string `json:"id"`
 	// This field is a union of [DashboardUpdateResponseTileObjectLayout],
 	// [DashboardUpdateResponseTileObject2Layout],
-	// [DashboardUpdateResponseTileObject3Layout]
+	// [DashboardUpdateResponseTileObject3Layout],
+	// [DashboardUpdateResponseTileObject4Layout]
 	Layout DashboardUpdateResponseTileUnionLayout `json:"layout"`
 	// This field is from variant [DashboardUpdateResponseTileObject].
 	Report DashboardUpdateResponseTileObjectReport `json:"report"`
@@ -4505,12 +4915,15 @@ type DashboardUpdateResponseTileUnion struct {
 	Text DashboardUpdateResponseTileObject2Text `json:"text"`
 	// This field is from variant [DashboardUpdateResponseTileObject3].
 	Replays DashboardUpdateResponseTileObject3Replays `json:"replays"`
-	JSON    struct {
+	// This field is from variant [DashboardUpdateResponseTileObject4].
+	Widget DashboardUpdateResponseTileObject4Widget `json:"widget"`
+	JSON   struct {
 		ID      respjson.Field
 		Layout  respjson.Field
 		Report  respjson.Field
 		Text    respjson.Field
 		Replays respjson.Field
+		Widget  respjson.Field
 		raw     string
 	} `json:"-"`
 }
@@ -4526,6 +4939,11 @@ func (u DashboardUpdateResponseTileUnion) AsDashboardUpdateResponseTileObject2()
 }
 
 func (u DashboardUpdateResponseTileUnion) AsDashboardUpdateResponseTileObject3() (v DashboardUpdateResponseTileObject3) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u DashboardUpdateResponseTileUnion) AsDashboardUpdateResponseTileObject4() (v DashboardUpdateResponseTileObject4) {
 	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -4990,6 +5408,124 @@ func (u DashboardUpdateResponseTileObject3ReplaysFilterFilterObject3ValueArrayIt
 }
 
 func (r *DashboardUpdateResponseTileObject3ReplaysFilterFilterObject3ValueArrayItemUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardUpdateResponseTileObject4 struct {
+	ID     string                                   `json:"id" api:"required" format:"uuid"`
+	Layout DashboardUpdateResponseTileObject4Layout `json:"layout" api:"required"`
+	Widget DashboardUpdateResponseTileObject4Widget `json:"widget" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		Layout      respjson.Field
+		Widget      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardUpdateResponseTileObject4) RawJSON() string { return r.JSON.raw }
+func (r *DashboardUpdateResponseTileObject4) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardUpdateResponseTileObject4Layout struct {
+	Height int64 `json:"height" api:"required"`
+	Width  int64 `json:"width" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Height      respjson.Field
+		Width       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardUpdateResponseTileObject4Layout) RawJSON() string { return r.JSON.raw }
+func (r *DashboardUpdateResponseTileObject4Layout) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardUpdateResponseTileObject4Widget struct {
+	Params  map[string]DashboardUpdateResponseTileObject4WidgetParamUnion `json:"params" api:"required"`
+	Surface string                                                        `json:"surface" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Params      respjson.Field
+		Surface     respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardUpdateResponseTileObject4Widget) RawJSON() string { return r.JSON.raw }
+func (r *DashboardUpdateResponseTileObject4Widget) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// DashboardUpdateResponseTileObject4WidgetParamUnion contains all possible
+// properties and values from [string], [float64], [bool], [[]any],
+// [map[string]any].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool OfAnyArray
+// OfDashboardUpdateResponseTileObject4WidgetMapItem]
+type DashboardUpdateResponseTileObject4WidgetParamUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	// This field will be present if the value is a [[]any] instead of an object.
+	OfAnyArray []any `json:",inline"`
+	// This field will be present if the value is a [any] instead of an object.
+	OfDashboardUpdateResponseTileObject4WidgetMapItem any `json:",inline"`
+	JSON                                              struct {
+		OfString                                          respjson.Field
+		OfFloat                                           respjson.Field
+		OfBool                                            respjson.Field
+		OfAnyArray                                        respjson.Field
+		OfDashboardUpdateResponseTileObject4WidgetMapItem respjson.Field
+		raw                                               string
+	} `json:"-"`
+}
+
+func (u DashboardUpdateResponseTileObject4WidgetParamUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u DashboardUpdateResponseTileObject4WidgetParamUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u DashboardUpdateResponseTileObject4WidgetParamUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u DashboardUpdateResponseTileObject4WidgetParamUnion) AsAnyArray() (v []any) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u DashboardUpdateResponseTileObject4WidgetParamUnion) AsAnyMap() (v map[string]any) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u DashboardUpdateResponseTileObject4WidgetParamUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *DashboardUpdateResponseTileObject4WidgetParamUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -5747,9 +6283,16 @@ type DashboardDuplicateResponse struct {
 	// Ordered collection of up to 12 tiles; every kind counts toward the limit. Each
 	// tile has id, layout { width 3-12, height }, and exactly one of report { kind:
 	// insight|funnel|journey, id }, text { markdown } (at most 10000 characters per
-	// tile and 20000 per Dashboard; height 80-960), or replays { title?, eventName?,
-	// pathname?, filter?, limit 5-25 } (height 240-960, like report tiles). Replaces
-	// the collection on PATCH; removing a tile does not delete its report. Referenced
+	// tile and 20000 per Dashboard; height 80-960), replays { title?, eventName?,
+	// pathname?, filter?, limit 5-25 } (height 240-960, like report tiles), or widget
+	// { surface, params } (height 240-960). Widget surfaces: unapproved-events (Event
+	// names tracked in the last 7 days that are not on the allowed events list, from
+	// the Unapproved Events report. Params: source (js-pixel, server-sdks,
+	// mobile-sdks, hubspot or integrations; omit for all sources) and limit (3 to 10
+	// names shown, default 5). Requires report:unapproved-events.). Widget tile
+	// results are not readable through this API yet; they show on the dashboard, which
+	// requires web-analytics:view plus each surface's permissions. Replaces the
+	// collection on PATCH; removing a tile does not delete its report. Referenced
 	// reports require web-analytics:view; Insights also require variables:find-custom
 	// and Journeys with selected sources require source:view. Replay tile results
 	// require web-analytics:view, like the Session Replay list.
@@ -5892,14 +6435,16 @@ func (r *DashboardDuplicateResponseReportContextDateRangeObject2) UnmarshalJSON(
 // DashboardDuplicateResponseTileUnion contains all possible properties and values
 // from [DashboardDuplicateResponseTileObject],
 // [DashboardDuplicateResponseTileObject2],
-// [DashboardDuplicateResponseTileObject3].
+// [DashboardDuplicateResponseTileObject3],
+// [DashboardDuplicateResponseTileObject4].
 //
 // Use the methods beginning with 'As' to cast the union to one of its variants.
 type DashboardDuplicateResponseTileUnion struct {
 	ID string `json:"id"`
 	// This field is a union of [DashboardDuplicateResponseTileObjectLayout],
 	// [DashboardDuplicateResponseTileObject2Layout],
-	// [DashboardDuplicateResponseTileObject3Layout]
+	// [DashboardDuplicateResponseTileObject3Layout],
+	// [DashboardDuplicateResponseTileObject4Layout]
 	Layout DashboardDuplicateResponseTileUnionLayout `json:"layout"`
 	// This field is from variant [DashboardDuplicateResponseTileObject].
 	Report DashboardDuplicateResponseTileObjectReport `json:"report"`
@@ -5907,12 +6452,15 @@ type DashboardDuplicateResponseTileUnion struct {
 	Text DashboardDuplicateResponseTileObject2Text `json:"text"`
 	// This field is from variant [DashboardDuplicateResponseTileObject3].
 	Replays DashboardDuplicateResponseTileObject3Replays `json:"replays"`
-	JSON    struct {
+	// This field is from variant [DashboardDuplicateResponseTileObject4].
+	Widget DashboardDuplicateResponseTileObject4Widget `json:"widget"`
+	JSON   struct {
 		ID      respjson.Field
 		Layout  respjson.Field
 		Report  respjson.Field
 		Text    respjson.Field
 		Replays respjson.Field
+		Widget  respjson.Field
 		raw     string
 	} `json:"-"`
 }
@@ -5928,6 +6476,11 @@ func (u DashboardDuplicateResponseTileUnion) AsDashboardDuplicateResponseTileObj
 }
 
 func (u DashboardDuplicateResponseTileUnion) AsDashboardDuplicateResponseTileObject3() (v DashboardDuplicateResponseTileObject3) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u DashboardDuplicateResponseTileUnion) AsDashboardDuplicateResponseTileObject4() (v DashboardDuplicateResponseTileObject4) {
 	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -6392,6 +6945,124 @@ func (u DashboardDuplicateResponseTileObject3ReplaysFilterFilterObject3ValueArra
 }
 
 func (r *DashboardDuplicateResponseTileObject3ReplaysFilterFilterObject3ValueArrayItemUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardDuplicateResponseTileObject4 struct {
+	ID     string                                      `json:"id" api:"required" format:"uuid"`
+	Layout DashboardDuplicateResponseTileObject4Layout `json:"layout" api:"required"`
+	Widget DashboardDuplicateResponseTileObject4Widget `json:"widget" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		Layout      respjson.Field
+		Widget      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardDuplicateResponseTileObject4) RawJSON() string { return r.JSON.raw }
+func (r *DashboardDuplicateResponseTileObject4) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardDuplicateResponseTileObject4Layout struct {
+	Height int64 `json:"height" api:"required"`
+	Width  int64 `json:"width" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Height      respjson.Field
+		Width       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardDuplicateResponseTileObject4Layout) RawJSON() string { return r.JSON.raw }
+func (r *DashboardDuplicateResponseTileObject4Layout) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DashboardDuplicateResponseTileObject4Widget struct {
+	Params  map[string]DashboardDuplicateResponseTileObject4WidgetParamUnion `json:"params" api:"required"`
+	Surface string                                                           `json:"surface" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Params      respjson.Field
+		Surface     respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DashboardDuplicateResponseTileObject4Widget) RawJSON() string { return r.JSON.raw }
+func (r *DashboardDuplicateResponseTileObject4Widget) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// DashboardDuplicateResponseTileObject4WidgetParamUnion contains all possible
+// properties and values from [string], [float64], [bool], [[]any],
+// [map[string]any].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool OfAnyArray
+// OfDashboardDuplicateResponseTileObject4WidgetMapItem]
+type DashboardDuplicateResponseTileObject4WidgetParamUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	// This field will be present if the value is a [[]any] instead of an object.
+	OfAnyArray []any `json:",inline"`
+	// This field will be present if the value is a [any] instead of an object.
+	OfDashboardDuplicateResponseTileObject4WidgetMapItem any `json:",inline"`
+	JSON                                                 struct {
+		OfString                                             respjson.Field
+		OfFloat                                              respjson.Field
+		OfBool                                               respjson.Field
+		OfAnyArray                                           respjson.Field
+		OfDashboardDuplicateResponseTileObject4WidgetMapItem respjson.Field
+		raw                                                  string
+	} `json:"-"`
+}
+
+func (u DashboardDuplicateResponseTileObject4WidgetParamUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u DashboardDuplicateResponseTileObject4WidgetParamUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u DashboardDuplicateResponseTileObject4WidgetParamUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u DashboardDuplicateResponseTileObject4WidgetParamUnion) AsAnyArray() (v []any) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u DashboardDuplicateResponseTileObject4WidgetParamUnion) AsAnyMap() (v map[string]any) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u DashboardDuplicateResponseTileObject4WidgetParamUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *DashboardDuplicateResponseTileObject4WidgetParamUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -32578,9 +33249,16 @@ type DashboardNewParams struct {
 	// Ordered collection of up to 12 tiles; every kind counts toward the limit. Each
 	// tile has id, layout { width 3-12, height }, and exactly one of report { kind:
 	// insight|funnel|journey, id }, text { markdown } (at most 10000 characters per
-	// tile and 20000 per Dashboard; height 80-960), or replays { title?, eventName?,
-	// pathname?, filter?, limit 5-25 } (height 240-960, like report tiles). Replaces
-	// the collection on PATCH; removing a tile does not delete its report. Referenced
+	// tile and 20000 per Dashboard; height 80-960), replays { title?, eventName?,
+	// pathname?, filter?, limit 5-25 } (height 240-960, like report tiles), or widget
+	// { surface, params } (height 240-960). Widget surfaces: unapproved-events (Event
+	// names tracked in the last 7 days that are not on the allowed events list, from
+	// the Unapproved Events report. Params: source (js-pixel, server-sdks,
+	// mobile-sdks, hubspot or integrations; omit for all sources) and limit (3 to 10
+	// names shown, default 5). Requires report:unapproved-events.). Widget tile
+	// results are not readable through this API yet; they show on the dashboard, which
+	// requires web-analytics:view plus each surface's permissions. Replaces the
+	// collection on PATCH; removing a tile does not delete its report. Referenced
 	// reports require web-analytics:view; Insights also require variables:find-custom
 	// and Journeys with selected sources require source:view. Replay tile results
 	// require web-analytics:view, like the Session Replay list.
@@ -32692,11 +33370,12 @@ type DashboardNewParamsTileUnion struct {
 	OfDashboardNewsTileObject  *DashboardNewParamsTileObject  `json:",omitzero,inline"`
 	OfDashboardNewsTileObject2 *DashboardNewParamsTileObject2 `json:",omitzero,inline"`
 	OfDashboardNewsTileObject3 *DashboardNewParamsTileObject3 `json:",omitzero,inline"`
+	OfDashboardNewsTileObject4 *DashboardNewParamsTileObject4 `json:",omitzero,inline"`
 	paramUnion
 }
 
 func (u DashboardNewParamsTileUnion) MarshalJSON() ([]byte, error) {
-	return param.MarshalUnion(u, u.OfDashboardNewsTileObject, u.OfDashboardNewsTileObject2, u.OfDashboardNewsTileObject3)
+	return param.MarshalUnion(u, u.OfDashboardNewsTileObject, u.OfDashboardNewsTileObject2, u.OfDashboardNewsTileObject3, u.OfDashboardNewsTileObject4)
 }
 func (u *DashboardNewParamsTileUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
@@ -32991,6 +33670,75 @@ func (u DashboardNewParamsTileObject3ReplaysFilterFilterObject3ValueArrayItemUni
 	return param.MarshalUnion(u, u.OfString, u.OfFloat, u.OfBool)
 }
 func (u *DashboardNewParamsTileObject3ReplaysFilterFilterObject3ValueArrayItemUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// The properties ID, Layout, Widget are required.
+type DashboardNewParamsTileObject4 struct {
+	ID     string                              `json:"id" api:"required" format:"uuid"`
+	Layout DashboardNewParamsTileObject4Layout `json:"layout,omitzero" api:"required"`
+	Widget DashboardNewParamsTileObject4Widget `json:"widget,omitzero" api:"required"`
+	paramObj
+}
+
+func (r DashboardNewParamsTileObject4) MarshalJSON() (data []byte, err error) {
+	type shadow DashboardNewParamsTileObject4
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *DashboardNewParamsTileObject4) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The properties Height, Width are required.
+type DashboardNewParamsTileObject4Layout struct {
+	Height int64 `json:"height" api:"required"`
+	Width  int64 `json:"width" api:"required"`
+	paramObj
+}
+
+func (r DashboardNewParamsTileObject4Layout) MarshalJSON() (data []byte, err error) {
+	type shadow DashboardNewParamsTileObject4Layout
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *DashboardNewParamsTileObject4Layout) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The properties Params, Surface are required.
+type DashboardNewParamsTileObject4Widget struct {
+	Params  map[string]DashboardNewParamsTileObject4WidgetParamUnion `json:"params,omitzero" api:"required"`
+	Surface string                                                   `json:"surface" api:"required"`
+	paramObj
+}
+
+func (r DashboardNewParamsTileObject4Widget) MarshalJSON() (data []byte, err error) {
+	type shadow DashboardNewParamsTileObject4Widget
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *DashboardNewParamsTileObject4Widget) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type DashboardNewParamsTileObject4WidgetParamUnion struct {
+	OfString   param.Opt[string]  `json:",omitzero,inline"`
+	OfFloat    param.Opt[float64] `json:",omitzero,inline"`
+	OfBool     param.Opt[bool]    `json:",omitzero,inline"`
+	OfAnyArray []any              `json:",omitzero,inline"`
+	OfAnyMap   map[string]any     `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u DashboardNewParamsTileObject4WidgetParamUnion) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfString,
+		u.OfFloat,
+		u.OfBool,
+		u.OfAnyArray,
+		u.OfAnyMap)
+}
+func (u *DashboardNewParamsTileObject4WidgetParamUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
 }
 
@@ -33406,9 +34154,16 @@ type DashboardUpdateParams struct {
 	// Ordered collection of up to 12 tiles; every kind counts toward the limit. Each
 	// tile has id, layout { width 3-12, height }, and exactly one of report { kind:
 	// insight|funnel|journey, id }, text { markdown } (at most 10000 characters per
-	// tile and 20000 per Dashboard; height 80-960), or replays { title?, eventName?,
-	// pathname?, filter?, limit 5-25 } (height 240-960, like report tiles). Replaces
-	// the collection on PATCH; removing a tile does not delete its report. Referenced
+	// tile and 20000 per Dashboard; height 80-960), replays { title?, eventName?,
+	// pathname?, filter?, limit 5-25 } (height 240-960, like report tiles), or widget
+	// { surface, params } (height 240-960). Widget surfaces: unapproved-events (Event
+	// names tracked in the last 7 days that are not on the allowed events list, from
+	// the Unapproved Events report. Params: source (js-pixel, server-sdks,
+	// mobile-sdks, hubspot or integrations; omit for all sources) and limit (3 to 10
+	// names shown, default 5). Requires report:unapproved-events.). Widget tile
+	// results are not readable through this API yet; they show on the dashboard, which
+	// requires web-analytics:view plus each surface's permissions. Replaces the
+	// collection on PATCH; removing a tile does not delete its report. Referenced
 	// reports require web-analytics:view; Insights also require variables:find-custom
 	// and Journeys with selected sources require source:view. Replay tile results
 	// require web-analytics:view, like the Session Replay list.
@@ -33909,11 +34664,12 @@ type DashboardUpdateParamsTileUnion struct {
 	OfDashboardUpdatesTileObject  *DashboardUpdateParamsTileObject  `json:",omitzero,inline"`
 	OfDashboardUpdatesTileObject2 *DashboardUpdateParamsTileObject2 `json:",omitzero,inline"`
 	OfDashboardUpdatesTileObject3 *DashboardUpdateParamsTileObject3 `json:",omitzero,inline"`
+	OfDashboardUpdatesTileObject4 *DashboardUpdateParamsTileObject4 `json:",omitzero,inline"`
 	paramUnion
 }
 
 func (u DashboardUpdateParamsTileUnion) MarshalJSON() ([]byte, error) {
-	return param.MarshalUnion(u, u.OfDashboardUpdatesTileObject, u.OfDashboardUpdatesTileObject2, u.OfDashboardUpdatesTileObject3)
+	return param.MarshalUnion(u, u.OfDashboardUpdatesTileObject, u.OfDashboardUpdatesTileObject2, u.OfDashboardUpdatesTileObject3, u.OfDashboardUpdatesTileObject4)
 }
 func (u *DashboardUpdateParamsTileUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
@@ -34208,6 +34964,75 @@ func (u DashboardUpdateParamsTileObject3ReplaysFilterFilterObject3ValueArrayItem
 	return param.MarshalUnion(u, u.OfString, u.OfFloat, u.OfBool)
 }
 func (u *DashboardUpdateParamsTileObject3ReplaysFilterFilterObject3ValueArrayItemUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// The properties ID, Layout, Widget are required.
+type DashboardUpdateParamsTileObject4 struct {
+	ID     string                                 `json:"id" api:"required" format:"uuid"`
+	Layout DashboardUpdateParamsTileObject4Layout `json:"layout,omitzero" api:"required"`
+	Widget DashboardUpdateParamsTileObject4Widget `json:"widget,omitzero" api:"required"`
+	paramObj
+}
+
+func (r DashboardUpdateParamsTileObject4) MarshalJSON() (data []byte, err error) {
+	type shadow DashboardUpdateParamsTileObject4
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *DashboardUpdateParamsTileObject4) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The properties Height, Width are required.
+type DashboardUpdateParamsTileObject4Layout struct {
+	Height int64 `json:"height" api:"required"`
+	Width  int64 `json:"width" api:"required"`
+	paramObj
+}
+
+func (r DashboardUpdateParamsTileObject4Layout) MarshalJSON() (data []byte, err error) {
+	type shadow DashboardUpdateParamsTileObject4Layout
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *DashboardUpdateParamsTileObject4Layout) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The properties Params, Surface are required.
+type DashboardUpdateParamsTileObject4Widget struct {
+	Params  map[string]DashboardUpdateParamsTileObject4WidgetParamUnion `json:"params,omitzero" api:"required"`
+	Surface string                                                      `json:"surface" api:"required"`
+	paramObj
+}
+
+func (r DashboardUpdateParamsTileObject4Widget) MarshalJSON() (data []byte, err error) {
+	type shadow DashboardUpdateParamsTileObject4Widget
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *DashboardUpdateParamsTileObject4Widget) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type DashboardUpdateParamsTileObject4WidgetParamUnion struct {
+	OfString   param.Opt[string]  `json:",omitzero,inline"`
+	OfFloat    param.Opt[float64] `json:",omitzero,inline"`
+	OfBool     param.Opt[bool]    `json:",omitzero,inline"`
+	OfAnyArray []any              `json:",omitzero,inline"`
+	OfAnyMap   map[string]any     `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u DashboardUpdateParamsTileObject4WidgetParamUnion) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfString,
+		u.OfFloat,
+		u.OfBool,
+		u.OfAnyArray,
+		u.OfAnyMap)
+}
+func (u *DashboardUpdateParamsTileObject4WidgetParamUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
 }
 

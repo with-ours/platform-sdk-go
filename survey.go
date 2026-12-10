@@ -40,8 +40,9 @@ func NewSurveyService(opts ...option.RequestOption) (r SurveyService) {
 
 // List surveys, most recently updated first, with cursor pagination and optional
 // `search` (name) and `status` filters. Entries omit the questions and display
-// options; fetch a survey by id for them. Requires API-key scope or current OAuth
-// user permission: survey:list
+// options; fetch a survey by id for them. A survey changed while you page moves to
+// the front, so it can be skipped; to change every survey, collect the ids first.
+// Requires API-key scope or current OAuth user permission: survey:list
 func (r *SurveyService) List(ctx context.Context, query SurveyListParams, opts ...option.RequestOption) (res *pagination.Cursor[SurveyListResponse], err error) {
 	var raw *http.Response
 	opts = slices.Concat(r.Options, opts)
@@ -61,8 +62,9 @@ func (r *SurveyService) List(ctx context.Context, query SurveyListParams, opts .
 
 // List surveys, most recently updated first, with cursor pagination and optional
 // `search` (name) and `status` filters. Entries omit the questions and display
-// options; fetch a survey by id for them. Requires API-key scope or current OAuth
-// user permission: survey:list
+// options; fetch a survey by id for them. A survey changed while you page moves to
+// the front, so it can be skipped; to change every survey, collect the ids first.
+// Requires API-key scope or current OAuth user permission: survey:list
 func (r *SurveyService) ListAutoPaging(ctx context.Context, query SurveyListParams, opts ...option.RequestOption) *pagination.CursorAutoPager[SurveyListResponse] {
 	return pagination.NewCursorAutoPager(r.List(ctx, query, opts...))
 }
@@ -120,9 +122,10 @@ func (r *SurveyService) Update(ctx context.Context, id string, body SurveyUpdate
 	return res, err
 }
 
-// Delete a survey and remove it from your sites. Its results are no longer
-// available through the survey endpoints; responses already recorded stay in your
-// events. Requires API-key scope or current OAuth user permission: survey:delete
+// Delete a survey. A live survey stays on your sites until the next version
+// publish (`POST /rest/v1/versions`). Its results are no longer available through
+// the survey endpoints; responses already recorded stay in your events. Requires
+// API-key scope or current OAuth user permission: survey:delete
 func (r *SurveyService) Delete(ctx context.Context, id string, opts ...option.RequestOption) (res *SurveyDeleteResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {
@@ -240,6 +243,12 @@ func (r *SurveyService) Results(ctx context.Context, id string, query SurveyResu
 type SurveyListResponse struct {
 	ID        string `json:"id" api:"required"`
 	AccountID string `json:"accountId" api:"required"`
+	// The survey launcher script for the install snippets, for example
+	// `<script src="EMBED_SCRIPT_URL" data-ours-survey="SHORT_ID" async></script>`.
+	EmbedScriptURL string `json:"embedScriptUrl" api:"required"`
+	// Full-page survey link to send by email or text. Add `?your_hidden_field=value`
+	// to pass hidden fields.
+	HostedURL string `json:"hostedUrl" api:"required"`
 	Name      string `json:"name" api:"required"`
 	// Short id used by the install snippets and the survey link, for example
 	// `<div data-ours-survey-inline="SHORT_ID"></div>` or
@@ -264,6 +273,8 @@ type SurveyListResponse struct {
 	JSON struct {
 		ID              respjson.Field
 		AccountID       respjson.Field
+		EmbedScriptURL  respjson.Field
+		HostedURL       respjson.Field
 		Name            respjson.Field
 		ShortID         respjson.Field
 		Status          respjson.Field
@@ -303,11 +314,19 @@ type SurveyNewResponse struct {
 	// `hiddenFields`, `variables`, `logic`, `settings`, and `theme`. Element `type` is
 	// one of short_text, long_text, email, phone, number, single_choice,
 	// multiple_choice, dropdown, rating, nps, csat, yes_no, date, consent, or
-	// statement. Visitor-facing text is an object such as
-	// `{ "default": "How likely are you to recommend us?" }`. Read a survey created
-	// from a template for a complete example.
+	// statement. single_choice, multiple_choice, and dropdown need
+	// `choices: [{ "id": "…", "label": { "default": "…" } }]`; the
+	// `patient-experience` template has examples. Visitor-facing text is an object
+	// such as `{ "default": "How likely are you to recommend us?" }`. Read a survey
+	// created from a template for a complete example.
 	Definition map[string]any `json:"definition" api:"required"`
-	Name       string         `json:"name" api:"required"`
+	// The survey launcher script for the install snippets, for example
+	// `<script src="EMBED_SCRIPT_URL" data-ours-survey="SHORT_ID" async></script>`.
+	EmbedScriptURL string `json:"embedScriptUrl" api:"required"`
+	// Full-page survey link to send by email or text. Add `?your_hidden_field=value`
+	// to pass hidden fields.
+	HostedURL string `json:"hostedUrl" api:"required"`
+	Name      string `json:"name" api:"required"`
 	// How and where the survey appears: `mode` (popover, modal, widget, inline, or
 	// hosted), `trigger` (`type` pageLoad, delay, scroll, exitIntent, click, or
 	// manual, with `delaySeconds`, `scrollPercent`, or `selector`), `targeting`
@@ -343,6 +362,8 @@ type SurveyNewResponse struct {
 		ID              respjson.Field
 		AccountID       respjson.Field
 		Definition      respjson.Field
+		EmbedScriptURL  respjson.Field
+		HostedURL       respjson.Field
 		Name            respjson.Field
 		Presentation    respjson.Field
 		Settings        respjson.Field
@@ -384,11 +405,19 @@ type SurveyGetResponse struct {
 	// `hiddenFields`, `variables`, `logic`, `settings`, and `theme`. Element `type` is
 	// one of short_text, long_text, email, phone, number, single_choice,
 	// multiple_choice, dropdown, rating, nps, csat, yes_no, date, consent, or
-	// statement. Visitor-facing text is an object such as
-	// `{ "default": "How likely are you to recommend us?" }`. Read a survey created
-	// from a template for a complete example.
+	// statement. single_choice, multiple_choice, and dropdown need
+	// `choices: [{ "id": "…", "label": { "default": "…" } }]`; the
+	// `patient-experience` template has examples. Visitor-facing text is an object
+	// such as `{ "default": "How likely are you to recommend us?" }`. Read a survey
+	// created from a template for a complete example.
 	Definition map[string]any `json:"definition" api:"required"`
-	Name       string         `json:"name" api:"required"`
+	// The survey launcher script for the install snippets, for example
+	// `<script src="EMBED_SCRIPT_URL" data-ours-survey="SHORT_ID" async></script>`.
+	EmbedScriptURL string `json:"embedScriptUrl" api:"required"`
+	// Full-page survey link to send by email or text. Add `?your_hidden_field=value`
+	// to pass hidden fields.
+	HostedURL string `json:"hostedUrl" api:"required"`
+	Name      string `json:"name" api:"required"`
 	// How and where the survey appears: `mode` (popover, modal, widget, inline, or
 	// hosted), `trigger` (`type` pageLoad, delay, scroll, exitIntent, click, or
 	// manual, with `delaySeconds`, `scrollPercent`, or `selector`), `targeting`
@@ -424,6 +453,8 @@ type SurveyGetResponse struct {
 		ID              respjson.Field
 		AccountID       respjson.Field
 		Definition      respjson.Field
+		EmbedScriptURL  respjson.Field
+		HostedURL       respjson.Field
 		Name            respjson.Field
 		Presentation    respjson.Field
 		Settings        respjson.Field
@@ -465,11 +496,19 @@ type SurveyUpdateResponse struct {
 	// `hiddenFields`, `variables`, `logic`, `settings`, and `theme`. Element `type` is
 	// one of short_text, long_text, email, phone, number, single_choice,
 	// multiple_choice, dropdown, rating, nps, csat, yes_no, date, consent, or
-	// statement. Visitor-facing text is an object such as
-	// `{ "default": "How likely are you to recommend us?" }`. Read a survey created
-	// from a template for a complete example.
+	// statement. single_choice, multiple_choice, and dropdown need
+	// `choices: [{ "id": "…", "label": { "default": "…" } }]`; the
+	// `patient-experience` template has examples. Visitor-facing text is an object
+	// such as `{ "default": "How likely are you to recommend us?" }`. Read a survey
+	// created from a template for a complete example.
 	Definition map[string]any `json:"definition" api:"required"`
-	Name       string         `json:"name" api:"required"`
+	// The survey launcher script for the install snippets, for example
+	// `<script src="EMBED_SCRIPT_URL" data-ours-survey="SHORT_ID" async></script>`.
+	EmbedScriptURL string `json:"embedScriptUrl" api:"required"`
+	// Full-page survey link to send by email or text. Add `?your_hidden_field=value`
+	// to pass hidden fields.
+	HostedURL string `json:"hostedUrl" api:"required"`
+	Name      string `json:"name" api:"required"`
 	// How and where the survey appears: `mode` (popover, modal, widget, inline, or
 	// hosted), `trigger` (`type` pageLoad, delay, scroll, exitIntent, click, or
 	// manual, with `delaySeconds`, `scrollPercent`, or `selector`), `targeting`
@@ -505,6 +544,8 @@ type SurveyUpdateResponse struct {
 		ID              respjson.Field
 		AccountID       respjson.Field
 		Definition      respjson.Field
+		EmbedScriptURL  respjson.Field
+		HostedURL       respjson.Field
 		Name            respjson.Field
 		Presentation    respjson.Field
 		Settings        respjson.Field
@@ -565,11 +606,19 @@ type SurveyDuplicateResponse struct {
 	// `hiddenFields`, `variables`, `logic`, `settings`, and `theme`. Element `type` is
 	// one of short_text, long_text, email, phone, number, single_choice,
 	// multiple_choice, dropdown, rating, nps, csat, yes_no, date, consent, or
-	// statement. Visitor-facing text is an object such as
-	// `{ "default": "How likely are you to recommend us?" }`. Read a survey created
-	// from a template for a complete example.
+	// statement. single_choice, multiple_choice, and dropdown need
+	// `choices: [{ "id": "…", "label": { "default": "…" } }]`; the
+	// `patient-experience` template has examples. Visitor-facing text is an object
+	// such as `{ "default": "How likely are you to recommend us?" }`. Read a survey
+	// created from a template for a complete example.
 	Definition map[string]any `json:"definition" api:"required"`
-	Name       string         `json:"name" api:"required"`
+	// The survey launcher script for the install snippets, for example
+	// `<script src="EMBED_SCRIPT_URL" data-ours-survey="SHORT_ID" async></script>`.
+	EmbedScriptURL string `json:"embedScriptUrl" api:"required"`
+	// Full-page survey link to send by email or text. Add `?your_hidden_field=value`
+	// to pass hidden fields.
+	HostedURL string `json:"hostedUrl" api:"required"`
+	Name      string `json:"name" api:"required"`
 	// How and where the survey appears: `mode` (popover, modal, widget, inline, or
 	// hosted), `trigger` (`type` pageLoad, delay, scroll, exitIntent, click, or
 	// manual, with `delaySeconds`, `scrollPercent`, or `selector`), `targeting`
@@ -605,6 +654,8 @@ type SurveyDuplicateResponse struct {
 		ID              respjson.Field
 		AccountID       respjson.Field
 		Definition      respjson.Field
+		EmbedScriptURL  respjson.Field
+		HostedURL       respjson.Field
 		Name            respjson.Field
 		Presentation    respjson.Field
 		Settings        respjson.Field
@@ -648,11 +699,22 @@ type SurveyPublishResponse struct {
 	// Unpublished version changes found when the change was made, including this one.
 	// Null when no publish was requested or the changes could not be counted.
 	ConcurrentVersionChanges float64 `json:"concurrentVersionChanges" api:"nullable"`
+	// Why the change waits, when `publishStatus` is `pending_publish`: `not_requested`
+	// (`publishAfter: false`), `impersonation` (a support session never publishes),
+	// `no_publish_access` (the key lacks `version:publish`), `no_changes`,
+	// `blocked_by_configuration` (your setup blocks publishing, most often a web
+	// source with no allowed domains; fix it in Settings, then publish a version), or
+	// `publish_failed` (try `POST /rest/v1/versions`). Null when published.
+	//
+	// Any of "not_requested", "impersonation", "no_publish_access", "no_changes",
+	// "blocked_by_configuration", "publish_failed".
+	PendingReason SurveyPublishResponsePendingReason `json:"pendingReason" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		PublishStatus            respjson.Field
 		Survey                   respjson.Field
 		ConcurrentVersionChanges respjson.Field
+		PendingReason            respjson.Field
 		ExtraFields              map[string]respjson.Field
 		raw                      string
 	} `json:"-"`
@@ -681,11 +743,19 @@ type SurveyPublishResponseSurvey struct {
 	// `hiddenFields`, `variables`, `logic`, `settings`, and `theme`. Element `type` is
 	// one of short_text, long_text, email, phone, number, single_choice,
 	// multiple_choice, dropdown, rating, nps, csat, yes_no, date, consent, or
-	// statement. Visitor-facing text is an object such as
-	// `{ "default": "How likely are you to recommend us?" }`. Read a survey created
-	// from a template for a complete example.
+	// statement. single_choice, multiple_choice, and dropdown need
+	// `choices: [{ "id": "…", "label": { "default": "…" } }]`; the
+	// `patient-experience` template has examples. Visitor-facing text is an object
+	// such as `{ "default": "How likely are you to recommend us?" }`. Read a survey
+	// created from a template for a complete example.
 	Definition map[string]any `json:"definition" api:"required"`
-	Name       string         `json:"name" api:"required"`
+	// The survey launcher script for the install snippets, for example
+	// `<script src="EMBED_SCRIPT_URL" data-ours-survey="SHORT_ID" async></script>`.
+	EmbedScriptURL string `json:"embedScriptUrl" api:"required"`
+	// Full-page survey link to send by email or text. Add `?your_hidden_field=value`
+	// to pass hidden fields.
+	HostedURL string `json:"hostedUrl" api:"required"`
+	Name      string `json:"name" api:"required"`
 	// How and where the survey appears: `mode` (popover, modal, widget, inline, or
 	// hosted), `trigger` (`type` pageLoad, delay, scroll, exitIntent, click, or
 	// manual, with `delaySeconds`, `scrollPercent`, or `selector`), `targeting`
@@ -721,6 +791,8 @@ type SurveyPublishResponseSurvey struct {
 		ID              respjson.Field
 		AccountID       respjson.Field
 		Definition      respjson.Field
+		EmbedScriptURL  respjson.Field
+		HostedURL       respjson.Field
 		Name            respjson.Field
 		Presentation    respjson.Field
 		Settings        respjson.Field
@@ -744,6 +816,23 @@ func (r *SurveyPublishResponseSurvey) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// Why the change waits, when `publishStatus` is `pending_publish`: `not_requested`
+// (`publishAfter: false`), `impersonation` (a support session never publishes),
+// `no_publish_access` (the key lacks `version:publish`), `no_changes`,
+// `blocked_by_configuration` (your setup blocks publishing, most often a web
+// source with no allowed domains; fix it in Settings, then publish a version), or
+// `publish_failed` (try `POST /rest/v1/versions`). Null when published.
+type SurveyPublishResponsePendingReason string
+
+const (
+	SurveyPublishResponsePendingReasonNotRequested           SurveyPublishResponsePendingReason = "not_requested"
+	SurveyPublishResponsePendingReasonImpersonation          SurveyPublishResponsePendingReason = "impersonation"
+	SurveyPublishResponsePendingReasonNoPublishAccess        SurveyPublishResponsePendingReason = "no_publish_access"
+	SurveyPublishResponsePendingReasonNoChanges              SurveyPublishResponsePendingReason = "no_changes"
+	SurveyPublishResponsePendingReasonBlockedByConfiguration SurveyPublishResponsePendingReason = "blocked_by_configuration"
+	SurveyPublishResponsePendingReasonPublishFailed          SurveyPublishResponsePendingReason = "publish_failed"
+)
+
 type SurveyCloseResponse struct {
 	// `published` when a new version went out with this change; `pending_publish` when
 	// it waits for the next version publish.
@@ -754,11 +843,22 @@ type SurveyCloseResponse struct {
 	// Unpublished version changes found when the change was made, including this one.
 	// Null when no publish was requested or the changes could not be counted.
 	ConcurrentVersionChanges float64 `json:"concurrentVersionChanges" api:"nullable"`
+	// Why the change waits, when `publishStatus` is `pending_publish`: `not_requested`
+	// (`publishAfter: false`), `impersonation` (a support session never publishes),
+	// `no_publish_access` (the key lacks `version:publish`), `no_changes`,
+	// `blocked_by_configuration` (your setup blocks publishing, most often a web
+	// source with no allowed domains; fix it in Settings, then publish a version), or
+	// `publish_failed` (try `POST /rest/v1/versions`). Null when published.
+	//
+	// Any of "not_requested", "impersonation", "no_publish_access", "no_changes",
+	// "blocked_by_configuration", "publish_failed".
+	PendingReason SurveyCloseResponsePendingReason `json:"pendingReason" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		PublishStatus            respjson.Field
 		Survey                   respjson.Field
 		ConcurrentVersionChanges respjson.Field
+		PendingReason            respjson.Field
 		ExtraFields              map[string]respjson.Field
 		raw                      string
 	} `json:"-"`
@@ -787,11 +887,19 @@ type SurveyCloseResponseSurvey struct {
 	// `hiddenFields`, `variables`, `logic`, `settings`, and `theme`. Element `type` is
 	// one of short_text, long_text, email, phone, number, single_choice,
 	// multiple_choice, dropdown, rating, nps, csat, yes_no, date, consent, or
-	// statement. Visitor-facing text is an object such as
-	// `{ "default": "How likely are you to recommend us?" }`. Read a survey created
-	// from a template for a complete example.
+	// statement. single_choice, multiple_choice, and dropdown need
+	// `choices: [{ "id": "…", "label": { "default": "…" } }]`; the
+	// `patient-experience` template has examples. Visitor-facing text is an object
+	// such as `{ "default": "How likely are you to recommend us?" }`. Read a survey
+	// created from a template for a complete example.
 	Definition map[string]any `json:"definition" api:"required"`
-	Name       string         `json:"name" api:"required"`
+	// The survey launcher script for the install snippets, for example
+	// `<script src="EMBED_SCRIPT_URL" data-ours-survey="SHORT_ID" async></script>`.
+	EmbedScriptURL string `json:"embedScriptUrl" api:"required"`
+	// Full-page survey link to send by email or text. Add `?your_hidden_field=value`
+	// to pass hidden fields.
+	HostedURL string `json:"hostedUrl" api:"required"`
+	Name      string `json:"name" api:"required"`
 	// How and where the survey appears: `mode` (popover, modal, widget, inline, or
 	// hosted), `trigger` (`type` pageLoad, delay, scroll, exitIntent, click, or
 	// manual, with `delaySeconds`, `scrollPercent`, or `selector`), `targeting`
@@ -827,6 +935,8 @@ type SurveyCloseResponseSurvey struct {
 		ID              respjson.Field
 		AccountID       respjson.Field
 		Definition      respjson.Field
+		EmbedScriptURL  respjson.Field
+		HostedURL       respjson.Field
 		Name            respjson.Field
 		Presentation    respjson.Field
 		Settings        respjson.Field
@@ -849,6 +959,23 @@ func (r SurveyCloseResponseSurvey) RawJSON() string { return r.JSON.raw }
 func (r *SurveyCloseResponseSurvey) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
+
+// Why the change waits, when `publishStatus` is `pending_publish`: `not_requested`
+// (`publishAfter: false`), `impersonation` (a support session never publishes),
+// `no_publish_access` (the key lacks `version:publish`), `no_changes`,
+// `blocked_by_configuration` (your setup blocks publishing, most often a web
+// source with no allowed domains; fix it in Settings, then publish a version), or
+// `publish_failed` (try `POST /rest/v1/versions`). Null when published.
+type SurveyCloseResponsePendingReason string
+
+const (
+	SurveyCloseResponsePendingReasonNotRequested           SurveyCloseResponsePendingReason = "not_requested"
+	SurveyCloseResponsePendingReasonImpersonation          SurveyCloseResponsePendingReason = "impersonation"
+	SurveyCloseResponsePendingReasonNoPublishAccess        SurveyCloseResponsePendingReason = "no_publish_access"
+	SurveyCloseResponsePendingReasonNoChanges              SurveyCloseResponsePendingReason = "no_changes"
+	SurveyCloseResponsePendingReasonBlockedByConfiguration SurveyCloseResponsePendingReason = "blocked_by_configuration"
+	SurveyCloseResponsePendingReasonPublishFailed          SurveyCloseResponsePendingReason = "publish_failed"
+)
 
 type SurveySummaryResponse struct {
 	Current SurveySummaryResponseCurrent `json:"current" api:"required"`
@@ -1206,9 +1333,11 @@ type SurveyUpdateParams struct {
 	// `hiddenFields`, `variables`, `logic`, `settings`, and `theme`. Element `type` is
 	// one of short_text, long_text, email, phone, number, single_choice,
 	// multiple_choice, dropdown, rating, nps, csat, yes_no, date, consent, or
-	// statement. Visitor-facing text is an object such as
-	// `{ "default": "How likely are you to recommend us?" }`. Read a survey created
-	// from a template for a complete example. Replaces the whole definition.
+	// statement. single_choice, multiple_choice, and dropdown need
+	// `choices: [{ "id": "…", "label": { "default": "…" } }]`; the
+	// `patient-experience` template has examples. Visitor-facing text is an object
+	// such as `{ "default": "How likely are you to recommend us?" }`. Read a survey
+	// created from a template for a complete example. Replaces the whole definition.
 	Definition map[string]any `json:"definition,omitzero"`
 	// How and where the survey appears: `mode` (popover, modal, widget, inline, or
 	// hosted), `trigger` (`type` pageLoad, delay, scroll, exitIntent, click, or
@@ -1237,8 +1366,8 @@ func (r *SurveyUpdateParams) UnmarshalJSON(data []byte) error {
 type SurveyPublishParams struct {
 	// Publish a new version right away so your sites pick up the change. Defaults to
 	// true. Needs version publish access; without it, or when `false`, the change
-	// waits for the next version publish and `publishStatus` is `pending_publish`.
-	// Other unpublished changes go out in the same version.
+	// waits for the next version publish, `publishStatus` is `pending_publish`, and
+	// `pendingReason` says why. Other unpublished changes go out in the same version.
 	PublishAfter param.Opt[bool] `json:"publishAfter,omitzero"`
 	paramObj
 }
@@ -1254,8 +1383,8 @@ func (r *SurveyPublishParams) UnmarshalJSON(data []byte) error {
 type SurveyCloseParams struct {
 	// Publish a new version right away so your sites pick up the change. Defaults to
 	// true. Needs version publish access; without it, or when `false`, the change
-	// waits for the next version publish and `publishStatus` is `pending_publish`.
-	// Other unpublished changes go out in the same version.
+	// waits for the next version publish, `publishStatus` is `pending_publish`, and
+	// `pendingReason` says why. Other unpublished changes go out in the same version.
 	PublishAfter param.Opt[bool] `json:"publishAfter,omitzero"`
 	paramObj
 }
