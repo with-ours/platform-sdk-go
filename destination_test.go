@@ -27,7 +27,9 @@ func TestDestinationListWithOptionalParams(t *testing.T) {
 	)
 	_, err := client.Destinations.List(context.TODO(), oursprivacy.DestinationListParams{
 		Cursor: oursprivacy.String("cursor"),
+		Folder: oursprivacy.DestinationListParamsFolder_Unassigned,
 		Limit:  oursprivacy.Int(25),
+		Search: oursprivacy.String("meta"),
 		Status: oursprivacy.DestinationListParamsStatusDisabled,
 		Type:   oursprivacy.DestinationListParamsTypeAwsEventBridge,
 	})
