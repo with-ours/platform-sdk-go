@@ -428,6 +428,9 @@ type ExperimentListResponse struct {
 	// Optional human-readable hypothesis or summary. In GraphQL this is backed by the
 	// experiment hypothesis field.
 	Description string `json:"description" api:"nullable"`
+	// Organization folder this experiment is filed in, or `null` when unassigned.
+	// Filter the list by it with `folder`.
+	FolderID string `json:"folderId" api:"nullable"`
 	// For redirect variants, whether the original page query string should be
 	// forwarded onto the redirect URL.
 	IncludeQueryString bool `json:"includeQueryString" api:"nullable"`
@@ -472,6 +475,7 @@ type ExperimentListResponse struct {
 		AnalysisMetricSnapshot respjson.Field
 		AnalysisStartedAt      respjson.Field
 		Description            respjson.Field
+		FolderID               respjson.Field
 		IncludeQueryString     respjson.Field
 		Metrics                respjson.Field
 		RolloutVariantID       respjson.Field
@@ -1558,7 +1562,8 @@ type ExperimentListResponseMetricsPrimary struct {
 	// Stable identifier for selecting this saved goal in experiment results queries.
 	GoalID string `json:"goalId" api:"required"`
 	// Complete OR-list of event matchers. Each matcher is an event name plus an
-	// optional analytics filter.
+	// optional analytics filter. When set, also send `eventName`, matching one of the
+	// matcher event names.
 	EventMatchers []ExperimentListResponseMetricsPrimaryEventMatcher `json:"eventMatchers" api:"nullable"`
 	// Name of the event used to measure success for this metric.
 	EventName string `json:"eventName" api:"nullable"`
@@ -2364,7 +2369,8 @@ type ExperimentListResponseMetricsSecondary struct {
 	// Stable identifier for selecting this saved goal in experiment results queries.
 	GoalID string `json:"goalId" api:"required"`
 	// Complete OR-list of event matchers. Each matcher is an event name plus an
-	// optional analytics filter.
+	// optional analytics filter. When set, also send `eventName`, matching one of the
+	// matcher event names.
 	EventMatchers []ExperimentListResponseMetricsSecondaryEventMatcher `json:"eventMatchers" api:"nullable"`
 	// Name of the event used to measure success for this metric.
 	EventName string `json:"eventName" api:"nullable"`
@@ -3292,6 +3298,9 @@ type ExperimentNewResponse struct {
 	// Optional human-readable hypothesis or summary. In GraphQL this is backed by the
 	// experiment hypothesis field.
 	Description string `json:"description" api:"nullable"`
+	// Organization folder this experiment is filed in, or `null` when unassigned.
+	// Filter the list by it with `folder`.
+	FolderID string `json:"folderId" api:"nullable"`
 	// For redirect variants, whether the original page query string should be
 	// forwarded onto the redirect URL.
 	IncludeQueryString bool `json:"includeQueryString" api:"nullable"`
@@ -3336,6 +3345,7 @@ type ExperimentNewResponse struct {
 		AnalysisMetricSnapshot respjson.Field
 		AnalysisStartedAt      respjson.Field
 		Description            respjson.Field
+		FolderID               respjson.Field
 		IncludeQueryString     respjson.Field
 		Metrics                respjson.Field
 		RolloutVariantID       respjson.Field
@@ -4422,7 +4432,8 @@ type ExperimentNewResponseMetricsPrimary struct {
 	// Stable identifier for selecting this saved goal in experiment results queries.
 	GoalID string `json:"goalId" api:"required"`
 	// Complete OR-list of event matchers. Each matcher is an event name plus an
-	// optional analytics filter.
+	// optional analytics filter. When set, also send `eventName`, matching one of the
+	// matcher event names.
 	EventMatchers []ExperimentNewResponseMetricsPrimaryEventMatcher `json:"eventMatchers" api:"nullable"`
 	// Name of the event used to measure success for this metric.
 	EventName string `json:"eventName" api:"nullable"`
@@ -5228,7 +5239,8 @@ type ExperimentNewResponseMetricsSecondary struct {
 	// Stable identifier for selecting this saved goal in experiment results queries.
 	GoalID string `json:"goalId" api:"required"`
 	// Complete OR-list of event matchers. Each matcher is an event name plus an
-	// optional analytics filter.
+	// optional analytics filter. When set, also send `eventName`, matching one of the
+	// matcher event names.
 	EventMatchers []ExperimentNewResponseMetricsSecondaryEventMatcher `json:"eventMatchers" api:"nullable"`
 	// Name of the event used to measure success for this metric.
 	EventName string `json:"eventName" api:"nullable"`
@@ -6156,6 +6168,9 @@ type ExperimentGetResponse struct {
 	// Optional human-readable hypothesis or summary. In GraphQL this is backed by the
 	// experiment hypothesis field.
 	Description string `json:"description" api:"nullable"`
+	// Organization folder this experiment is filed in, or `null` when unassigned.
+	// Filter the list by it with `folder`.
+	FolderID string `json:"folderId" api:"nullable"`
 	// For redirect variants, whether the original page query string should be
 	// forwarded onto the redirect URL.
 	IncludeQueryString bool `json:"includeQueryString" api:"nullable"`
@@ -6200,6 +6215,7 @@ type ExperimentGetResponse struct {
 		AnalysisMetricSnapshot respjson.Field
 		AnalysisStartedAt      respjson.Field
 		Description            respjson.Field
+		FolderID               respjson.Field
 		IncludeQueryString     respjson.Field
 		Metrics                respjson.Field
 		RolloutVariantID       respjson.Field
@@ -7286,7 +7302,8 @@ type ExperimentGetResponseMetricsPrimary struct {
 	// Stable identifier for selecting this saved goal in experiment results queries.
 	GoalID string `json:"goalId" api:"required"`
 	// Complete OR-list of event matchers. Each matcher is an event name plus an
-	// optional analytics filter.
+	// optional analytics filter. When set, also send `eventName`, matching one of the
+	// matcher event names.
 	EventMatchers []ExperimentGetResponseMetricsPrimaryEventMatcher `json:"eventMatchers" api:"nullable"`
 	// Name of the event used to measure success for this metric.
 	EventName string `json:"eventName" api:"nullable"`
@@ -8092,7 +8109,8 @@ type ExperimentGetResponseMetricsSecondary struct {
 	// Stable identifier for selecting this saved goal in experiment results queries.
 	GoalID string `json:"goalId" api:"required"`
 	// Complete OR-list of event matchers. Each matcher is an event name plus an
-	// optional analytics filter.
+	// optional analytics filter. When set, also send `eventName`, matching one of the
+	// matcher event names.
 	EventMatchers []ExperimentGetResponseMetricsSecondaryEventMatcher `json:"eventMatchers" api:"nullable"`
 	// Name of the event used to measure success for this metric.
 	EventName string `json:"eventName" api:"nullable"`
@@ -9020,6 +9038,9 @@ type ExperimentUpdateResponse struct {
 	// Optional human-readable hypothesis or summary. In GraphQL this is backed by the
 	// experiment hypothesis field.
 	Description string `json:"description" api:"nullable"`
+	// Organization folder this experiment is filed in, or `null` when unassigned.
+	// Filter the list by it with `folder`.
+	FolderID string `json:"folderId" api:"nullable"`
 	// For redirect variants, whether the original page query string should be
 	// forwarded onto the redirect URL.
 	IncludeQueryString bool `json:"includeQueryString" api:"nullable"`
@@ -9064,6 +9085,7 @@ type ExperimentUpdateResponse struct {
 		AnalysisMetricSnapshot respjson.Field
 		AnalysisStartedAt      respjson.Field
 		Description            respjson.Field
+		FolderID               respjson.Field
 		IncludeQueryString     respjson.Field
 		Metrics                respjson.Field
 		RolloutVariantID       respjson.Field
@@ -10152,7 +10174,8 @@ type ExperimentUpdateResponseMetricsPrimary struct {
 	// Stable identifier for selecting this saved goal in experiment results queries.
 	GoalID string `json:"goalId" api:"required"`
 	// Complete OR-list of event matchers. Each matcher is an event name plus an
-	// optional analytics filter.
+	// optional analytics filter. When set, also send `eventName`, matching one of the
+	// matcher event names.
 	EventMatchers []ExperimentUpdateResponseMetricsPrimaryEventMatcher `json:"eventMatchers" api:"nullable"`
 	// Name of the event used to measure success for this metric.
 	EventName string `json:"eventName" api:"nullable"`
@@ -10958,7 +10981,8 @@ type ExperimentUpdateResponseMetricsSecondary struct {
 	// Stable identifier for selecting this saved goal in experiment results queries.
 	GoalID string `json:"goalId" api:"required"`
 	// Complete OR-list of event matchers. Each matcher is an event name plus an
-	// optional analytics filter.
+	// optional analytics filter. When set, also send `eventName`, matching one of the
+	// matcher event names.
 	EventMatchers []ExperimentUpdateResponseMetricsSecondaryEventMatcher `json:"eventMatchers" api:"nullable"`
 	// Name of the event used to measure success for this metric.
 	EventName string `json:"eventName" api:"nullable"`
@@ -11888,6 +11912,9 @@ type ExperimentDuplicateResponse struct {
 	// Optional human-readable hypothesis or summary. In GraphQL this is backed by the
 	// experiment hypothesis field.
 	Description string `json:"description" api:"nullable"`
+	// Organization folder this experiment is filed in, or `null` when unassigned.
+	// Filter the list by it with `folder`.
+	FolderID string `json:"folderId" api:"nullable"`
 	// For redirect variants, whether the original page query string should be
 	// forwarded onto the redirect URL.
 	IncludeQueryString bool `json:"includeQueryString" api:"nullable"`
@@ -11932,6 +11959,7 @@ type ExperimentDuplicateResponse struct {
 		AnalysisMetricSnapshot respjson.Field
 		AnalysisStartedAt      respjson.Field
 		Description            respjson.Field
+		FolderID               respjson.Field
 		IncludeQueryString     respjson.Field
 		Metrics                respjson.Field
 		RolloutVariantID       respjson.Field
@@ -13022,7 +13050,8 @@ type ExperimentDuplicateResponseMetricsPrimary struct {
 	// Stable identifier for selecting this saved goal in experiment results queries.
 	GoalID string `json:"goalId" api:"required"`
 	// Complete OR-list of event matchers. Each matcher is an event name plus an
-	// optional analytics filter.
+	// optional analytics filter. When set, also send `eventName`, matching one of the
+	// matcher event names.
 	EventMatchers []ExperimentDuplicateResponseMetricsPrimaryEventMatcher `json:"eventMatchers" api:"nullable"`
 	// Name of the event used to measure success for this metric.
 	EventName string `json:"eventName" api:"nullable"`
@@ -13830,7 +13859,8 @@ type ExperimentDuplicateResponseMetricsSecondary struct {
 	// Stable identifier for selecting this saved goal in experiment results queries.
 	GoalID string `json:"goalId" api:"required"`
 	// Complete OR-list of event matchers. Each matcher is an event name plus an
-	// optional analytics filter.
+	// optional analytics filter. When set, also send `eventName`, matching one of the
+	// matcher event names.
 	EventMatchers []ExperimentDuplicateResponseMetricsSecondaryEventMatcher `json:"eventMatchers" api:"nullable"`
 	// Name of the event used to measure success for this metric.
 	EventName string `json:"eventName" api:"nullable"`
@@ -14780,6 +14810,9 @@ type ExperimentStartResponseExperiment struct {
 	// Optional human-readable hypothesis or summary. In GraphQL this is backed by the
 	// experiment hypothesis field.
 	Description string `json:"description" api:"nullable"`
+	// Organization folder this experiment is filed in, or `null` when unassigned.
+	// Filter the list by it with `folder`.
+	FolderID string `json:"folderId" api:"nullable"`
 	// For redirect variants, whether the original page query string should be
 	// forwarded onto the redirect URL.
 	IncludeQueryString bool `json:"includeQueryString" api:"nullable"`
@@ -14823,6 +14856,7 @@ type ExperimentStartResponseExperiment struct {
 		AnalysisMetricSnapshot respjson.Field
 		AnalysisStartedAt      respjson.Field
 		Description            respjson.Field
+		FolderID               respjson.Field
 		IncludeQueryString     respjson.Field
 		Metrics                respjson.Field
 		RolloutVariantID       respjson.Field
@@ -15775,7 +15809,8 @@ type ExperimentStartResponseExperimentMetricsPrimary struct {
 	// Stable identifier for selecting this saved goal in experiment results queries.
 	GoalID string `json:"goalId" api:"required"`
 	// Complete OR-list of event matchers. Each matcher is an event name plus an
-	// optional analytics filter.
+	// optional analytics filter. When set, also send `eventName`, matching one of the
+	// matcher event names.
 	EventMatchers []ExperimentStartResponseExperimentMetricsPrimaryEventMatcher `json:"eventMatchers" api:"nullable"`
 	// Name of the event used to measure success for this metric.
 	EventName string `json:"eventName" api:"nullable"`
@@ -16585,7 +16620,8 @@ type ExperimentStartResponseExperimentMetricsSecondary struct {
 	// Stable identifier for selecting this saved goal in experiment results queries.
 	GoalID string `json:"goalId" api:"required"`
 	// Complete OR-list of event matchers. Each matcher is an event name plus an
-	// optional analytics filter.
+	// optional analytics filter. When set, also send `eventName`, matching one of the
+	// matcher event names.
 	EventMatchers []ExperimentStartResponseExperimentMetricsSecondaryEventMatcher `json:"eventMatchers" api:"nullable"`
 	// Name of the event used to measure success for this metric.
 	EventName string `json:"eventName" api:"nullable"`
@@ -17538,6 +17574,9 @@ type ExperimentStopResponseExperiment struct {
 	// Optional human-readable hypothesis or summary. In GraphQL this is backed by the
 	// experiment hypothesis field.
 	Description string `json:"description" api:"nullable"`
+	// Organization folder this experiment is filed in, or `null` when unassigned.
+	// Filter the list by it with `folder`.
+	FolderID string `json:"folderId" api:"nullable"`
 	// For redirect variants, whether the original page query string should be
 	// forwarded onto the redirect URL.
 	IncludeQueryString bool `json:"includeQueryString" api:"nullable"`
@@ -17581,6 +17620,7 @@ type ExperimentStopResponseExperiment struct {
 		AnalysisMetricSnapshot respjson.Field
 		AnalysisStartedAt      respjson.Field
 		Description            respjson.Field
+		FolderID               respjson.Field
 		IncludeQueryString     respjson.Field
 		Metrics                respjson.Field
 		RolloutVariantID       respjson.Field
@@ -18533,7 +18573,8 @@ type ExperimentStopResponseExperimentMetricsPrimary struct {
 	// Stable identifier for selecting this saved goal in experiment results queries.
 	GoalID string `json:"goalId" api:"required"`
 	// Complete OR-list of event matchers. Each matcher is an event name plus an
-	// optional analytics filter.
+	// optional analytics filter. When set, also send `eventName`, matching one of the
+	// matcher event names.
 	EventMatchers []ExperimentStopResponseExperimentMetricsPrimaryEventMatcher `json:"eventMatchers" api:"nullable"`
 	// Name of the event used to measure success for this metric.
 	EventName string `json:"eventName" api:"nullable"`
@@ -19343,7 +19384,8 @@ type ExperimentStopResponseExperimentMetricsSecondary struct {
 	// Stable identifier for selecting this saved goal in experiment results queries.
 	GoalID string `json:"goalId" api:"required"`
 	// Complete OR-list of event matchers. Each matcher is an event name plus an
-	// optional analytics filter.
+	// optional analytics filter. When set, also send `eventName`, matching one of the
+	// matcher event names.
 	EventMatchers []ExperimentStopResponseExperimentMetricsSecondaryEventMatcher `json:"eventMatchers" api:"nullable"`
 	// Name of the event used to measure success for this metric.
 	EventName string `json:"eventName" api:"nullable"`
@@ -20294,6 +20336,9 @@ type ExperimentRolloutResponseExperiment struct {
 	// Optional human-readable hypothesis or summary. In GraphQL this is backed by the
 	// experiment hypothesis field.
 	Description string `json:"description" api:"nullable"`
+	// Organization folder this experiment is filed in, or `null` when unassigned.
+	// Filter the list by it with `folder`.
+	FolderID string `json:"folderId" api:"nullable"`
 	// For redirect variants, whether the original page query string should be
 	// forwarded onto the redirect URL.
 	IncludeQueryString bool `json:"includeQueryString" api:"nullable"`
@@ -20337,6 +20382,7 @@ type ExperimentRolloutResponseExperiment struct {
 		AnalysisMetricSnapshot respjson.Field
 		AnalysisStartedAt      respjson.Field
 		Description            respjson.Field
+		FolderID               respjson.Field
 		IncludeQueryString     respjson.Field
 		Metrics                respjson.Field
 		RolloutVariantID       respjson.Field
@@ -21293,7 +21339,8 @@ type ExperimentRolloutResponseExperimentMetricsPrimary struct {
 	// Stable identifier for selecting this saved goal in experiment results queries.
 	GoalID string `json:"goalId" api:"required"`
 	// Complete OR-list of event matchers. Each matcher is an event name plus an
-	// optional analytics filter.
+	// optional analytics filter. When set, also send `eventName`, matching one of the
+	// matcher event names.
 	EventMatchers []ExperimentRolloutResponseExperimentMetricsPrimaryEventMatcher `json:"eventMatchers" api:"nullable"`
 	// Name of the event used to measure success for this metric.
 	EventName string `json:"eventName" api:"nullable"`
@@ -22103,7 +22150,8 @@ type ExperimentRolloutResponseExperimentMetricsSecondary struct {
 	// Stable identifier for selecting this saved goal in experiment results queries.
 	GoalID string `json:"goalId" api:"required"`
 	// Complete OR-list of event matchers. Each matcher is an event name plus an
-	// optional analytics filter.
+	// optional analytics filter. When set, also send `eventName`, matching one of the
+	// matcher event names.
 	EventMatchers []ExperimentRolloutResponseExperimentMetricsSecondaryEventMatcher `json:"eventMatchers" api:"nullable"`
 	// Name of the event used to measure success for this metric.
 	EventName string `json:"eventName" api:"nullable"`
@@ -23056,6 +23104,9 @@ type ExperimentEndRolloutResponseExperiment struct {
 	// Optional human-readable hypothesis or summary. In GraphQL this is backed by the
 	// experiment hypothesis field.
 	Description string `json:"description" api:"nullable"`
+	// Organization folder this experiment is filed in, or `null` when unassigned.
+	// Filter the list by it with `folder`.
+	FolderID string `json:"folderId" api:"nullable"`
 	// For redirect variants, whether the original page query string should be
 	// forwarded onto the redirect URL.
 	IncludeQueryString bool `json:"includeQueryString" api:"nullable"`
@@ -23099,6 +23150,7 @@ type ExperimentEndRolloutResponseExperiment struct {
 		AnalysisMetricSnapshot respjson.Field
 		AnalysisStartedAt      respjson.Field
 		Description            respjson.Field
+		FolderID               respjson.Field
 		IncludeQueryString     respjson.Field
 		Metrics                respjson.Field
 		RolloutVariantID       respjson.Field
@@ -24057,7 +24109,8 @@ type ExperimentEndRolloutResponseExperimentMetricsPrimary struct {
 	// Stable identifier for selecting this saved goal in experiment results queries.
 	GoalID string `json:"goalId" api:"required"`
 	// Complete OR-list of event matchers. Each matcher is an event name plus an
-	// optional analytics filter.
+	// optional analytics filter. When set, also send `eventName`, matching one of the
+	// matcher event names.
 	EventMatchers []ExperimentEndRolloutResponseExperimentMetricsPrimaryEventMatcher `json:"eventMatchers" api:"nullable"`
 	// Name of the event used to measure success for this metric.
 	EventName string `json:"eventName" api:"nullable"`
@@ -24867,7 +24920,8 @@ type ExperimentEndRolloutResponseExperimentMetricsSecondary struct {
 	// Stable identifier for selecting this saved goal in experiment results queries.
 	GoalID string `json:"goalId" api:"required"`
 	// Complete OR-list of event matchers. Each matcher is an event name plus an
-	// optional analytics filter.
+	// optional analytics filter. When set, also send `eventName`, matching one of the
+	// matcher event names.
 	EventMatchers []ExperimentEndRolloutResponseExperimentMetricsSecondaryEventMatcher `json:"eventMatchers" api:"nullable"`
 	// Name of the event used to measure success for this metric.
 	EventName string `json:"eventName" api:"nullable"`
@@ -25792,6 +25846,9 @@ type ExperimentWinnerResponse struct {
 	// Optional human-readable hypothesis or summary. In GraphQL this is backed by the
 	// experiment hypothesis field.
 	Description string `json:"description" api:"nullable"`
+	// Organization folder this experiment is filed in, or `null` when unassigned.
+	// Filter the list by it with `folder`.
+	FolderID string `json:"folderId" api:"nullable"`
 	// For redirect variants, whether the original page query string should be
 	// forwarded onto the redirect URL.
 	IncludeQueryString bool `json:"includeQueryString" api:"nullable"`
@@ -25835,6 +25892,7 @@ type ExperimentWinnerResponse struct {
 		AnalysisMetricSnapshot respjson.Field
 		AnalysisStartedAt      respjson.Field
 		Description            respjson.Field
+		FolderID               respjson.Field
 		IncludeQueryString     respjson.Field
 		Metrics                respjson.Field
 		RolloutVariantID       respjson.Field
@@ -26798,7 +26856,8 @@ type ExperimentWinnerResponseMetricsPrimary struct {
 	// Stable identifier for selecting this saved goal in experiment results queries.
 	GoalID string `json:"goalId" api:"required"`
 	// Complete OR-list of event matchers. Each matcher is an event name plus an
-	// optional analytics filter.
+	// optional analytics filter. When set, also send `eventName`, matching one of the
+	// matcher event names.
 	EventMatchers []ExperimentWinnerResponseMetricsPrimaryEventMatcher `json:"eventMatchers" api:"nullable"`
 	// Name of the event used to measure success for this metric.
 	EventName string `json:"eventName" api:"nullable"`
@@ -27604,7 +27663,8 @@ type ExperimentWinnerResponseMetricsSecondary struct {
 	// Stable identifier for selecting this saved goal in experiment results queries.
 	GoalID string `json:"goalId" api:"required"`
 	// Complete OR-list of event matchers. Each matcher is an event name plus an
-	// optional analytics filter.
+	// optional analytics filter. When set, also send `eventName`, matching one of the
+	// matcher event names.
 	EventMatchers []ExperimentWinnerResponseMetricsSecondaryEventMatcher `json:"eventMatchers" api:"nullable"`
 	// Name of the event used to measure success for this metric.
 	EventName string `json:"eventName" api:"nullable"`
@@ -28554,6 +28614,9 @@ type ExperimentPauseResponseExperiment struct {
 	// Optional human-readable hypothesis or summary. In GraphQL this is backed by the
 	// experiment hypothesis field.
 	Description string `json:"description" api:"nullable"`
+	// Organization folder this experiment is filed in, or `null` when unassigned.
+	// Filter the list by it with `folder`.
+	FolderID string `json:"folderId" api:"nullable"`
 	// For redirect variants, whether the original page query string should be
 	// forwarded onto the redirect URL.
 	IncludeQueryString bool `json:"includeQueryString" api:"nullable"`
@@ -28597,6 +28660,7 @@ type ExperimentPauseResponseExperiment struct {
 		AnalysisMetricSnapshot respjson.Field
 		AnalysisStartedAt      respjson.Field
 		Description            respjson.Field
+		FolderID               respjson.Field
 		IncludeQueryString     respjson.Field
 		Metrics                respjson.Field
 		RolloutVariantID       respjson.Field
@@ -29549,7 +29613,8 @@ type ExperimentPauseResponseExperimentMetricsPrimary struct {
 	// Stable identifier for selecting this saved goal in experiment results queries.
 	GoalID string `json:"goalId" api:"required"`
 	// Complete OR-list of event matchers. Each matcher is an event name plus an
-	// optional analytics filter.
+	// optional analytics filter. When set, also send `eventName`, matching one of the
+	// matcher event names.
 	EventMatchers []ExperimentPauseResponseExperimentMetricsPrimaryEventMatcher `json:"eventMatchers" api:"nullable"`
 	// Name of the event used to measure success for this metric.
 	EventName string `json:"eventName" api:"nullable"`
@@ -30359,7 +30424,8 @@ type ExperimentPauseResponseExperimentMetricsSecondary struct {
 	// Stable identifier for selecting this saved goal in experiment results queries.
 	GoalID string `json:"goalId" api:"required"`
 	// Complete OR-list of event matchers. Each matcher is an event name plus an
-	// optional analytics filter.
+	// optional analytics filter. When set, also send `eventName`, matching one of the
+	// matcher event names.
 	EventMatchers []ExperimentPauseResponseExperimentMetricsSecondaryEventMatcher `json:"eventMatchers" api:"nullable"`
 	// Name of the event used to measure success for this metric.
 	EventName string `json:"eventName" api:"nullable"`
@@ -31312,6 +31378,9 @@ type ExperimentResumeResponseExperiment struct {
 	// Optional human-readable hypothesis or summary. In GraphQL this is backed by the
 	// experiment hypothesis field.
 	Description string `json:"description" api:"nullable"`
+	// Organization folder this experiment is filed in, or `null` when unassigned.
+	// Filter the list by it with `folder`.
+	FolderID string `json:"folderId" api:"nullable"`
 	// For redirect variants, whether the original page query string should be
 	// forwarded onto the redirect URL.
 	IncludeQueryString bool `json:"includeQueryString" api:"nullable"`
@@ -31355,6 +31424,7 @@ type ExperimentResumeResponseExperiment struct {
 		AnalysisMetricSnapshot respjson.Field
 		AnalysisStartedAt      respjson.Field
 		Description            respjson.Field
+		FolderID               respjson.Field
 		IncludeQueryString     respjson.Field
 		Metrics                respjson.Field
 		RolloutVariantID       respjson.Field
@@ -32307,7 +32377,8 @@ type ExperimentResumeResponseExperimentMetricsPrimary struct {
 	// Stable identifier for selecting this saved goal in experiment results queries.
 	GoalID string `json:"goalId" api:"required"`
 	// Complete OR-list of event matchers. Each matcher is an event name plus an
-	// optional analytics filter.
+	// optional analytics filter. When set, also send `eventName`, matching one of the
+	// matcher event names.
 	EventMatchers []ExperimentResumeResponseExperimentMetricsPrimaryEventMatcher `json:"eventMatchers" api:"nullable"`
 	// Name of the event used to measure success for this metric.
 	EventName string `json:"eventName" api:"nullable"`
@@ -33117,7 +33188,8 @@ type ExperimentResumeResponseExperimentMetricsSecondary struct {
 	// Stable identifier for selecting this saved goal in experiment results queries.
 	GoalID string `json:"goalId" api:"required"`
 	// Complete OR-list of event matchers. Each matcher is an event name plus an
-	// optional analytics filter.
+	// optional analytics filter. When set, also send `eventName`, matching one of the
+	// matcher event names.
 	EventMatchers []ExperimentResumeResponseExperimentMetricsSecondaryEventMatcher `json:"eventMatchers" api:"nullable"`
 	// Name of the event used to measure success for this metric.
 	EventName string `json:"eventName" api:"nullable"`
@@ -34568,6 +34640,10 @@ type ExperimentListParams struct {
 	// Optional case-insensitive text search matched against experiment ID, name, and
 	// description.
 	Search param.Opt[string] `query:"search,omitzero" json:"-"`
+	// Optional folder filter: a folder ID lists only the experiments in that folder,
+	// and `__unassigned` lists the experiments in no folder. Empty values apply no
+	// filter.
+	Folder ExperimentListParamsFolder `query:"folder,omitzero" json:"-"`
 	// Optional lifecycle-state filter. Empty values apply no filter.
 	//
 	// Any of "completed", "draft", "paused", "running", "".
@@ -34586,6 +34662,16 @@ func (r ExperimentListParams) URLQuery() (v url.Values, err error) {
 		NestedFormat: apiquery.NestedQueryFormatBrackets,
 	})
 }
+
+// Optional folder filter: a folder ID lists only the experiments in that folder,
+// and `__unassigned` lists the experiments in no folder. Empty values apply no
+// filter.
+type ExperimentListParamsFolder string
+
+const (
+	ExperimentListParamsFolder_Unassigned ExperimentListParamsFolder = "__unassigned"
+	ExperimentListParamsFolderEmpty       ExperimentListParamsFolder = ""
+)
 
 // Optional lifecycle-state filter. Empty values apply no filter.
 type ExperimentListParamsStatus string
@@ -36837,8 +36923,7 @@ func (r *ExperimentStopParams) UnmarshalJSON(data []byte) error {
 type ExperimentRolloutParams struct {
 	// Non-control variant to roll out to 100% of targeted traffic. The runtime keeps
 	// serving it to every matching visitor — a winning redirect becomes an ongoing
-	// redirect. Reverse via `POST /experiments/{id}/end-rollout`. The experiment must
-	// be completed.
+	// redirect. Reverse via end-rollout. The experiment must be completed.
 	VariantID string `json:"variantId" api:"required"`
 	paramObj
 }

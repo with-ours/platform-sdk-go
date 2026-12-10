@@ -127,10 +127,14 @@ func (r *VersionService) Update(ctx context.Context, id string, body VersionUpda
 }
 
 // Re-publish an existing (previously created) version by ID. Use this to roll back
-// to an older snapshot. Returns 409 if the version is already published, was
-// created more than 45 days ago, or another publish is already in flight. To
-// create-and-publish from current draft state, use POST /rest/v1/versions instead.
-// Requires API-key scope or current OAuth user permission: version:publish
+// to an older snapshot. Calling it on the version that is already live re-pushes
+// that live configuration to every region, which is how to retry a publish that
+// did not reach every region. Returns 409 if the version was created more than 45
+// days ago (unless it is the live version), another publish is already in flight,
+// or the version was published and recorded but has not reached every region yet;
+// the `error` field names the regions. To create-and-publish from current draft
+// state, use POST /rest/v1/versions instead. Requires API-key scope or current
+// OAuth user permission: version:publish
 func (r *VersionService) Publish(ctx context.Context, id string, opts ...option.RequestOption) (res *VersionPublishResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {
