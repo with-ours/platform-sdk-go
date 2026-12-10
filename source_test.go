@@ -31,8 +31,10 @@ func TestSourceListWithOptionalParams(t *testing.T) {
 		ExcludeShortLinks: oursprivacy.SourceListParamsExcludeShortLinksUnion{
 			OfSourceListsExcludeShortLinksString: oursprivacy.String("true"),
 		},
+		Folder:       oursprivacy.SourceListParamsFolder_Unassigned,
 		Limit:        oursprivacy.Int(25),
 		NameContains: oursprivacy.String("nameContains"),
+		Search:       oursprivacy.String("checkout"),
 		Status:       oursprivacy.SourceListParamsStatusDisabled,
 		Type:         oursprivacy.SourceListParamsTypeAlchemerWebhook,
 	})

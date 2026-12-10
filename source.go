@@ -182,6 +182,9 @@ type SourceListResponse struct {
 	ExcludeRequestContext bool                             `json:"excludeRequestContext" api:"nullable"`
 	// Optional RFC-3339 expiry instant for a RedirectSource. Send null to clear it.
 	ExpiresAt time.Time `json:"expiresAt" api:"nullable" format:"date-time"`
+	// Organization folder this source is filed in, or `null` when unassigned. Filter
+	// the list by it with `folder`.
+	FolderID string `json:"folderId" api:"nullable"`
 	// Whether this source exists in the currently published version. A source that is
 	// not published will not accept events.
 	IsPublished           bool                                    `json:"isPublished" api:"nullable"`
@@ -211,6 +214,7 @@ type SourceListResponse struct {
 		BotScoreThreshold       respjson.Field
 		ExcludeRequestContext   respjson.Field
 		ExpiresAt               respjson.Field
+		FolderID                respjson.Field
 		IsPublished             respjson.Field
 		Name                    respjson.Field
 		ProbabilisticIdentity   respjson.Field
@@ -333,6 +337,9 @@ type SourceNewResponse struct {
 	ExcludeRequestContext bool                            `json:"excludeRequestContext" api:"nullable"`
 	// Optional RFC-3339 expiry instant for a RedirectSource. Send null to clear it.
 	ExpiresAt time.Time `json:"expiresAt" api:"nullable" format:"date-time"`
+	// Organization folder this source is filed in, or `null` when unassigned. Filter
+	// the list by it with `folder`.
+	FolderID string `json:"folderId" api:"nullable"`
 	// Whether this source exists in the currently published version. A source that is
 	// not published will not accept events.
 	IsPublished           bool                                   `json:"isPublished" api:"nullable"`
@@ -362,6 +369,7 @@ type SourceNewResponse struct {
 		BotScoreThreshold       respjson.Field
 		ExcludeRequestContext   respjson.Field
 		ExpiresAt               respjson.Field
+		FolderID                respjson.Field
 		IsPublished             respjson.Field
 		Name                    respjson.Field
 		ProbabilisticIdentity   respjson.Field
@@ -484,6 +492,9 @@ type SourceGetResponse struct {
 	ExcludeRequestContext bool                            `json:"excludeRequestContext" api:"nullable"`
 	// Optional RFC-3339 expiry instant for a RedirectSource. Send null to clear it.
 	ExpiresAt time.Time `json:"expiresAt" api:"nullable" format:"date-time"`
+	// Organization folder this source is filed in, or `null` when unassigned. Filter
+	// the list by it with `folder`.
+	FolderID string `json:"folderId" api:"nullable"`
 	// Whether this source exists in the currently published version. A source that is
 	// not published will not accept events.
 	IsPublished           bool                                   `json:"isPublished" api:"nullable"`
@@ -513,6 +524,7 @@ type SourceGetResponse struct {
 		BotScoreThreshold       respjson.Field
 		ExcludeRequestContext   respjson.Field
 		ExpiresAt               respjson.Field
+		FolderID                respjson.Field
 		IsPublished             respjson.Field
 		Name                    respjson.Field
 		ProbabilisticIdentity   respjson.Field
@@ -635,6 +647,9 @@ type SourceUpdateResponse struct {
 	ExcludeRequestContext bool                               `json:"excludeRequestContext" api:"nullable"`
 	// Optional RFC-3339 expiry instant for a RedirectSource. Send null to clear it.
 	ExpiresAt time.Time `json:"expiresAt" api:"nullable" format:"date-time"`
+	// Organization folder this source is filed in, or `null` when unassigned. Filter
+	// the list by it with `folder`.
+	FolderID string `json:"folderId" api:"nullable"`
 	// Whether this source exists in the currently published version. A source that is
 	// not published will not accept events.
 	IsPublished           bool                                      `json:"isPublished" api:"nullable"`
@@ -664,6 +679,7 @@ type SourceUpdateResponse struct {
 		BotScoreThreshold       respjson.Field
 		ExcludeRequestContext   respjson.Field
 		ExpiresAt               respjson.Field
+		FolderID                respjson.Field
 		IsPublished             respjson.Field
 		Name                    respjson.Field
 		ProbabilisticIdentity   respjson.Field
@@ -903,8 +919,14 @@ type SourceListParams struct {
 	Cursor param.Opt[string] `query:"cursor,omitzero" json:"-"`
 	// Case-insensitive substring filter on the source name.
 	NameContains param.Opt[string] `query:"nameContains,omitzero" json:"-"`
+	// Optional case-insensitive text search matched against source name, type, ID,
+	// allowed domains, connected account, and redirect host.
+	Search param.Opt[string] `query:"search,omitzero" json:"-"`
 	// Exclude redirects with a short-link design. Defaults to false.
 	ExcludeShortLinks SourceListParamsExcludeShortLinksUnion `query:"excludeShortLinks,omitzero" json:"-"`
+	// Optional folder filter: a folder ID lists only the sources in that folder, and
+	// `__unassigned` lists the sources in no folder. Empty values apply no filter.
+	Folder SourceListParamsFolder `query:"folder,omitzero" json:"-"`
 	// Filter by source status.
 	//
 	// Any of "Disabled", "Enabled".
@@ -947,6 +969,15 @@ type SourceListParamsExcludeShortLinksString string
 const (
 	SourceListParamsExcludeShortLinksStringTrue  SourceListParamsExcludeShortLinksString = "true"
 	SourceListParamsExcludeShortLinksStringFalse SourceListParamsExcludeShortLinksString = "false"
+)
+
+// Optional folder filter: a folder ID lists only the sources in that folder, and
+// `__unassigned` lists the sources in no folder. Empty values apply no filter.
+type SourceListParamsFolder string
+
+const (
+	SourceListParamsFolder_Unassigned SourceListParamsFolder = "__unassigned"
+	SourceListParamsFolderEmpty       SourceListParamsFolder = ""
 )
 
 // Filter by source status.
