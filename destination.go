@@ -210,7 +210,10 @@ type DestinationListResponse struct {
 	// "Taboola", "Tatari", "TatariCAPI", "TheTradeDesk", "TikTok", "Trybe",
 	// "UniversalAds", "VWO", "Viant", "ViantCAPI", "Vibe", "VibeAudience", "Woopra",
 	// "Workflow", "XAds", "XAdsV2", "YelpCAPI", "Zendesk", "ZohoCRM", "ZoomInfo".
-	Type               DestinationListResponseType                    `json:"type" api:"required"`
+	Type DestinationListResponseType `json:"type" api:"required"`
+	// Organization folder this destination is filed in, or `null` when unassigned.
+	// Filter the list by it with `folder`.
+	FolderID           string                                         `json:"folderId" api:"nullable"`
 	HashingSalt        string                                         `json:"hashingSalt" api:"nullable"`
 	LimitedToSourceIDs []string                                       `json:"limitedToSourceIds" api:"nullable"`
 	Name               string                                         `json:"name" api:"nullable"`
@@ -222,6 +225,7 @@ type DestinationListResponse struct {
 		CreatedAt          respjson.Field
 		Status             respjson.Field
 		Type               respjson.Field
+		FolderID           respjson.Field
 		HashingSalt        respjson.Field
 		LimitedToSourceIDs respjson.Field
 		Name               respjson.Field
@@ -448,7 +452,10 @@ type DestinationNewResponse struct {
 	// "Taboola", "Tatari", "TatariCAPI", "TheTradeDesk", "TikTok", "Trybe",
 	// "UniversalAds", "VWO", "Viant", "ViantCAPI", "Vibe", "VibeAudience", "Woopra",
 	// "Workflow", "XAds", "XAdsV2", "YelpCAPI", "Zendesk", "ZohoCRM", "ZoomInfo".
-	Type               DestinationNewResponseType                    `json:"type" api:"required"`
+	Type DestinationNewResponseType `json:"type" api:"required"`
+	// Organization folder this destination is filed in, or `null` when unassigned.
+	// Filter the list by it with `folder`.
+	FolderID           string                                        `json:"folderId" api:"nullable"`
 	HashingSalt        string                                        `json:"hashingSalt" api:"nullable"`
 	LimitedToSourceIDs []string                                      `json:"limitedToSourceIds" api:"nullable"`
 	Name               string                                        `json:"name" api:"nullable"`
@@ -460,6 +467,7 @@ type DestinationNewResponse struct {
 		CreatedAt          respjson.Field
 		Status             respjson.Field
 		Type               respjson.Field
+		FolderID           respjson.Field
 		HashingSalt        respjson.Field
 		LimitedToSourceIDs respjson.Field
 		Name               respjson.Field
@@ -686,7 +694,10 @@ type DestinationGetResponse struct {
 	// "Taboola", "Tatari", "TatariCAPI", "TheTradeDesk", "TikTok", "Trybe",
 	// "UniversalAds", "VWO", "Viant", "ViantCAPI", "Vibe", "VibeAudience", "Woopra",
 	// "Workflow", "XAds", "XAdsV2", "YelpCAPI", "Zendesk", "ZohoCRM", "ZoomInfo".
-	Type               DestinationGetResponseType                    `json:"type" api:"required"`
+	Type DestinationGetResponseType `json:"type" api:"required"`
+	// Organization folder this destination is filed in, or `null` when unassigned.
+	// Filter the list by it with `folder`.
+	FolderID           string                                        `json:"folderId" api:"nullable"`
 	HashingSalt        string                                        `json:"hashingSalt" api:"nullable"`
 	LimitedToSourceIDs []string                                      `json:"limitedToSourceIds" api:"nullable"`
 	Name               string                                        `json:"name" api:"nullable"`
@@ -698,6 +709,7 @@ type DestinationGetResponse struct {
 		CreatedAt          respjson.Field
 		Status             respjson.Field
 		Type               respjson.Field
+		FolderID           respjson.Field
 		HashingSalt        respjson.Field
 		LimitedToSourceIDs respjson.Field
 		Name               respjson.Field
@@ -924,7 +936,10 @@ type DestinationUpdateResponse struct {
 	// "Taboola", "Tatari", "TatariCAPI", "TheTradeDesk", "TikTok", "Trybe",
 	// "UniversalAds", "VWO", "Viant", "ViantCAPI", "Vibe", "VibeAudience", "Woopra",
 	// "Workflow", "XAds", "XAdsV2", "YelpCAPI", "Zendesk", "ZohoCRM", "ZoomInfo".
-	Type               DestinationUpdateResponseType                    `json:"type" api:"required"`
+	Type DestinationUpdateResponseType `json:"type" api:"required"`
+	// Organization folder this destination is filed in, or `null` when unassigned.
+	// Filter the list by it with `folder`.
+	FolderID           string                                           `json:"folderId" api:"nullable"`
 	HashingSalt        string                                           `json:"hashingSalt" api:"nullable"`
 	LimitedToSourceIDs []string                                         `json:"limitedToSourceIds" api:"nullable"`
 	Name               string                                           `json:"name" api:"nullable"`
@@ -936,6 +951,7 @@ type DestinationUpdateResponse struct {
 		CreatedAt          respjson.Field
 		Status             respjson.Field
 		Type               respjson.Field
+		FolderID           respjson.Field
 		HashingSalt        respjson.Field
 		LimitedToSourceIDs respjson.Field
 		Name               respjson.Field
@@ -1162,7 +1178,10 @@ type DestinationCloneResponse struct {
 	// "Taboola", "Tatari", "TatariCAPI", "TheTradeDesk", "TikTok", "Trybe",
 	// "UniversalAds", "VWO", "Viant", "ViantCAPI", "Vibe", "VibeAudience", "Woopra",
 	// "Workflow", "XAds", "XAdsV2", "YelpCAPI", "Zendesk", "ZohoCRM", "ZoomInfo".
-	Type               DestinationCloneResponseType                    `json:"type" api:"required"`
+	Type DestinationCloneResponseType `json:"type" api:"required"`
+	// Organization folder this destination is filed in, or `null` when unassigned.
+	// Filter the list by it with `folder`.
+	FolderID           string                                          `json:"folderId" api:"nullable"`
 	HashingSalt        string                                          `json:"hashingSalt" api:"nullable"`
 	LimitedToSourceIDs []string                                        `json:"limitedToSourceIds" api:"nullable"`
 	Name               string                                          `json:"name" api:"nullable"`
@@ -1174,6 +1193,7 @@ type DestinationCloneResponse struct {
 		CreatedAt          respjson.Field
 		Status             respjson.Field
 		Type               respjson.Field
+		FolderID           respjson.Field
 		HashingSalt        respjson.Field
 		LimitedToSourceIDs respjson.Field
 		Name               respjson.Field
@@ -1760,6 +1780,13 @@ type DestinationListParams struct {
 	// Opaque pagination cursor from pagination.nextCursor in the previous response. Do
 	// not decode or modify it. Malformed cursors return 400 Bad Request.
 	Cursor param.Opt[string] `query:"cursor,omitzero" json:"-"`
+	// Optional case-insensitive text search matched against destination name, type,
+	// ID, and non-secret identifiers such as a pixel ID.
+	Search param.Opt[string] `query:"search,omitzero" json:"-"`
+	// Optional folder filter: a folder ID lists only the destinations in that folder,
+	// and `__unassigned` lists the destinations in no folder. Empty values apply no
+	// filter.
+	Folder DestinationListParamsFolder `query:"folder,omitzero" json:"-"`
 	// Filter destinations by status.
 	//
 	// Any of "Disabled", "Enabled".
@@ -1798,6 +1825,16 @@ func (r DestinationListParams) URLQuery() (v url.Values, err error) {
 		NestedFormat: apiquery.NestedQueryFormatBrackets,
 	})
 }
+
+// Optional folder filter: a folder ID lists only the destinations in that folder,
+// and `__unassigned` lists the destinations in no folder. Empty values apply no
+// filter.
+type DestinationListParamsFolder string
+
+const (
+	DestinationListParamsFolder_Unassigned DestinationListParamsFolder = "__unassigned"
+	DestinationListParamsFolderEmpty       DestinationListParamsFolder = ""
+)
 
 // Filter destinations by status.
 type DestinationListParamsStatus string
