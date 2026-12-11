@@ -3477,7 +3477,7 @@ type InsightCapabilitiesResponse struct {
 	SupportsComparisons bool `json:"supportsComparisons" api:"required"`
 	// Any of true.
 	SupportsMetricFilter bool `json:"supportsMetricFilter" api:"required"`
-	// Any of false.
+	// Any of true.
 	SupportsNonUtcTimeZones bool `json:"supportsNonUtcTimeZones" api:"required"`
 	// Any of true.
 	SupportsNumericProperty bool `json:"supportsNumericProperty" api:"required"`
