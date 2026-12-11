@@ -9297,11 +9297,10 @@ type VersionStatusResponse struct {
 	ID string `json:"id" api:"required"`
 	// Echo of the requested collection.
 	//
-	// Any of "allowedEvents", "consentSettings", "dataGovernanceEvents",
-	// "dataGovernanceRules", "destinations", "experimentSettings",
-	// "externalAllowedEventData", "globalDispatchCenters", "mappings",
-	// "replaySettings", "sources", "tagManagerTags", "tagManagerTriggers",
-	// "tagManagerVariables", "tagManagers".
+	// Any of "destinations", "sources", "allowedEvents", "externalAllowedEventData",
+	// "mappings", "consentSettings", "globalDispatchCenters", "replaySettings",
+	// "tagManagers", "tagManagerTags", "tagManagerTriggers", "tagManagerVariables",
+	// "dataGovernanceRules", "dataGovernanceEvents", "experimentSettings".
 	Collection VersionStatusResponseCollection `json:"collection" api:"required"`
 	// How the entity differs from the latest published version: `added` exists only in
 	// the draft, `modified` exists in both with unpublished edits, `removed` exists
@@ -9332,21 +9331,21 @@ func (r *VersionStatusResponse) UnmarshalJSON(data []byte) error {
 type VersionStatusResponseCollection string
 
 const (
-	VersionStatusResponseCollectionAllowedEvents            VersionStatusResponseCollection = "allowedEvents"
-	VersionStatusResponseCollectionConsentSettings          VersionStatusResponseCollection = "consentSettings"
-	VersionStatusResponseCollectionDataGovernanceEvents     VersionStatusResponseCollection = "dataGovernanceEvents"
-	VersionStatusResponseCollectionDataGovernanceRules      VersionStatusResponseCollection = "dataGovernanceRules"
 	VersionStatusResponseCollectionDestinations             VersionStatusResponseCollection = "destinations"
-	VersionStatusResponseCollectionExperimentSettings       VersionStatusResponseCollection = "experimentSettings"
-	VersionStatusResponseCollectionExternalAllowedEventData VersionStatusResponseCollection = "externalAllowedEventData"
-	VersionStatusResponseCollectionGlobalDispatchCenters    VersionStatusResponseCollection = "globalDispatchCenters"
-	VersionStatusResponseCollectionMappings                 VersionStatusResponseCollection = "mappings"
-	VersionStatusResponseCollectionReplaySettings           VersionStatusResponseCollection = "replaySettings"
 	VersionStatusResponseCollectionSources                  VersionStatusResponseCollection = "sources"
+	VersionStatusResponseCollectionAllowedEvents            VersionStatusResponseCollection = "allowedEvents"
+	VersionStatusResponseCollectionExternalAllowedEventData VersionStatusResponseCollection = "externalAllowedEventData"
+	VersionStatusResponseCollectionMappings                 VersionStatusResponseCollection = "mappings"
+	VersionStatusResponseCollectionConsentSettings          VersionStatusResponseCollection = "consentSettings"
+	VersionStatusResponseCollectionGlobalDispatchCenters    VersionStatusResponseCollection = "globalDispatchCenters"
+	VersionStatusResponseCollectionReplaySettings           VersionStatusResponseCollection = "replaySettings"
+	VersionStatusResponseCollectionTagManagers              VersionStatusResponseCollection = "tagManagers"
 	VersionStatusResponseCollectionTagManagerTags           VersionStatusResponseCollection = "tagManagerTags"
 	VersionStatusResponseCollectionTagManagerTriggers       VersionStatusResponseCollection = "tagManagerTriggers"
 	VersionStatusResponseCollectionTagManagerVariables      VersionStatusResponseCollection = "tagManagerVariables"
-	VersionStatusResponseCollectionTagManagers              VersionStatusResponseCollection = "tagManagers"
+	VersionStatusResponseCollectionDataGovernanceRules      VersionStatusResponseCollection = "dataGovernanceRules"
+	VersionStatusResponseCollectionDataGovernanceEvents     VersionStatusResponseCollection = "dataGovernanceEvents"
+	VersionStatusResponseCollectionExperimentSettings       VersionStatusResponseCollection = "experimentSettings"
 )
 
 // How the entity differs from the latest published version: `added` exists only in
@@ -9608,11 +9607,10 @@ type VersionStatusParams struct {
 	// not supported — draft experiments never snapshot into a version — but
 	// `experimentSettings` is.
 	//
-	// Any of "allowedEvents", "consentSettings", "dataGovernanceEvents",
-	// "dataGovernanceRules", "destinations", "experimentSettings",
-	// "externalAllowedEventData", "globalDispatchCenters", "mappings",
-	// "replaySettings", "sources", "tagManagerTags", "tagManagerTriggers",
-	// "tagManagerVariables", "tagManagers".
+	// Any of "destinations", "sources", "allowedEvents", "externalAllowedEventData",
+	// "mappings", "consentSettings", "globalDispatchCenters", "replaySettings",
+	// "tagManagers", "tagManagerTags", "tagManagerTriggers", "tagManagerVariables",
+	// "dataGovernanceRules", "dataGovernanceEvents", "experimentSettings".
 	Collection VersionStatusParamsCollection `query:"collection,omitzero" api:"required" json:"-"`
 	// Id of the entity to check. Most collections use UUIDs; `allowedEvents`,
 	// `externalAllowedEventData`, `mappings`, `consentSettings`,
@@ -9641,21 +9639,21 @@ const (
 type VersionStatusParamsCollection string
 
 const (
-	VersionStatusParamsCollectionAllowedEvents            VersionStatusParamsCollection = "allowedEvents"
-	VersionStatusParamsCollectionConsentSettings          VersionStatusParamsCollection = "consentSettings"
-	VersionStatusParamsCollectionDataGovernanceEvents     VersionStatusParamsCollection = "dataGovernanceEvents"
-	VersionStatusParamsCollectionDataGovernanceRules      VersionStatusParamsCollection = "dataGovernanceRules"
 	VersionStatusParamsCollectionDestinations             VersionStatusParamsCollection = "destinations"
-	VersionStatusParamsCollectionExperimentSettings       VersionStatusParamsCollection = "experimentSettings"
-	VersionStatusParamsCollectionExternalAllowedEventData VersionStatusParamsCollection = "externalAllowedEventData"
-	VersionStatusParamsCollectionGlobalDispatchCenters    VersionStatusParamsCollection = "globalDispatchCenters"
-	VersionStatusParamsCollectionMappings                 VersionStatusParamsCollection = "mappings"
-	VersionStatusParamsCollectionReplaySettings           VersionStatusParamsCollection = "replaySettings"
 	VersionStatusParamsCollectionSources                  VersionStatusParamsCollection = "sources"
+	VersionStatusParamsCollectionAllowedEvents            VersionStatusParamsCollection = "allowedEvents"
+	VersionStatusParamsCollectionExternalAllowedEventData VersionStatusParamsCollection = "externalAllowedEventData"
+	VersionStatusParamsCollectionMappings                 VersionStatusParamsCollection = "mappings"
+	VersionStatusParamsCollectionConsentSettings          VersionStatusParamsCollection = "consentSettings"
+	VersionStatusParamsCollectionGlobalDispatchCenters    VersionStatusParamsCollection = "globalDispatchCenters"
+	VersionStatusParamsCollectionReplaySettings           VersionStatusParamsCollection = "replaySettings"
+	VersionStatusParamsCollectionTagManagers              VersionStatusParamsCollection = "tagManagers"
 	VersionStatusParamsCollectionTagManagerTags           VersionStatusParamsCollection = "tagManagerTags"
 	VersionStatusParamsCollectionTagManagerTriggers       VersionStatusParamsCollection = "tagManagerTriggers"
 	VersionStatusParamsCollectionTagManagerVariables      VersionStatusParamsCollection = "tagManagerVariables"
-	VersionStatusParamsCollectionTagManagers              VersionStatusParamsCollection = "tagManagers"
+	VersionStatusParamsCollectionDataGovernanceRules      VersionStatusParamsCollection = "dataGovernanceRules"
+	VersionStatusParamsCollectionDataGovernanceEvents     VersionStatusParamsCollection = "dataGovernanceEvents"
+	VersionStatusParamsCollectionExperimentSettings       VersionStatusParamsCollection = "experimentSettings"
 )
 
 type VersionRevertParams struct {

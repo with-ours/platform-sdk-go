@@ -223,7 +223,7 @@ func TestVersionStatus(t *testing.T) {
 		context.TODO(),
 		oursprivacy.VersionStatusParamsIDDraft,
 		oursprivacy.VersionStatusParams{
-			Collection: oursprivacy.VersionStatusParamsCollectionAllowedEvents,
+			Collection: oursprivacy.VersionStatusParamsCollectionDestinations,
 			EntityID:   "x",
 		},
 	)
