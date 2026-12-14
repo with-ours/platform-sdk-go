@@ -26,12 +26,13 @@ func TestExperimentListWithOptionalParams(t *testing.T) {
 		option.WithAPIKey("My API Key"),
 	)
 	_, err := client.Experiments.List(context.TODO(), oursprivacy.ExperimentListParams{
-		Cursor: oursprivacy.String("cursor"),
-		Folder: oursprivacy.ExperimentListParamsFolder_Unassigned,
-		Limit:  oursprivacy.Int(25),
-		Search: oursprivacy.String("pricing hero"),
-		Status: oursprivacy.ExperimentListParamsStatusCompleted,
-		Type:   oursprivacy.ExperimentListParamsTypeAb,
+		Archived: oursprivacy.Bool(true),
+		Cursor:   oursprivacy.String("cursor"),
+		Folder:   oursprivacy.ExperimentListParamsFolder_Unassigned,
+		Limit:    oursprivacy.Int(25),
+		Search:   oursprivacy.String("pricing hero"),
+		Status:   oursprivacy.ExperimentListParamsStatusCompleted,
+		Type:     oursprivacy.ExperimentListParamsTypeAb,
 	})
 	if err != nil {
 		var apierr *oursprivacy.Error
@@ -349,6 +350,50 @@ func TestExperimentStartWithOptionalParams(t *testing.T) {
 			PublishAfterStart: oursprivacy.Bool(true),
 		},
 	)
+	if err != nil {
+		var apierr *oursprivacy.Error
+		if errors.As(err, &apierr) {
+			t.Log(string(apierr.DumpRequest(true)))
+		}
+		t.Fatalf("err should be nil: %s", err.Error())
+	}
+}
+
+func TestExperimentArchive(t *testing.T) {
+	baseURL := "http://localhost:4010"
+	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
+		baseURL = envURL
+	}
+	if !testutil.CheckTestServer(t, baseURL) {
+		return
+	}
+	client := oursprivacy.NewClient(
+		option.WithBaseURL(baseURL),
+		option.WithAPIKey("My API Key"),
+	)
+	_, err := client.Experiments.Archive(context.TODO(), "id")
+	if err != nil {
+		var apierr *oursprivacy.Error
+		if errors.As(err, &apierr) {
+			t.Log(string(apierr.DumpRequest(true)))
+		}
+		t.Fatalf("err should be nil: %s", err.Error())
+	}
+}
+
+func TestExperimentUnarchive(t *testing.T) {
+	baseURL := "http://localhost:4010"
+	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
+		baseURL = envURL
+	}
+	if !testutil.CheckTestServer(t, baseURL) {
+		return
+	}
+	client := oursprivacy.NewClient(
+		option.WithBaseURL(baseURL),
+		option.WithAPIKey("My API Key"),
+	)
+	_, err := client.Experiments.Unarchive(context.TODO(), "id")
 	if err != nil {
 		var apierr *oursprivacy.Error
 		if errors.As(err, &apierr) {
