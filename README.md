@@ -90,7 +90,11 @@ func main() {
 	client := oursprivacy.NewClient(
 		option.WithAPIKey(os.Getenv("OURS_PRIVACY_API_KEY")), // This is the default and can be omitted
 	)
-	response, err := client.Sources.Tokens(context.TODO(), "YOUR_SOURCE_ID")
+	response, err := client.Sources.Tokens(
+		context.TODO(),
+		"YOUR_SOURCE_ID",
+		oursprivacy.SourceTokensParams{},
+	)
 	if err != nil {
 		panic(err.Error())
 	}

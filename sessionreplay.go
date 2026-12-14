@@ -58,6 +58,7 @@ func (r *SessionReplayService) Overview(ctx context.Context, query SessionReplay
 }
 
 type SessionReplayListResponse struct {
+	// Recorded sessions, newest first.
 	Items      []SessionReplayListResponseItem     `json:"items" api:"required"`
 	Pagination SessionReplayListResponsePagination `json:"pagination" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -122,8 +123,10 @@ func (r *SessionReplayListResponsePagination) UnmarshalJSON(data []byte) error {
 }
 
 type SessionReplayOverviewResponse struct {
-	Timeseries   []SessionReplayOverviewResponseTimesery `json:"timeseries" api:"required"`
-	TotalReplays int64                                   `json:"totalReplays" api:"required"`
+	// Recorded sessions per day. Days with no recordings are omitted.
+	Timeseries []SessionReplayOverviewResponseTimesery `json:"timeseries" api:"required"`
+	// Distinct recorded sessions in the window, summed across days.
+	TotalReplays int64 `json:"totalReplays" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Timeseries   respjson.Field
@@ -158,29 +161,43 @@ func (r *SessionReplayOverviewResponseTimesery) UnmarshalJSON(data []byte) error
 }
 
 type SessionReplayListParams struct {
-	// Inclusive lower bound of the replay window as `YYYY-MM-DD`.
+	// Inclusive lower bound of the replay window as a UTC calendar day in `YYYY-MM-DD`
+	// format. The window must be 60 days or fewer.
 	From time.Time `query:"from" api:"required" format:"date" json:"-"`
-	// Inclusive upper bound of the replay window as `YYYY-MM-DD`.
+	// Inclusive upper bound of the replay window as a UTC calendar day in `YYYY-MM-DD`
+	// format. The window must be 60 days or fewer.
 	To time.Time `query:"to" api:"required" format:"date" json:"-"`
 	// Opaque pagination cursor from pagination.nextCursor in the previous response. Do
 	// not decode or modify it. Malformed cursors return 400 Bad Request.
-	Cursor    param.Opt[string] `query:"cursor,omitzero" json:"-"`
+	Cursor param.Opt[string] `query:"cursor,omitzero" json:"-"`
+	// Keep sessions in which this event fired, such as `form_submit`.
 	EventName param.Opt[string] `query:"eventName,omitzero" json:"-"`
-	// JSON-encoded versioned analytics filter. Uses the shared analytics catalog
-	// property IDs and operators, including event, session, and custom properties.
+	// JSON-encoded versioned analytics filter in an HTTP query string, or an object in
+	// MCP. Uses the shared analytics catalog property IDs and operators, including
+	// event, session, and custom properties.
 	Filter param.Opt[string] `query:"filter,omitzero" json:"-"`
-	// Maximum replay sessions to return. Defaults to the report default.
-	Limit    param.Opt[int64]  `query:"limit,omitzero" json:"-"`
+	// Maximum sessions to return, from 1 to 100. Defaults to 25.
+	Limit param.Opt[int64] `query:"limit,omitzero" json:"-"`
+	// Keep sessions that viewed this page path, such as `/pricing`.
 	Pathname param.Opt[string] `query:"pathname,omitzero" json:"-"`
-	// Optional JSON-encoded session ID array. Maximum 100 session IDs.
-	SessionIDs  param.Opt[string] `query:"sessionIds,omitzero" json:"-"`
+	// Return only these sessions: a JSON-encoded array in an HTTP query string, or an
+	// array in MCP. Maximum 100 session IDs. With this filter, `from` and `to` may be
+	// up to 362 days apart instead of 60.
+	SessionIDs param.Opt[string] `query:"sessionIds,omitzero" json:"-"`
+	// Keep sessions whose UTM campaign matches this value exactly.
 	UtmCampaign param.Opt[string] `query:"utmCampaign,omitzero" json:"-"`
-	UtmContent  param.Opt[string] `query:"utmContent,omitzero" json:"-"`
-	UtmMedium   param.Opt[string] `query:"utmMedium,omitzero" json:"-"`
-	UtmName     param.Opt[string] `query:"utmName,omitzero" json:"-"`
-	UtmSource   param.Opt[string] `query:"utmSource,omitzero" json:"-"`
-	UtmTerm     param.Opt[string] `query:"utmTerm,omitzero" json:"-"`
-	VisitorID   param.Opt[string] `query:"visitorId,omitzero" json:"-"`
+	// Keep sessions whose UTM content matches this value exactly.
+	UtmContent param.Opt[string] `query:"utmContent,omitzero" json:"-"`
+	// Keep sessions whose UTM medium matches this value exactly.
+	UtmMedium param.Opt[string] `query:"utmMedium,omitzero" json:"-"`
+	// Keep sessions whose UTM name matches this value exactly.
+	UtmName param.Opt[string] `query:"utmName,omitzero" json:"-"`
+	// Keep sessions whose UTM source matches this value exactly.
+	UtmSource param.Opt[string] `query:"utmSource,omitzero" json:"-"`
+	// Keep sessions whose UTM term matches this value exactly.
+	UtmTerm param.Opt[string] `query:"utmTerm,omitzero" json:"-"`
+	// Keep only one visitor's sessions. Use a `visitorId` from a list row or profile.
+	VisitorID param.Opt[string] `query:"visitorId,omitzero" json:"-"`
 	paramObj
 }
 
@@ -194,9 +211,11 @@ func (r SessionReplayListParams) URLQuery() (v url.Values, err error) {
 }
 
 type SessionReplayOverviewParams struct {
-	// Inclusive lower bound of the replay window as `YYYY-MM-DD`.
+	// Inclusive lower bound of the replay window as a UTC calendar day in `YYYY-MM-DD`
+	// format. The window must be 60 days or fewer.
 	From time.Time `query:"from" api:"required" format:"date" json:"-"`
-	// Inclusive upper bound of the replay window as `YYYY-MM-DD`.
+	// Inclusive upper bound of the replay window as a UTC calendar day in `YYYY-MM-DD`
+	// format. The window must be 60 days or fewer.
 	To time.Time `query:"to" api:"required" format:"date" json:"-"`
 	paramObj
 }

@@ -186,6 +186,45 @@ func (r *ExperimentService) Start(ctx context.Context, id string, body Experimen
 	return res, err
 }
 
+// Archive an experiment that serves nothing: a draft, a paused test, or a
+// completed test with no live rollout. It leaves the default list (list with
+// `archived=true` to see it) and cannot start, resume, or roll out until
+// unarchived. Archiving never publishes. Archiving an archived experiment returns
+// it unchanged. Returns 409 for a running experiment or a live rollout. Requires
+// API-key scope or current OAuth user permission: experiment:update
+func (r *ExperimentService) Archive(ctx context.Context, id string, opts ...option.RequestOption) (res *ExperimentArchiveResponse, err error) {
+	opts = slices.Concat(r.Options, opts)
+	if id == "" {
+		err = errors.New("missing required id parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("rest/v1/experiments/%s/archive", url.PathEscape(id))
+	err = requestconfig.CheckPathSegments(path)
+	if err != nil {
+		return nil, err
+	}
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, nil, &res, opts...)
+	return res, err
+}
+
+// Return an archived experiment to the list with its status unchanged. Unarchiving
+// an unarchived experiment returns it unchanged. Requires API-key scope or current
+// OAuth user permission: experiment:update
+func (r *ExperimentService) Unarchive(ctx context.Context, id string, opts ...option.RequestOption) (res *ExperimentUnarchiveResponse, err error) {
+	opts = slices.Concat(r.Options, opts)
+	if id == "" {
+		err = errors.New("missing required id parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("rest/v1/experiments/%s/unarchive", url.PathEscape(id))
+	err = requestconfig.CheckPathSegments(path)
+	if err != nil {
+		return nil, err
+	}
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, nil, &res, opts...)
+	return res, err
+}
+
 // Stop an experiment. The request body is optional — send `{}` to stop without
 // recording a winner. Optionally pass `winnerVariantId` to record the winner
 // (reporting only) and/or `rolloutVariantId` to keep that variant serving to all
@@ -425,6 +464,10 @@ type ExperimentListResponse struct {
 	AnalysisMetricSnapshot ExperimentListResponseAnalysisMetricSnapshot `json:"analysisMetricSnapshot" api:"nullable"`
 	// ISO-8601 timestamp when the analysis plan was locked at experiment start.
 	AnalysisStartedAt string `json:"analysisStartedAt" api:"nullable"`
+	// ISO-8601 timestamp when the experiment was archived. Archived experiments are
+	// left out of the list unless `archived=true`, and cannot start, resume, or roll
+	// out until unarchived.
+	ArchivedAt string `json:"archivedAt" api:"nullable"`
 	// Optional human-readable hypothesis or summary. In GraphQL this is backed by the
 	// experiment hypothesis field.
 	Description string `json:"description" api:"nullable"`
@@ -474,6 +517,7 @@ type ExperimentListResponse struct {
 		AnalysisConfig         respjson.Field
 		AnalysisMetricSnapshot respjson.Field
 		AnalysisStartedAt      respjson.Field
+		ArchivedAt             respjson.Field
 		Description            respjson.Field
 		FolderID               respjson.Field
 		IncludeQueryString     respjson.Field
@@ -3295,6 +3339,10 @@ type ExperimentNewResponse struct {
 	AnalysisMetricSnapshot ExperimentNewResponseAnalysisMetricSnapshot `json:"analysisMetricSnapshot" api:"nullable"`
 	// ISO-8601 timestamp when the analysis plan was locked at experiment start.
 	AnalysisStartedAt string `json:"analysisStartedAt" api:"nullable"`
+	// ISO-8601 timestamp when the experiment was archived. Archived experiments are
+	// left out of the list unless `archived=true`, and cannot start, resume, or roll
+	// out until unarchived.
+	ArchivedAt string `json:"archivedAt" api:"nullable"`
 	// Optional human-readable hypothesis or summary. In GraphQL this is backed by the
 	// experiment hypothesis field.
 	Description string `json:"description" api:"nullable"`
@@ -3344,6 +3392,7 @@ type ExperimentNewResponse struct {
 		AnalysisConfig         respjson.Field
 		AnalysisMetricSnapshot respjson.Field
 		AnalysisStartedAt      respjson.Field
+		ArchivedAt             respjson.Field
 		Description            respjson.Field
 		FolderID               respjson.Field
 		IncludeQueryString     respjson.Field
@@ -6165,6 +6214,10 @@ type ExperimentGetResponse struct {
 	AnalysisMetricSnapshot ExperimentGetResponseAnalysisMetricSnapshot `json:"analysisMetricSnapshot" api:"nullable"`
 	// ISO-8601 timestamp when the analysis plan was locked at experiment start.
 	AnalysisStartedAt string `json:"analysisStartedAt" api:"nullable"`
+	// ISO-8601 timestamp when the experiment was archived. Archived experiments are
+	// left out of the list unless `archived=true`, and cannot start, resume, or roll
+	// out until unarchived.
+	ArchivedAt string `json:"archivedAt" api:"nullable"`
 	// Optional human-readable hypothesis or summary. In GraphQL this is backed by the
 	// experiment hypothesis field.
 	Description string `json:"description" api:"nullable"`
@@ -6214,6 +6267,7 @@ type ExperimentGetResponse struct {
 		AnalysisConfig         respjson.Field
 		AnalysisMetricSnapshot respjson.Field
 		AnalysisStartedAt      respjson.Field
+		ArchivedAt             respjson.Field
 		Description            respjson.Field
 		FolderID               respjson.Field
 		IncludeQueryString     respjson.Field
@@ -9035,6 +9089,10 @@ type ExperimentUpdateResponse struct {
 	AnalysisMetricSnapshot ExperimentUpdateResponseAnalysisMetricSnapshot `json:"analysisMetricSnapshot" api:"nullable"`
 	// ISO-8601 timestamp when the analysis plan was locked at experiment start.
 	AnalysisStartedAt string `json:"analysisStartedAt" api:"nullable"`
+	// ISO-8601 timestamp when the experiment was archived. Archived experiments are
+	// left out of the list unless `archived=true`, and cannot start, resume, or roll
+	// out until unarchived.
+	ArchivedAt string `json:"archivedAt" api:"nullable"`
 	// Optional human-readable hypothesis or summary. In GraphQL this is backed by the
 	// experiment hypothesis field.
 	Description string `json:"description" api:"nullable"`
@@ -9084,6 +9142,7 @@ type ExperimentUpdateResponse struct {
 		AnalysisConfig         respjson.Field
 		AnalysisMetricSnapshot respjson.Field
 		AnalysisStartedAt      respjson.Field
+		ArchivedAt             respjson.Field
 		Description            respjson.Field
 		FolderID               respjson.Field
 		IncludeQueryString     respjson.Field
@@ -11909,6 +11968,10 @@ type ExperimentDuplicateResponse struct {
 	AnalysisMetricSnapshot ExperimentDuplicateResponseAnalysisMetricSnapshot `json:"analysisMetricSnapshot" api:"nullable"`
 	// ISO-8601 timestamp when the analysis plan was locked at experiment start.
 	AnalysisStartedAt string `json:"analysisStartedAt" api:"nullable"`
+	// ISO-8601 timestamp when the experiment was archived. Archived experiments are
+	// left out of the list unless `archived=true`, and cannot start, resume, or roll
+	// out until unarchived.
+	ArchivedAt string `json:"archivedAt" api:"nullable"`
 	// Optional human-readable hypothesis or summary. In GraphQL this is backed by the
 	// experiment hypothesis field.
 	Description string `json:"description" api:"nullable"`
@@ -11958,6 +12021,7 @@ type ExperimentDuplicateResponse struct {
 		AnalysisConfig         respjson.Field
 		AnalysisMetricSnapshot respjson.Field
 		AnalysisStartedAt      respjson.Field
+		ArchivedAt             respjson.Field
 		Description            respjson.Field
 		FolderID               respjson.Field
 		IncludeQueryString     respjson.Field
@@ -14807,6 +14871,10 @@ type ExperimentStartResponseExperiment struct {
 	AnalysisMetricSnapshot ExperimentStartResponseExperimentAnalysisMetricSnapshot `json:"analysisMetricSnapshot" api:"nullable"`
 	// ISO-8601 timestamp when the analysis plan was locked at experiment start.
 	AnalysisStartedAt string `json:"analysisStartedAt" api:"nullable"`
+	// ISO-8601 timestamp when the experiment was archived. Archived experiments are
+	// left out of the list unless `archived=true`, and cannot start, resume, or roll
+	// out until unarchived.
+	ArchivedAt string `json:"archivedAt" api:"nullable"`
 	// Optional human-readable hypothesis or summary. In GraphQL this is backed by the
 	// experiment hypothesis field.
 	Description string `json:"description" api:"nullable"`
@@ -14855,6 +14923,7 @@ type ExperimentStartResponseExperiment struct {
 		AnalysisConfig         respjson.Field
 		AnalysisMetricSnapshot respjson.Field
 		AnalysisStartedAt      respjson.Field
+		ArchivedAt             respjson.Field
 		Description            respjson.Field
 		FolderID               respjson.Field
 		IncludeQueryString     respjson.Field
@@ -17517,6 +17586,5770 @@ const (
 	ExperimentStartResponsePublishStatusPublished      ExperimentStartResponsePublishStatus = "published"
 )
 
+type ExperimentArchiveResponse struct {
+	// Unique identifier for the experiment.
+	ID string `json:"id" api:"required"`
+	// ISO-8601 timestamp when the experiment was created.
+	CreatedAt string `json:"createdAt" api:"required"`
+	// Stable code-facing key for the experiment. Use this with the headless SDK
+	// `getExperimentByKey()` API instead of hard-coding opaque experiment IDs into
+	// application code.
+	Key string `json:"key" api:"required"`
+	// Short, human-readable experiment name.
+	Name string `json:"name" api:"required"`
+	// Lifecycle state. `draft` is editable, `running` is active, `paused` is
+	// temporarily inactive, and `completed` is permanently stopped.
+	//
+	// Any of "completed", "draft", "paused", "running".
+	Status ExperimentArchiveResponseStatus `json:"status" api:"required"`
+	// Percent of eligible traffic assigned into the experiment. Use 0 to fully disable
+	// enrollment without deleting the experiment.
+	TrafficAllocation int64 `json:"trafficAllocation" api:"required"`
+	// All persisted variants for this experiment, including the control variant. A
+	// non-personalization experiment needs at least two variants before it can be
+	// started. Reading variants is gated by the `experiment:find` permission: a key
+	// holding the `experiment:find` scope always receives them, and a key created by
+	// an org admin/member receives them too (that role satisfies the check). A key
+	// that holds neither the scope nor a qualifying creator role receives an empty
+	// array here.
+	Variants []ExperimentArchiveResponseVariant `json:"variants" api:"required"`
+	// Normalized statistical analysis plan. Missing legacy rows resolve to Bayesian
+	// analysis in GraphQL.
+	AnalysisConfig ExperimentArchiveResponseAnalysisConfig `json:"analysisConfig" api:"nullable"`
+	// Primary metric definition frozen with the analysis plan at start time.
+	AnalysisMetricSnapshot ExperimentArchiveResponseAnalysisMetricSnapshot `json:"analysisMetricSnapshot" api:"nullable"`
+	// ISO-8601 timestamp when the analysis plan was locked at experiment start.
+	AnalysisStartedAt string `json:"analysisStartedAt" api:"nullable"`
+	// ISO-8601 timestamp when the experiment was archived. Archived experiments are
+	// left out of the list unless `archived=true`, and cannot start, resume, or roll
+	// out until unarchived.
+	ArchivedAt string `json:"archivedAt" api:"nullable"`
+	// Optional human-readable hypothesis or summary. In GraphQL this is backed by the
+	// experiment hypothesis field.
+	Description string `json:"description" api:"nullable"`
+	// Organization folder this experiment is filed in, or `null` when unassigned.
+	// Filter the list by it with `folder`.
+	FolderID string `json:"folderId" api:"nullable"`
+	// For redirect variants, whether the original page query string should be
+	// forwarded onto the redirect URL.
+	IncludeQueryString bool `json:"includeQueryString" api:"nullable"`
+	// Configured success metrics. The read shape mirrors the write shape — `metrics`
+	// from a GET response can be PATCHed back without modification.
+	Metrics ExperimentArchiveResponseMetrics `json:"metrics" api:"nullable"`
+	// Variant currently rolled out to 100% of targeted traffic on a completed
+	// experiment. When set (and not the control), the runtime keeps serving it to
+	// every matching visitor — a winning redirect becomes an ongoing redirect.
+	// Independent of `winnerVariantId`. Set via `POST /experiments/{id}/rollout`;
+	// cleared via `POST /experiments/{id}/end-rollout`.
+	RolloutVariantID string `json:"rolloutVariantId" api:"nullable"`
+	// ISO-8601 timestamp when the experiment most recently entered a running state.
+	StartedAt string `json:"startedAt" api:"nullable"`
+	// ISO-8601 timestamp when the experiment was completed, if it has been stopped.
+	StoppedAt string `json:"stoppedAt" api:"nullable"`
+	// Eligibility rules: URL-pattern globs, query-param conditions, visitor status,
+	// and runtime visitor-context or accumulated-property rules. Same shape as the
+	// create/patch input.
+	TargetingRules ExperimentArchiveResponseTargetingRules `json:"targetingRules" api:"nullable"`
+	// Experiment mode. `ab` and `multivariate` use traffic allocation and results;
+	// `personalization` is always-on targeting.
+	//
+	// Any of "ab", "multivariate", "personalization".
+	Type ExperimentArchiveResponseType `json:"type" api:"nullable"`
+	// ISO-8601 timestamp for the last persisted update, if any.
+	UpdatedAt string `json:"updatedAt" api:"nullable"`
+	// Declared winning variant — reporting metadata only. Records which variant won;
+	// does NOT change what visitors are served. Set at stop time or later via
+	// `POST /experiments/{id}/winner`.
+	WinnerVariantID string `json:"winnerVariantId" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID                     respjson.Field
+		CreatedAt              respjson.Field
+		Key                    respjson.Field
+		Name                   respjson.Field
+		Status                 respjson.Field
+		TrafficAllocation      respjson.Field
+		Variants               respjson.Field
+		AnalysisConfig         respjson.Field
+		AnalysisMetricSnapshot respjson.Field
+		AnalysisStartedAt      respjson.Field
+		ArchivedAt             respjson.Field
+		Description            respjson.Field
+		FolderID               respjson.Field
+		IncludeQueryString     respjson.Field
+		Metrics                respjson.Field
+		RolloutVariantID       respjson.Field
+		StartedAt              respjson.Field
+		StoppedAt              respjson.Field
+		TargetingRules         respjson.Field
+		Type                   respjson.Field
+		UpdatedAt              respjson.Field
+		WinnerVariantID        respjson.Field
+		ExtraFields            map[string]respjson.Field
+		raw                    string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponse) RawJSON() string { return r.JSON.raw }
+func (r *ExperimentArchiveResponse) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Lifecycle state. `draft` is editable, `running` is active, `paused` is
+// temporarily inactive, and `completed` is permanently stopped.
+type ExperimentArchiveResponseStatus string
+
+const (
+	ExperimentArchiveResponseStatusCompleted ExperimentArchiveResponseStatus = "completed"
+	ExperimentArchiveResponseStatusDraft     ExperimentArchiveResponseStatus = "draft"
+	ExperimentArchiveResponseStatusPaused    ExperimentArchiveResponseStatus = "paused"
+	ExperimentArchiveResponseStatusRunning   ExperimentArchiveResponseStatus = "running"
+)
+
+type ExperimentArchiveResponseVariant struct {
+	// Unique identifier for this experiment variant.
+	ID string `json:"id" api:"required"`
+	// Parent experiment ID this variant belongs to.
+	ExperimentID string `json:"experimentId" api:"required"`
+	// Whether this is the baseline control variant.
+	IsControl bool `json:"isControl" api:"required"`
+	// Human-readable variant name shown in the dashboard and results.
+	Name string `json:"name" api:"required"`
+	// Share of the experiment's traffic as a percentage (0–100). Weights across all
+	// variants total 100; the control's weight is the remainder after the treatments.
+	Weight int64 `json:"weight" api:"required"`
+	// Ordered list of declarative DOM mutations applied when this variant is assigned.
+	DomModifications []ExperimentArchiveResponseVariantDomModification `json:"domModifications" api:"nullable"`
+	// Target URL for redirect variants. Use either a site-relative path such as
+	// `/pricing-v2` or an absolute `https://` URL. Cross-origin `http://` URLs are
+	// rejected. Omit for DOM modification variants.
+	RedirectURL string `json:"redirectUrl" api:"nullable"`
+	// How this variant changes the user experience. `dom_modifications` for on-page
+	// changes or `redirect` for redirect tests.
+	//
+	// Any of "dom_modifications", "redirect".
+	VariantType string `json:"variantType" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID               respjson.Field
+		ExperimentID     respjson.Field
+		IsControl        respjson.Field
+		Name             respjson.Field
+		Weight           respjson.Field
+		DomModifications respjson.Field
+		RedirectURL      respjson.Field
+		VariantType      respjson.Field
+		ExtraFields      map[string]respjson.Field
+		raw              string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseVariant) RawJSON() string { return r.JSON.raw }
+func (r *ExperimentArchiveResponseVariant) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseVariantDomModification struct {
+	// Mutation to apply when the selector matches. Use `redirectUrl` instead of DOM
+	// modifications for redirect variants.
+	//
+	// Any of "customCss", "customJs", "insertAfter", "insertBefore", "remove",
+	// "setAttribute", "setHtml", "setImage", "setStyle", "setText".
+	Action string `json:"action" api:"required"`
+	// CSS selector used to find the element to modify on the page at runtime.
+	Selector string `json:"selector" api:"required"`
+	// Canonical action payload. For `setText` / `setHtml` / `customCss` / `customJs` /
+	// `setImage` / `insertBefore` / `insertAfter` this is the literal
+	// text/HTML/CSS/JS/URL. For `setStyle` and `setAttribute` it is a JSON-stringified
+	// `{key: value}` object; the structured `styles` / `attribute` fields carry the
+	// same data.
+	Value string `json:"value" api:"required"`
+	// Populated on read for `setAttribute` modifications, parsed from `value`. May
+	// also be sent instead of a JSON-stringified `value` on write.
+	Attribute ExperimentArchiveResponseVariantDomModificationAttribute `json:"attribute" api:"nullable"`
+	// Populated on read for `setStyle` modifications, parsed from `value`. May also be
+	// sent instead of a JSON-stringified `value` on write.
+	Styles []ExperimentArchiveResponseVariantDomModificationStyle `json:"styles" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Action      respjson.Field
+		Selector    respjson.Field
+		Value       respjson.Field
+		Attribute   respjson.Field
+		Styles      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseVariantDomModification) RawJSON() string { return r.JSON.raw }
+func (r *ExperimentArchiveResponseVariantDomModification) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Populated on read for `setAttribute` modifications, parsed from `value`. May
+// also be sent instead of a JSON-stringified `value` on write.
+type ExperimentArchiveResponseVariantDomModificationAttribute struct {
+	// HTML attribute name.
+	Name string `json:"name" api:"required"`
+	// Attribute value to assign.
+	Value string `json:"value" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Name        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseVariantDomModificationAttribute) RawJSON() string { return r.JSON.raw }
+func (r *ExperimentArchiveResponseVariantDomModificationAttribute) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseVariantDomModificationStyle struct {
+	// CSS property name in camelCase or kebab-case.
+	Property string `json:"property" api:"required"`
+	// CSS value to assign to the property.
+	Value string `json:"value" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Property    respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseVariantDomModificationStyle) RawJSON() string { return r.JSON.raw }
+func (r *ExperimentArchiveResponseVariantDomModificationStyle) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Normalized statistical analysis plan. Missing legacy rows resolve to Bayesian
+// analysis in GraphQL.
+type ExperimentArchiveResponseAnalysisConfig struct {
+	ConfidenceLevel float64 `json:"confidenceLevel" api:"required"`
+	// Any of "BAYESIAN", "FREQUENTIST", "SEQUENTIAL".
+	Method            string                                          `json:"method" api:"required"`
+	Version           int64                                           `json:"version" api:"required"`
+	Boundary          string                                          `json:"boundary" api:"nullable"`
+	Cuped             ExperimentArchiveResponseAnalysisConfigCuped    `json:"cuped" api:"nullable"`
+	OutcomeWindowDays float64                                         `json:"outcomeWindowDays" api:"nullable"`
+	Planning          ExperimentArchiveResponseAnalysisConfigPlanning `json:"planning" api:"nullable"`
+	// Any of "GREATER_THAN_CONTROL", "TWO_SIDED".
+	Sidedness string `json:"sidedness" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ConfidenceLevel   respjson.Field
+		Method            respjson.Field
+		Version           respjson.Field
+		Boundary          respjson.Field
+		Cuped             respjson.Field
+		OutcomeWindowDays respjson.Field
+		Planning          respjson.Field
+		Sidedness         respjson.Field
+		ExtraFields       map[string]respjson.Field
+		raw               string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseAnalysisConfig) RawJSON() string { return r.JSON.raw }
+func (r *ExperimentArchiveResponseAnalysisConfig) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseAnalysisConfigCuped struct {
+	Covariate     string `json:"covariate" api:"required"`
+	Enabled       bool   `json:"enabled" api:"required"`
+	PrePeriodDays int64  `json:"prePeriodDays" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Covariate     respjson.Field
+		Enabled       respjson.Field
+		PrePeriodDays respjson.Field
+		ExtraFields   map[string]respjson.Field
+		raw           string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseAnalysisConfigCuped) RawJSON() string { return r.JSON.raw }
+func (r *ExperimentArchiveResponseAnalysisConfigCuped) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseAnalysisConfigPlanning struct {
+	// Any of "MANUAL_TARGET", "POWER".
+	Mode                    string                                                                   `json:"mode" api:"required"`
+	TargetVisitorsByVariant []ExperimentArchiveResponseAnalysisConfigPlanningTargetVisitorsByVariant `json:"targetVisitorsByVariant" api:"required"`
+	Baseline                float64                                                                  `json:"baseline" api:"nullable"`
+	MinimumDetectableEffect float64                                                                  `json:"minimumDetectableEffect" api:"nullable"`
+	Power                   float64                                                                  `json:"power" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Mode                    respjson.Field
+		TargetVisitorsByVariant respjson.Field
+		Baseline                respjson.Field
+		MinimumDetectableEffect respjson.Field
+		Power                   respjson.Field
+		ExtraFields             map[string]respjson.Field
+		raw                     string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseAnalysisConfigPlanning) RawJSON() string { return r.JSON.raw }
+func (r *ExperimentArchiveResponseAnalysisConfigPlanning) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseAnalysisConfigPlanningTargetVisitorsByVariant struct {
+	// Variant identifier covered by this fixed-horizon target.
+	VariantID string `json:"variantId" api:"required"`
+	// Unique exposed visitors required for this variant.
+	Visitors int64 `json:"visitors" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		VariantID   respjson.Field
+		Visitors    respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseAnalysisConfigPlanningTargetVisitorsByVariant) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentArchiveResponseAnalysisConfigPlanningTargetVisitorsByVariant) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Primary metric definition frozen with the analysis plan at start time.
+type ExperimentArchiveResponseAnalysisMetricSnapshot struct {
+	EventMatchers []ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcher `json:"eventMatchers" api:"required"`
+	EventName     string                                                        `json:"eventName" api:"required"`
+	GoalID        string                                                        `json:"goalId" api:"required"`
+	// Any of "CONVERSION", "VALUE".
+	MetricType          string `json:"metricType" api:"required"`
+	Winsorize           bool   `json:"winsorize" api:"required"`
+	WinsorizePercentile int64  `json:"winsorizePercentile" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		EventMatchers       respjson.Field
+		EventName           respjson.Field
+		GoalID              respjson.Field
+		MetricType          respjson.Field
+		Winsorize           respjson.Field
+		WinsorizePercentile respjson.Field
+		ExtraFields         map[string]respjson.Field
+		raw                 string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseAnalysisMetricSnapshot) RawJSON() string { return r.JSON.raw }
+func (r *ExperimentArchiveResponseAnalysisMetricSnapshot) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcher struct {
+	// Event name required by this OR branch.
+	EventName string `json:"eventName" api:"required"`
+	// Versioned analytics filter using catalog property IDs and operators.
+	Filter ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilter `json:"filter" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		EventName   respjson.Field
+		Filter      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcher) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcher) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Versioned analytics filter using catalog property IDs and operators.
+type ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilter struct {
+	Filter ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterUnion `json:"filter" api:"required"`
+	// Any of 1.
+	Version float64 `json:"version" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Filter      respjson.Field
+		Version     respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilter) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilter) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterUnion
+// contains all possible properties and values from
+// [ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject],
+// [ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2],
+// [ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterUnion struct {
+	// This field is from variant
+	// [ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject].
+	Children []ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildUnion `json:"children"`
+	Kind     string                                                                                    `json:"kind"`
+	// This field is from variant
+	// [ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2].
+	Child ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildUnion `json:"child"`
+	// This field is from variant
+	// [ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3].
+	Operator string `json:"operator"`
+	// This field is from variant
+	// [ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3].
+	Property string `json:"property"`
+	// This field is from variant
+	// [ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3].
+	Path []string `json:"path"`
+	// This field is from variant
+	// [ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3].
+	Type string `json:"type"`
+	// This field is from variant
+	// [ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3].
+	Value ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueUnion `json:"value"`
+	JSON  struct {
+		Children respjson.Field
+		Kind     respjson.Field
+		Child    respjson.Field
+		Operator respjson.Field
+		Property respjson.Field
+		Path     respjson.Field
+		Type     respjson.Field
+		Value    respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterUnion) AsExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject() (v ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterUnion) AsExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2() (v ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterUnion) AsExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3() (v ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject struct {
+	Children []ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildUnion `json:"children" api:"required"`
+	// Any of "and", "or".
+	Kind string `json:"kind" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Children    respjson.Field
+		Kind        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildUnion
+// contains all possible properties and values from
+// [ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject],
+// [ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject2],
+// [ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildUnion struct {
+	// This field is from variant
+	// [ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject].
+	Children []any  `json:"children"`
+	Kind     string `json:"kind"`
+	// This field is from variant
+	// [ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject2].
+	Child any `json:"child"`
+	// This field is from variant
+	// [ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3].
+	Operator string `json:"operator"`
+	// This field is from variant
+	// [ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3].
+	Property string `json:"property"`
+	// This field is from variant
+	// [ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3].
+	Path []string `json:"path"`
+	// This field is from variant
+	// [ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3].
+	Type string `json:"type"`
+	// This field is from variant
+	// [ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3].
+	Value ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueUnion `json:"value"`
+	JSON  struct {
+		Children respjson.Field
+		Kind     respjson.Field
+		Child    respjson.Field
+		Operator respjson.Field
+		Property respjson.Field
+		Path     respjson.Field
+		Type     respjson.Field
+		Value    respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildUnion) AsExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject() (v ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildUnion) AsExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject2() (v ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject2) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildUnion) AsExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3() (v ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject struct {
+	Children []any `json:"children" api:"required"`
+	// Any of "and", "or".
+	Kind string `json:"kind" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Children    respjson.Field
+		Kind        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject2 struct {
+	Child any          `json:"child" api:"required"`
+	Kind  constant.Not `json:"kind" default:"not"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Child       respjson.Field
+		Kind        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject2) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject2) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3 struct {
+	Kind constant.Predicate `json:"kind" default:"predicate"`
+	// Any of "eq", "neq", "gt", "gte", "lt", "lte", "contains", "not_contains",
+	// "contains_ci", "not_contains_ci", "starts_with", "ends_with", "in", "not_in",
+	// "exists", "missing", "is_null".
+	Operator string   `json:"operator" api:"required"`
+	Property string   `json:"property" api:"required"`
+	Path     []string `json:"path"`
+	// Any of "string", "number", "boolean".
+	Type  string                                                                                              `json:"type"`
+	Value ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueUnion `json:"value"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Kind        respjson.Field
+		Operator    respjson.Field
+		Property    respjson.Field
+		Path        respjson.Field
+		Type        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueUnion
+// contains all possible properties and values from [string], [float64], [bool],
+// [[]ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool
+// OfExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueArray]
+type ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	// This field will be present if the value is a
+	// [[]ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion]
+	// instead of an object.
+	OfExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueArray []ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion `json:",inline"`
+	JSON                                                                                                  struct {
+		OfString                                                                                              respjson.Field
+		OfFloat                                                                                               respjson.Field
+		OfBool                                                                                                respjson.Field
+		OfExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueArray respjson.Field
+		raw                                                                                                   string
+	} `json:"-"`
+}
+
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueUnion) AsExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueArray() (v []ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion
+// contains all possible properties and values from [string], [float64], [bool].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool]
+type ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	JSON   struct {
+		OfString respjson.Field
+		OfFloat  respjson.Field
+		OfBool   respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2 struct {
+	Child ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildUnion `json:"child" api:"required"`
+	Kind  constant.Not                                                                             `json:"kind" default:"not"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Child       respjson.Field
+		Kind        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildUnion
+// contains all possible properties and values from
+// [ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject],
+// [ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject2],
+// [ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildUnion struct {
+	// This field is from variant
+	// [ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject].
+	Children []any  `json:"children"`
+	Kind     string `json:"kind"`
+	// This field is from variant
+	// [ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject2].
+	Child any `json:"child"`
+	// This field is from variant
+	// [ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3].
+	Operator string `json:"operator"`
+	// This field is from variant
+	// [ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3].
+	Property string `json:"property"`
+	// This field is from variant
+	// [ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3].
+	Path []string `json:"path"`
+	// This field is from variant
+	// [ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3].
+	Type string `json:"type"`
+	// This field is from variant
+	// [ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3].
+	Value ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueUnion `json:"value"`
+	JSON  struct {
+		Children respjson.Field
+		Kind     respjson.Field
+		Child    respjson.Field
+		Operator respjson.Field
+		Property respjson.Field
+		Path     respjson.Field
+		Type     respjson.Field
+		Value    respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildUnion) AsExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject() (v ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildUnion) AsExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject2() (v ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject2) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildUnion) AsExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3() (v ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject struct {
+	Children []any `json:"children" api:"required"`
+	// Any of "and", "or".
+	Kind string `json:"kind" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Children    respjson.Field
+		Kind        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject2 struct {
+	Child any          `json:"child" api:"required"`
+	Kind  constant.Not `json:"kind" default:"not"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Child       respjson.Field
+		Kind        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject2) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject2) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3 struct {
+	Kind constant.Predicate `json:"kind" default:"predicate"`
+	// Any of "eq", "neq", "gt", "gte", "lt", "lte", "contains", "not_contains",
+	// "contains_ci", "not_contains_ci", "starts_with", "ends_with", "in", "not_in",
+	// "exists", "missing", "is_null".
+	Operator string   `json:"operator" api:"required"`
+	Property string   `json:"property" api:"required"`
+	Path     []string `json:"path"`
+	// Any of "string", "number", "boolean".
+	Type  string                                                                                               `json:"type"`
+	Value ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueUnion `json:"value"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Kind        respjson.Field
+		Operator    respjson.Field
+		Property    respjson.Field
+		Path        respjson.Field
+		Type        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueUnion
+// contains all possible properties and values from [string], [float64], [bool],
+// [[]ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool
+// OfExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueArray]
+type ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	// This field will be present if the value is a
+	// [[]ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion]
+	// instead of an object.
+	OfExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueArray []ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion `json:",inline"`
+	JSON                                                                                                   struct {
+		OfString                                                                                               respjson.Field
+		OfFloat                                                                                                respjson.Field
+		OfBool                                                                                                 respjson.Field
+		OfExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueArray respjson.Field
+		raw                                                                                                    string
+	} `json:"-"`
+}
+
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueUnion) AsExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueArray() (v []ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion
+// contains all possible properties and values from [string], [float64], [bool].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool]
+type ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	JSON   struct {
+		OfString respjson.Field
+		OfFloat  respjson.Field
+		OfBool   respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3 struct {
+	Kind constant.Predicate `json:"kind" default:"predicate"`
+	// Any of "eq", "neq", "gt", "gte", "lt", "lte", "contains", "not_contains",
+	// "contains_ci", "not_contains_ci", "starts_with", "ends_with", "in", "not_in",
+	// "exists", "missing", "is_null".
+	Operator string   `json:"operator" api:"required"`
+	Property string   `json:"property" api:"required"`
+	Path     []string `json:"path"`
+	// Any of "string", "number", "boolean".
+	Type  string                                                                                   `json:"type"`
+	Value ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueUnion `json:"value"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Kind        respjson.Field
+		Operator    respjson.Field
+		Property    respjson.Field
+		Path        respjson.Field
+		Type        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueUnion
+// contains all possible properties and values from [string], [float64], [bool],
+// [[]ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueArrayItemUnion].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool
+// OfExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueArray]
+type ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	// This field will be present if the value is a
+	// [[]ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueArrayItemUnion]
+	// instead of an object.
+	OfExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueArray []ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueArrayItemUnion `json:",inline"`
+	JSON                                                                                       struct {
+		OfString                                                                                   respjson.Field
+		OfFloat                                                                                    respjson.Field
+		OfBool                                                                                     respjson.Field
+		OfExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueArray respjson.Field
+		raw                                                                                        string
+	} `json:"-"`
+}
+
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueUnion) AsExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueArray() (v []ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueArrayItemUnion) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueArrayItemUnion
+// contains all possible properties and values from [string], [float64], [bool].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool]
+type ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueArrayItemUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	JSON   struct {
+		OfString respjson.Field
+		OfFloat  respjson.Field
+		OfBool   respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueArrayItemUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueArrayItemUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueArrayItemUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueArrayItemUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentArchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueArrayItemUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Configured success metrics. The read shape mirrors the write shape — `metrics`
+// from a GET response can be PATCHed back without modification.
+type ExperimentArchiveResponseMetrics struct {
+	// Primary success metric used in the results report.
+	Primary ExperimentArchiveResponseMetricsPrimary `json:"primary" api:"nullable"`
+	// Optional secondary metrics tracked alongside the primary goal.
+	Secondary []ExperimentArchiveResponseMetricsSecondary `json:"secondary" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Primary     respjson.Field
+		Secondary   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseMetrics) RawJSON() string { return r.JSON.raw }
+func (r *ExperimentArchiveResponseMetrics) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Primary success metric used in the results report.
+type ExperimentArchiveResponseMetricsPrimary struct {
+	// Stable identifier for selecting this saved goal in experiment results queries.
+	GoalID string `json:"goalId" api:"required"`
+	// Complete OR-list of event matchers. Each matcher is an event name plus an
+	// optional analytics filter. When set, also send `eventName`, matching one of the
+	// matcher event names.
+	EventMatchers []ExperimentArchiveResponseMetricsPrimaryEventMatcher `json:"eventMatchers" api:"nullable"`
+	// Name of the event used to measure success for this metric.
+	EventName string `json:"eventName" api:"nullable"`
+	// Optional funnel identifier when the metric is derived from an existing funnel
+	// definition.
+	FunnelID            string  `json:"funnelId" api:"nullable"`
+	ValueMode           bool    `json:"valueMode" api:"nullable"`
+	Winsorize           bool    `json:"winsorize" api:"nullable"`
+	WinsorizePercentile float64 `json:"winsorizePercentile" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		GoalID              respjson.Field
+		EventMatchers       respjson.Field
+		EventName           respjson.Field
+		FunnelID            respjson.Field
+		ValueMode           respjson.Field
+		Winsorize           respjson.Field
+		WinsorizePercentile respjson.Field
+		ExtraFields         map[string]respjson.Field
+		raw                 string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseMetricsPrimary) RawJSON() string { return r.JSON.raw }
+func (r *ExperimentArchiveResponseMetricsPrimary) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseMetricsPrimaryEventMatcher struct {
+	// Event name required by this OR branch.
+	EventName string `json:"eventName" api:"required"`
+	// Versioned analytics filter using catalog property IDs and operators.
+	Filter ExperimentArchiveResponseMetricsPrimaryEventMatcherFilter `json:"filter" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		EventName   respjson.Field
+		Filter      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseMetricsPrimaryEventMatcher) RawJSON() string { return r.JSON.raw }
+func (r *ExperimentArchiveResponseMetricsPrimaryEventMatcher) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Versioned analytics filter using catalog property IDs and operators.
+type ExperimentArchiveResponseMetricsPrimaryEventMatcherFilter struct {
+	Filter ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterUnion `json:"filter" api:"required"`
+	// Any of 1.
+	Version float64 `json:"version" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Filter      respjson.Field
+		Version     respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseMetricsPrimaryEventMatcherFilter) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentArchiveResponseMetricsPrimaryEventMatcherFilter) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterUnion contains
+// all possible properties and values from
+// [ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject],
+// [ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2],
+// [ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterUnion struct {
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject].
+	Children []ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildUnion `json:"children"`
+	Kind     string                                                                            `json:"kind"`
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2].
+	Child ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildUnion `json:"child"`
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3].
+	Operator string `json:"operator"`
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3].
+	Property string `json:"property"`
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3].
+	Path []string `json:"path"`
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3].
+	Type string `json:"type"`
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3].
+	Value ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueUnion `json:"value"`
+	JSON  struct {
+		Children respjson.Field
+		Kind     respjson.Field
+		Child    respjson.Field
+		Operator respjson.Field
+		Property respjson.Field
+		Path     respjson.Field
+		Type     respjson.Field
+		Value    respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterUnion) AsExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject() (v ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterUnion) AsExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2() (v ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterUnion) AsExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3() (v ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject struct {
+	Children []ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildUnion `json:"children" api:"required"`
+	// Any of "and", "or".
+	Kind string `json:"kind" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Children    respjson.Field
+		Kind        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildUnion
+// contains all possible properties and values from
+// [ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject],
+// [ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject2],
+// [ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildUnion struct {
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject].
+	Children []any  `json:"children"`
+	Kind     string `json:"kind"`
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject2].
+	Child any `json:"child"`
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3].
+	Operator string `json:"operator"`
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3].
+	Property string `json:"property"`
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3].
+	Path []string `json:"path"`
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3].
+	Type string `json:"type"`
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3].
+	Value ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueUnion `json:"value"`
+	JSON  struct {
+		Children respjson.Field
+		Kind     respjson.Field
+		Child    respjson.Field
+		Operator respjson.Field
+		Property respjson.Field
+		Path     respjson.Field
+		Type     respjson.Field
+		Value    respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildUnion) AsExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject() (v ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildUnion) AsExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject2() (v ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject2) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildUnion) AsExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3() (v ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject struct {
+	Children []any `json:"children" api:"required"`
+	// Any of "and", "or".
+	Kind string `json:"kind" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Children    respjson.Field
+		Kind        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject2 struct {
+	Child any          `json:"child" api:"required"`
+	Kind  constant.Not `json:"kind" default:"not"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Child       respjson.Field
+		Kind        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject2) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject2) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3 struct {
+	Kind constant.Predicate `json:"kind" default:"predicate"`
+	// Any of "eq", "neq", "gt", "gte", "lt", "lte", "contains", "not_contains",
+	// "contains_ci", "not_contains_ci", "starts_with", "ends_with", "in", "not_in",
+	// "exists", "missing", "is_null".
+	Operator string   `json:"operator" api:"required"`
+	Property string   `json:"property" api:"required"`
+	Path     []string `json:"path"`
+	// Any of "string", "number", "boolean".
+	Type  string                                                                                      `json:"type"`
+	Value ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueUnion `json:"value"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Kind        respjson.Field
+		Operator    respjson.Field
+		Property    respjson.Field
+		Path        respjson.Field
+		Type        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueUnion
+// contains all possible properties and values from [string], [float64], [bool],
+// [[]ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool
+// OfExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueArray]
+type ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	// This field will be present if the value is a
+	// [[]ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion]
+	// instead of an object.
+	OfExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueArray []ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion `json:",inline"`
+	JSON                                                                                          struct {
+		OfString                                                                                      respjson.Field
+		OfFloat                                                                                       respjson.Field
+		OfBool                                                                                        respjson.Field
+		OfExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueArray respjson.Field
+		raw                                                                                           string
+	} `json:"-"`
+}
+
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueUnion) AsExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueArray() (v []ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion
+// contains all possible properties and values from [string], [float64], [bool].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool]
+type ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	JSON   struct {
+		OfString respjson.Field
+		OfFloat  respjson.Field
+		OfBool   respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2 struct {
+	Child ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildUnion `json:"child" api:"required"`
+	Kind  constant.Not                                                                     `json:"kind" default:"not"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Child       respjson.Field
+		Kind        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildUnion
+// contains all possible properties and values from
+// [ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject],
+// [ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject2],
+// [ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildUnion struct {
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject].
+	Children []any  `json:"children"`
+	Kind     string `json:"kind"`
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject2].
+	Child any `json:"child"`
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3].
+	Operator string `json:"operator"`
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3].
+	Property string `json:"property"`
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3].
+	Path []string `json:"path"`
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3].
+	Type string `json:"type"`
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3].
+	Value ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueUnion `json:"value"`
+	JSON  struct {
+		Children respjson.Field
+		Kind     respjson.Field
+		Child    respjson.Field
+		Operator respjson.Field
+		Property respjson.Field
+		Path     respjson.Field
+		Type     respjson.Field
+		Value    respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildUnion) AsExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject() (v ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildUnion) AsExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject2() (v ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject2) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildUnion) AsExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3() (v ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject struct {
+	Children []any `json:"children" api:"required"`
+	// Any of "and", "or".
+	Kind string `json:"kind" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Children    respjson.Field
+		Kind        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject2 struct {
+	Child any          `json:"child" api:"required"`
+	Kind  constant.Not `json:"kind" default:"not"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Child       respjson.Field
+		Kind        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject2) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject2) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3 struct {
+	Kind constant.Predicate `json:"kind" default:"predicate"`
+	// Any of "eq", "neq", "gt", "gte", "lt", "lte", "contains", "not_contains",
+	// "contains_ci", "not_contains_ci", "starts_with", "ends_with", "in", "not_in",
+	// "exists", "missing", "is_null".
+	Operator string   `json:"operator" api:"required"`
+	Property string   `json:"property" api:"required"`
+	Path     []string `json:"path"`
+	// Any of "string", "number", "boolean".
+	Type  string                                                                                       `json:"type"`
+	Value ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueUnion `json:"value"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Kind        respjson.Field
+		Operator    respjson.Field
+		Property    respjson.Field
+		Path        respjson.Field
+		Type        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueUnion
+// contains all possible properties and values from [string], [float64], [bool],
+// [[]ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool
+// OfExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueArray]
+type ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	// This field will be present if the value is a
+	// [[]ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion]
+	// instead of an object.
+	OfExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueArray []ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion `json:",inline"`
+	JSON                                                                                           struct {
+		OfString                                                                                       respjson.Field
+		OfFloat                                                                                        respjson.Field
+		OfBool                                                                                         respjson.Field
+		OfExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueArray respjson.Field
+		raw                                                                                            string
+	} `json:"-"`
+}
+
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueUnion) AsExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueArray() (v []ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion
+// contains all possible properties and values from [string], [float64], [bool].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool]
+type ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	JSON   struct {
+		OfString respjson.Field
+		OfFloat  respjson.Field
+		OfBool   respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3 struct {
+	Kind constant.Predicate `json:"kind" default:"predicate"`
+	// Any of "eq", "neq", "gt", "gte", "lt", "lte", "contains", "not_contains",
+	// "contains_ci", "not_contains_ci", "starts_with", "ends_with", "in", "not_in",
+	// "exists", "missing", "is_null".
+	Operator string   `json:"operator" api:"required"`
+	Property string   `json:"property" api:"required"`
+	Path     []string `json:"path"`
+	// Any of "string", "number", "boolean".
+	Type  string                                                                           `json:"type"`
+	Value ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueUnion `json:"value"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Kind        respjson.Field
+		Operator    respjson.Field
+		Property    respjson.Field
+		Path        respjson.Field
+		Type        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueUnion
+// contains all possible properties and values from [string], [float64], [bool],
+// [[]ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueArrayItemUnion].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool
+// OfExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueArray]
+type ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	// This field will be present if the value is a
+	// [[]ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueArrayItemUnion]
+	// instead of an object.
+	OfExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueArray []ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueArrayItemUnion `json:",inline"`
+	JSON                                                                               struct {
+		OfString                                                                           respjson.Field
+		OfFloat                                                                            respjson.Field
+		OfBool                                                                             respjson.Field
+		OfExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueArray respjson.Field
+		raw                                                                                string
+	} `json:"-"`
+}
+
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueUnion) AsExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueArray() (v []ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueArrayItemUnion) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueArrayItemUnion
+// contains all possible properties and values from [string], [float64], [bool].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool]
+type ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueArrayItemUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	JSON   struct {
+		OfString respjson.Field
+		OfFloat  respjson.Field
+		OfBool   respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueArrayItemUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueArrayItemUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueArrayItemUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueArrayItemUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentArchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueArrayItemUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseMetricsSecondary struct {
+	// Stable identifier for selecting this saved goal in experiment results queries.
+	GoalID string `json:"goalId" api:"required"`
+	// Complete OR-list of event matchers. Each matcher is an event name plus an
+	// optional analytics filter. When set, also send `eventName`, matching one of the
+	// matcher event names.
+	EventMatchers []ExperimentArchiveResponseMetricsSecondaryEventMatcher `json:"eventMatchers" api:"nullable"`
+	// Name of the event used to measure success for this metric.
+	EventName string `json:"eventName" api:"nullable"`
+	// Optional funnel identifier when the metric is derived from an existing funnel
+	// definition.
+	FunnelID            string  `json:"funnelId" api:"nullable"`
+	ValueMode           bool    `json:"valueMode" api:"nullable"`
+	Winsorize           bool    `json:"winsorize" api:"nullable"`
+	WinsorizePercentile float64 `json:"winsorizePercentile" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		GoalID              respjson.Field
+		EventMatchers       respjson.Field
+		EventName           respjson.Field
+		FunnelID            respjson.Field
+		ValueMode           respjson.Field
+		Winsorize           respjson.Field
+		WinsorizePercentile respjson.Field
+		ExtraFields         map[string]respjson.Field
+		raw                 string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseMetricsSecondary) RawJSON() string { return r.JSON.raw }
+func (r *ExperimentArchiveResponseMetricsSecondary) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseMetricsSecondaryEventMatcher struct {
+	// Event name required by this OR branch.
+	EventName string `json:"eventName" api:"required"`
+	// Versioned analytics filter using catalog property IDs and operators.
+	Filter ExperimentArchiveResponseMetricsSecondaryEventMatcherFilter `json:"filter" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		EventName   respjson.Field
+		Filter      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseMetricsSecondaryEventMatcher) RawJSON() string { return r.JSON.raw }
+func (r *ExperimentArchiveResponseMetricsSecondaryEventMatcher) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Versioned analytics filter using catalog property IDs and operators.
+type ExperimentArchiveResponseMetricsSecondaryEventMatcherFilter struct {
+	Filter ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterUnion `json:"filter" api:"required"`
+	// Any of 1.
+	Version float64 `json:"version" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Filter      respjson.Field
+		Version     respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseMetricsSecondaryEventMatcherFilter) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentArchiveResponseMetricsSecondaryEventMatcherFilter) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterUnion contains
+// all possible properties and values from
+// [ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject],
+// [ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2],
+// [ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterUnion struct {
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject].
+	Children []ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildUnion `json:"children"`
+	Kind     string                                                                              `json:"kind"`
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2].
+	Child ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildUnion `json:"child"`
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3].
+	Operator string `json:"operator"`
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3].
+	Property string `json:"property"`
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3].
+	Path []string `json:"path"`
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3].
+	Type string `json:"type"`
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3].
+	Value ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueUnion `json:"value"`
+	JSON  struct {
+		Children respjson.Field
+		Kind     respjson.Field
+		Child    respjson.Field
+		Operator respjson.Field
+		Property respjson.Field
+		Path     respjson.Field
+		Type     respjson.Field
+		Value    respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterUnion) AsExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject() (v ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterUnion) AsExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2() (v ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterUnion) AsExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3() (v ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject struct {
+	Children []ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildUnion `json:"children" api:"required"`
+	// Any of "and", "or".
+	Kind string `json:"kind" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Children    respjson.Field
+		Kind        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildUnion
+// contains all possible properties and values from
+// [ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject],
+// [ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject2],
+// [ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildUnion struct {
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject].
+	Children []any  `json:"children"`
+	Kind     string `json:"kind"`
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject2].
+	Child any `json:"child"`
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3].
+	Operator string `json:"operator"`
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3].
+	Property string `json:"property"`
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3].
+	Path []string `json:"path"`
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3].
+	Type string `json:"type"`
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3].
+	Value ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueUnion `json:"value"`
+	JSON  struct {
+		Children respjson.Field
+		Kind     respjson.Field
+		Child    respjson.Field
+		Operator respjson.Field
+		Property respjson.Field
+		Path     respjson.Field
+		Type     respjson.Field
+		Value    respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildUnion) AsExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject() (v ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildUnion) AsExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject2() (v ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject2) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildUnion) AsExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3() (v ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject struct {
+	Children []any `json:"children" api:"required"`
+	// Any of "and", "or".
+	Kind string `json:"kind" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Children    respjson.Field
+		Kind        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject2 struct {
+	Child any          `json:"child" api:"required"`
+	Kind  constant.Not `json:"kind" default:"not"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Child       respjson.Field
+		Kind        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject2) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject2) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3 struct {
+	Kind constant.Predicate `json:"kind" default:"predicate"`
+	// Any of "eq", "neq", "gt", "gte", "lt", "lte", "contains", "not_contains",
+	// "contains_ci", "not_contains_ci", "starts_with", "ends_with", "in", "not_in",
+	// "exists", "missing", "is_null".
+	Operator string   `json:"operator" api:"required"`
+	Property string   `json:"property" api:"required"`
+	Path     []string `json:"path"`
+	// Any of "string", "number", "boolean".
+	Type  string                                                                                        `json:"type"`
+	Value ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueUnion `json:"value"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Kind        respjson.Field
+		Operator    respjson.Field
+		Property    respjson.Field
+		Path        respjson.Field
+		Type        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueUnion
+// contains all possible properties and values from [string], [float64], [bool],
+// [[]ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool
+// OfExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueArray]
+type ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	// This field will be present if the value is a
+	// [[]ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion]
+	// instead of an object.
+	OfExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueArray []ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion `json:",inline"`
+	JSON                                                                                            struct {
+		OfString                                                                                        respjson.Field
+		OfFloat                                                                                         respjson.Field
+		OfBool                                                                                          respjson.Field
+		OfExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueArray respjson.Field
+		raw                                                                                             string
+	} `json:"-"`
+}
+
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueUnion) AsExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueArray() (v []ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion
+// contains all possible properties and values from [string], [float64], [bool].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool]
+type ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	JSON   struct {
+		OfString respjson.Field
+		OfFloat  respjson.Field
+		OfBool   respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2 struct {
+	Child ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildUnion `json:"child" api:"required"`
+	Kind  constant.Not                                                                       `json:"kind" default:"not"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Child       respjson.Field
+		Kind        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildUnion
+// contains all possible properties and values from
+// [ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject],
+// [ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject2],
+// [ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildUnion struct {
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject].
+	Children []any  `json:"children"`
+	Kind     string `json:"kind"`
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject2].
+	Child any `json:"child"`
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3].
+	Operator string `json:"operator"`
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3].
+	Property string `json:"property"`
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3].
+	Path []string `json:"path"`
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3].
+	Type string `json:"type"`
+	// This field is from variant
+	// [ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3].
+	Value ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueUnion `json:"value"`
+	JSON  struct {
+		Children respjson.Field
+		Kind     respjson.Field
+		Child    respjson.Field
+		Operator respjson.Field
+		Property respjson.Field
+		Path     respjson.Field
+		Type     respjson.Field
+		Value    respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildUnion) AsExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject() (v ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildUnion) AsExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject2() (v ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject2) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildUnion) AsExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3() (v ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject struct {
+	Children []any `json:"children" api:"required"`
+	// Any of "and", "or".
+	Kind string `json:"kind" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Children    respjson.Field
+		Kind        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject2 struct {
+	Child any          `json:"child" api:"required"`
+	Kind  constant.Not `json:"kind" default:"not"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Child       respjson.Field
+		Kind        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject2) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject2) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3 struct {
+	Kind constant.Predicate `json:"kind" default:"predicate"`
+	// Any of "eq", "neq", "gt", "gte", "lt", "lte", "contains", "not_contains",
+	// "contains_ci", "not_contains_ci", "starts_with", "ends_with", "in", "not_in",
+	// "exists", "missing", "is_null".
+	Operator string   `json:"operator" api:"required"`
+	Property string   `json:"property" api:"required"`
+	Path     []string `json:"path"`
+	// Any of "string", "number", "boolean".
+	Type  string                                                                                         `json:"type"`
+	Value ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueUnion `json:"value"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Kind        respjson.Field
+		Operator    respjson.Field
+		Property    respjson.Field
+		Path        respjson.Field
+		Type        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueUnion
+// contains all possible properties and values from [string], [float64], [bool],
+// [[]ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool
+// OfExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueArray]
+type ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	// This field will be present if the value is a
+	// [[]ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion]
+	// instead of an object.
+	OfExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueArray []ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion `json:",inline"`
+	JSON                                                                                             struct {
+		OfString                                                                                         respjson.Field
+		OfFloat                                                                                          respjson.Field
+		OfBool                                                                                           respjson.Field
+		OfExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueArray respjson.Field
+		raw                                                                                              string
+	} `json:"-"`
+}
+
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueUnion) AsExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueArray() (v []ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion
+// contains all possible properties and values from [string], [float64], [bool].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool]
+type ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	JSON   struct {
+		OfString respjson.Field
+		OfFloat  respjson.Field
+		OfBool   respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3 struct {
+	Kind constant.Predicate `json:"kind" default:"predicate"`
+	// Any of "eq", "neq", "gt", "gte", "lt", "lte", "contains", "not_contains",
+	// "contains_ci", "not_contains_ci", "starts_with", "ends_with", "in", "not_in",
+	// "exists", "missing", "is_null".
+	Operator string   `json:"operator" api:"required"`
+	Property string   `json:"property" api:"required"`
+	Path     []string `json:"path"`
+	// Any of "string", "number", "boolean".
+	Type  string                                                                             `json:"type"`
+	Value ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueUnion `json:"value"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Kind        respjson.Field
+		Operator    respjson.Field
+		Property    respjson.Field
+		Path        respjson.Field
+		Type        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueUnion
+// contains all possible properties and values from [string], [float64], [bool],
+// [[]ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueArrayItemUnion].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool
+// OfExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueArray]
+type ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	// This field will be present if the value is a
+	// [[]ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueArrayItemUnion]
+	// instead of an object.
+	OfExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueArray []ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueArrayItemUnion `json:",inline"`
+	JSON                                                                                 struct {
+		OfString                                                                             respjson.Field
+		OfFloat                                                                              respjson.Field
+		OfBool                                                                               respjson.Field
+		OfExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueArray respjson.Field
+		raw                                                                                  string
+	} `json:"-"`
+}
+
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueUnion) AsExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueArray() (v []ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueArrayItemUnion) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueArrayItemUnion
+// contains all possible properties and values from [string], [float64], [bool].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool]
+type ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueArrayItemUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	JSON   struct {
+		OfString respjson.Field
+		OfFloat  respjson.Field
+		OfBool   respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueArrayItemUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueArrayItemUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueArrayItemUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueArrayItemUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentArchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueArrayItemUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Eligibility rules: URL-pattern globs, query-param conditions, visitor status,
+// and runtime visitor-context or accumulated-property rules. Same shape as the
+// create/patch input.
+type ExperimentArchiveResponseTargetingRules struct {
+	// Glob-style URL patterns that must match for the experiment to be eligible. Each
+	// pattern is either a path (`/pricing`, matched on any domain) or a host-qualified
+	// pattern (`get.example.com/pricing` or `https://get.example.com/pricing`, matched
+	// against the full URL so a single domain or subdomain can be targeted). Use `*`
+	// to match within a path segment and `**` to match across segments. Up to 200
+	// patterns; each pattern up to 2000 characters. An empty array (or omitting the
+	// field) matches all URLs — equivalent to `['**']`. The host(s) targeted here must
+	// also appear in the parent experiment settings' `whitelistDomains` — that
+	// allowlist is what limits which domains can load your experiments (see
+	// `GET /experiment-settings`). If the host is missing, the SDK refuses to load
+	// there and the experiment never runs, even after `POST /experiments/{id}/start`
+	// succeeds.
+	URLPatterns []string `json:"urlPatterns" api:"required"`
+	// Reserved audience identifier. It is stored with the experiment but is not
+	// evaluated by the browser or server-side experiment runtime. Use
+	// `visitorProperties`, URL patterns, query parameters, or visitor status for
+	// runtime eligibility.
+	AudienceID string `json:"audienceId" api:"nullable"`
+	// Additional query-string conditions that must all match for the visitor to
+	// qualify.
+	QueryParams []ExperimentArchiveResponseTargetingRulesQueryParam `json:"queryParams" api:"nullable"`
+	// Optional runtime targeting rules. Recognized namespaced keys read visitor
+	// context (`geo.*`, `utm.*`, `initial_utm.*`, `device.*`, `time.*`,
+	// `query_params.*`, `visitor_status`, and `referrer`); any other bare key reads an
+	// accumulated personalization property.
+	VisitorProperties any `json:"visitorProperties" api:"nullable"`
+	// Whether the experiment should target new visitors, returning visitors, or any
+	// visitor.
+	//
+	// Any of "any", "new", "returning".
+	VisitorStatus string `json:"visitorStatus" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		URLPatterns       respjson.Field
+		AudienceID        respjson.Field
+		QueryParams       respjson.Field
+		VisitorProperties respjson.Field
+		VisitorStatus     respjson.Field
+		ExtraFields       map[string]respjson.Field
+		raw               string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseTargetingRules) RawJSON() string { return r.JSON.raw }
+func (r *ExperimentArchiveResponseTargetingRules) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentArchiveResponseTargetingRulesQueryParam struct {
+	// Query string key to inspect on the current page URL.
+	Key string `json:"key" api:"required"`
+	// Comparison operator applied to the query string value.
+	//
+	// Any of "contains", "equals", "exists", "not_equals", "not_exists", "regex".
+	Operator string `json:"operator" api:"required"`
+	// Comparison value used by operators that require one. Omit for `exists` and
+	// `not_exists`.
+	Value string `json:"value" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Key         respjson.Field
+		Operator    respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentArchiveResponseTargetingRulesQueryParam) RawJSON() string { return r.JSON.raw }
+func (r *ExperimentArchiveResponseTargetingRulesQueryParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Experiment mode. `ab` and `multivariate` use traffic allocation and results;
+// `personalization` is always-on targeting.
+type ExperimentArchiveResponseType string
+
+const (
+	ExperimentArchiveResponseTypeAb              ExperimentArchiveResponseType = "ab"
+	ExperimentArchiveResponseTypeMultivariate    ExperimentArchiveResponseType = "multivariate"
+	ExperimentArchiveResponseTypePersonalization ExperimentArchiveResponseType = "personalization"
+)
+
+type ExperimentUnarchiveResponse struct {
+	// Unique identifier for the experiment.
+	ID string `json:"id" api:"required"`
+	// ISO-8601 timestamp when the experiment was created.
+	CreatedAt string `json:"createdAt" api:"required"`
+	// Stable code-facing key for the experiment. Use this with the headless SDK
+	// `getExperimentByKey()` API instead of hard-coding opaque experiment IDs into
+	// application code.
+	Key string `json:"key" api:"required"`
+	// Short, human-readable experiment name.
+	Name string `json:"name" api:"required"`
+	// Lifecycle state. `draft` is editable, `running` is active, `paused` is
+	// temporarily inactive, and `completed` is permanently stopped.
+	//
+	// Any of "completed", "draft", "paused", "running".
+	Status ExperimentUnarchiveResponseStatus `json:"status" api:"required"`
+	// Percent of eligible traffic assigned into the experiment. Use 0 to fully disable
+	// enrollment without deleting the experiment.
+	TrafficAllocation int64 `json:"trafficAllocation" api:"required"`
+	// All persisted variants for this experiment, including the control variant. A
+	// non-personalization experiment needs at least two variants before it can be
+	// started. Reading variants is gated by the `experiment:find` permission: a key
+	// holding the `experiment:find` scope always receives them, and a key created by
+	// an org admin/member receives them too (that role satisfies the check). A key
+	// that holds neither the scope nor a qualifying creator role receives an empty
+	// array here.
+	Variants []ExperimentUnarchiveResponseVariant `json:"variants" api:"required"`
+	// Normalized statistical analysis plan. Missing legacy rows resolve to Bayesian
+	// analysis in GraphQL.
+	AnalysisConfig ExperimentUnarchiveResponseAnalysisConfig `json:"analysisConfig" api:"nullable"`
+	// Primary metric definition frozen with the analysis plan at start time.
+	AnalysisMetricSnapshot ExperimentUnarchiveResponseAnalysisMetricSnapshot `json:"analysisMetricSnapshot" api:"nullable"`
+	// ISO-8601 timestamp when the analysis plan was locked at experiment start.
+	AnalysisStartedAt string `json:"analysisStartedAt" api:"nullable"`
+	// ISO-8601 timestamp when the experiment was archived. Archived experiments are
+	// left out of the list unless `archived=true`, and cannot start, resume, or roll
+	// out until unarchived.
+	ArchivedAt string `json:"archivedAt" api:"nullable"`
+	// Optional human-readable hypothesis or summary. In GraphQL this is backed by the
+	// experiment hypothesis field.
+	Description string `json:"description" api:"nullable"`
+	// Organization folder this experiment is filed in, or `null` when unassigned.
+	// Filter the list by it with `folder`.
+	FolderID string `json:"folderId" api:"nullable"`
+	// For redirect variants, whether the original page query string should be
+	// forwarded onto the redirect URL.
+	IncludeQueryString bool `json:"includeQueryString" api:"nullable"`
+	// Configured success metrics. The read shape mirrors the write shape — `metrics`
+	// from a GET response can be PATCHed back without modification.
+	Metrics ExperimentUnarchiveResponseMetrics `json:"metrics" api:"nullable"`
+	// Variant currently rolled out to 100% of targeted traffic on a completed
+	// experiment. When set (and not the control), the runtime keeps serving it to
+	// every matching visitor — a winning redirect becomes an ongoing redirect.
+	// Independent of `winnerVariantId`. Set via `POST /experiments/{id}/rollout`;
+	// cleared via `POST /experiments/{id}/end-rollout`.
+	RolloutVariantID string `json:"rolloutVariantId" api:"nullable"`
+	// ISO-8601 timestamp when the experiment most recently entered a running state.
+	StartedAt string `json:"startedAt" api:"nullable"`
+	// ISO-8601 timestamp when the experiment was completed, if it has been stopped.
+	StoppedAt string `json:"stoppedAt" api:"nullable"`
+	// Eligibility rules: URL-pattern globs, query-param conditions, visitor status,
+	// and runtime visitor-context or accumulated-property rules. Same shape as the
+	// create/patch input.
+	TargetingRules ExperimentUnarchiveResponseTargetingRules `json:"targetingRules" api:"nullable"`
+	// Experiment mode. `ab` and `multivariate` use traffic allocation and results;
+	// `personalization` is always-on targeting.
+	//
+	// Any of "ab", "multivariate", "personalization".
+	Type ExperimentUnarchiveResponseType `json:"type" api:"nullable"`
+	// ISO-8601 timestamp for the last persisted update, if any.
+	UpdatedAt string `json:"updatedAt" api:"nullable"`
+	// Declared winning variant — reporting metadata only. Records which variant won;
+	// does NOT change what visitors are served. Set at stop time or later via
+	// `POST /experiments/{id}/winner`.
+	WinnerVariantID string `json:"winnerVariantId" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID                     respjson.Field
+		CreatedAt              respjson.Field
+		Key                    respjson.Field
+		Name                   respjson.Field
+		Status                 respjson.Field
+		TrafficAllocation      respjson.Field
+		Variants               respjson.Field
+		AnalysisConfig         respjson.Field
+		AnalysisMetricSnapshot respjson.Field
+		AnalysisStartedAt      respjson.Field
+		ArchivedAt             respjson.Field
+		Description            respjson.Field
+		FolderID               respjson.Field
+		IncludeQueryString     respjson.Field
+		Metrics                respjson.Field
+		RolloutVariantID       respjson.Field
+		StartedAt              respjson.Field
+		StoppedAt              respjson.Field
+		TargetingRules         respjson.Field
+		Type                   respjson.Field
+		UpdatedAt              respjson.Field
+		WinnerVariantID        respjson.Field
+		ExtraFields            map[string]respjson.Field
+		raw                    string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponse) RawJSON() string { return r.JSON.raw }
+func (r *ExperimentUnarchiveResponse) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Lifecycle state. `draft` is editable, `running` is active, `paused` is
+// temporarily inactive, and `completed` is permanently stopped.
+type ExperimentUnarchiveResponseStatus string
+
+const (
+	ExperimentUnarchiveResponseStatusCompleted ExperimentUnarchiveResponseStatus = "completed"
+	ExperimentUnarchiveResponseStatusDraft     ExperimentUnarchiveResponseStatus = "draft"
+	ExperimentUnarchiveResponseStatusPaused    ExperimentUnarchiveResponseStatus = "paused"
+	ExperimentUnarchiveResponseStatusRunning   ExperimentUnarchiveResponseStatus = "running"
+)
+
+type ExperimentUnarchiveResponseVariant struct {
+	// Unique identifier for this experiment variant.
+	ID string `json:"id" api:"required"`
+	// Parent experiment ID this variant belongs to.
+	ExperimentID string `json:"experimentId" api:"required"`
+	// Whether this is the baseline control variant.
+	IsControl bool `json:"isControl" api:"required"`
+	// Human-readable variant name shown in the dashboard and results.
+	Name string `json:"name" api:"required"`
+	// Share of the experiment's traffic as a percentage (0–100). Weights across all
+	// variants total 100; the control's weight is the remainder after the treatments.
+	Weight int64 `json:"weight" api:"required"`
+	// Ordered list of declarative DOM mutations applied when this variant is assigned.
+	DomModifications []ExperimentUnarchiveResponseVariantDomModification `json:"domModifications" api:"nullable"`
+	// Target URL for redirect variants. Use either a site-relative path such as
+	// `/pricing-v2` or an absolute `https://` URL. Cross-origin `http://` URLs are
+	// rejected. Omit for DOM modification variants.
+	RedirectURL string `json:"redirectUrl" api:"nullable"`
+	// How this variant changes the user experience. `dom_modifications` for on-page
+	// changes or `redirect` for redirect tests.
+	//
+	// Any of "dom_modifications", "redirect".
+	VariantType string `json:"variantType" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID               respjson.Field
+		ExperimentID     respjson.Field
+		IsControl        respjson.Field
+		Name             respjson.Field
+		Weight           respjson.Field
+		DomModifications respjson.Field
+		RedirectURL      respjson.Field
+		VariantType      respjson.Field
+		ExtraFields      map[string]respjson.Field
+		raw              string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseVariant) RawJSON() string { return r.JSON.raw }
+func (r *ExperimentUnarchiveResponseVariant) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseVariantDomModification struct {
+	// Mutation to apply when the selector matches. Use `redirectUrl` instead of DOM
+	// modifications for redirect variants.
+	//
+	// Any of "customCss", "customJs", "insertAfter", "insertBefore", "remove",
+	// "setAttribute", "setHtml", "setImage", "setStyle", "setText".
+	Action string `json:"action" api:"required"`
+	// CSS selector used to find the element to modify on the page at runtime.
+	Selector string `json:"selector" api:"required"`
+	// Canonical action payload. For `setText` / `setHtml` / `customCss` / `customJs` /
+	// `setImage` / `insertBefore` / `insertAfter` this is the literal
+	// text/HTML/CSS/JS/URL. For `setStyle` and `setAttribute` it is a JSON-stringified
+	// `{key: value}` object; the structured `styles` / `attribute` fields carry the
+	// same data.
+	Value string `json:"value" api:"required"`
+	// Populated on read for `setAttribute` modifications, parsed from `value`. May
+	// also be sent instead of a JSON-stringified `value` on write.
+	Attribute ExperimentUnarchiveResponseVariantDomModificationAttribute `json:"attribute" api:"nullable"`
+	// Populated on read for `setStyle` modifications, parsed from `value`. May also be
+	// sent instead of a JSON-stringified `value` on write.
+	Styles []ExperimentUnarchiveResponseVariantDomModificationStyle `json:"styles" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Action      respjson.Field
+		Selector    respjson.Field
+		Value       respjson.Field
+		Attribute   respjson.Field
+		Styles      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseVariantDomModification) RawJSON() string { return r.JSON.raw }
+func (r *ExperimentUnarchiveResponseVariantDomModification) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Populated on read for `setAttribute` modifications, parsed from `value`. May
+// also be sent instead of a JSON-stringified `value` on write.
+type ExperimentUnarchiveResponseVariantDomModificationAttribute struct {
+	// HTML attribute name.
+	Name string `json:"name" api:"required"`
+	// Attribute value to assign.
+	Value string `json:"value" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Name        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseVariantDomModificationAttribute) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentUnarchiveResponseVariantDomModificationAttribute) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseVariantDomModificationStyle struct {
+	// CSS property name in camelCase or kebab-case.
+	Property string `json:"property" api:"required"`
+	// CSS value to assign to the property.
+	Value string `json:"value" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Property    respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseVariantDomModificationStyle) RawJSON() string { return r.JSON.raw }
+func (r *ExperimentUnarchiveResponseVariantDomModificationStyle) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Normalized statistical analysis plan. Missing legacy rows resolve to Bayesian
+// analysis in GraphQL.
+type ExperimentUnarchiveResponseAnalysisConfig struct {
+	ConfidenceLevel float64 `json:"confidenceLevel" api:"required"`
+	// Any of "BAYESIAN", "FREQUENTIST", "SEQUENTIAL".
+	Method            string                                            `json:"method" api:"required"`
+	Version           int64                                             `json:"version" api:"required"`
+	Boundary          string                                            `json:"boundary" api:"nullable"`
+	Cuped             ExperimentUnarchiveResponseAnalysisConfigCuped    `json:"cuped" api:"nullable"`
+	OutcomeWindowDays float64                                           `json:"outcomeWindowDays" api:"nullable"`
+	Planning          ExperimentUnarchiveResponseAnalysisConfigPlanning `json:"planning" api:"nullable"`
+	// Any of "GREATER_THAN_CONTROL", "TWO_SIDED".
+	Sidedness string `json:"sidedness" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ConfidenceLevel   respjson.Field
+		Method            respjson.Field
+		Version           respjson.Field
+		Boundary          respjson.Field
+		Cuped             respjson.Field
+		OutcomeWindowDays respjson.Field
+		Planning          respjson.Field
+		Sidedness         respjson.Field
+		ExtraFields       map[string]respjson.Field
+		raw               string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseAnalysisConfig) RawJSON() string { return r.JSON.raw }
+func (r *ExperimentUnarchiveResponseAnalysisConfig) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseAnalysisConfigCuped struct {
+	Covariate     string `json:"covariate" api:"required"`
+	Enabled       bool   `json:"enabled" api:"required"`
+	PrePeriodDays int64  `json:"prePeriodDays" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Covariate     respjson.Field
+		Enabled       respjson.Field
+		PrePeriodDays respjson.Field
+		ExtraFields   map[string]respjson.Field
+		raw           string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseAnalysisConfigCuped) RawJSON() string { return r.JSON.raw }
+func (r *ExperimentUnarchiveResponseAnalysisConfigCuped) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseAnalysisConfigPlanning struct {
+	// Any of "MANUAL_TARGET", "POWER".
+	Mode                    string                                                                     `json:"mode" api:"required"`
+	TargetVisitorsByVariant []ExperimentUnarchiveResponseAnalysisConfigPlanningTargetVisitorsByVariant `json:"targetVisitorsByVariant" api:"required"`
+	Baseline                float64                                                                    `json:"baseline" api:"nullable"`
+	MinimumDetectableEffect float64                                                                    `json:"minimumDetectableEffect" api:"nullable"`
+	Power                   float64                                                                    `json:"power" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Mode                    respjson.Field
+		TargetVisitorsByVariant respjson.Field
+		Baseline                respjson.Field
+		MinimumDetectableEffect respjson.Field
+		Power                   respjson.Field
+		ExtraFields             map[string]respjson.Field
+		raw                     string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseAnalysisConfigPlanning) RawJSON() string { return r.JSON.raw }
+func (r *ExperimentUnarchiveResponseAnalysisConfigPlanning) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseAnalysisConfigPlanningTargetVisitorsByVariant struct {
+	// Variant identifier covered by this fixed-horizon target.
+	VariantID string `json:"variantId" api:"required"`
+	// Unique exposed visitors required for this variant.
+	Visitors int64 `json:"visitors" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		VariantID   respjson.Field
+		Visitors    respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseAnalysisConfigPlanningTargetVisitorsByVariant) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentUnarchiveResponseAnalysisConfigPlanningTargetVisitorsByVariant) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Primary metric definition frozen with the analysis plan at start time.
+type ExperimentUnarchiveResponseAnalysisMetricSnapshot struct {
+	EventMatchers []ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcher `json:"eventMatchers" api:"required"`
+	EventName     string                                                          `json:"eventName" api:"required"`
+	GoalID        string                                                          `json:"goalId" api:"required"`
+	// Any of "CONVERSION", "VALUE".
+	MetricType          string `json:"metricType" api:"required"`
+	Winsorize           bool   `json:"winsorize" api:"required"`
+	WinsorizePercentile int64  `json:"winsorizePercentile" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		EventMatchers       respjson.Field
+		EventName           respjson.Field
+		GoalID              respjson.Field
+		MetricType          respjson.Field
+		Winsorize           respjson.Field
+		WinsorizePercentile respjson.Field
+		ExtraFields         map[string]respjson.Field
+		raw                 string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseAnalysisMetricSnapshot) RawJSON() string { return r.JSON.raw }
+func (r *ExperimentUnarchiveResponseAnalysisMetricSnapshot) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcher struct {
+	// Event name required by this OR branch.
+	EventName string `json:"eventName" api:"required"`
+	// Versioned analytics filter using catalog property IDs and operators.
+	Filter ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilter `json:"filter" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		EventName   respjson.Field
+		Filter      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcher) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcher) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Versioned analytics filter using catalog property IDs and operators.
+type ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilter struct {
+	Filter ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterUnion `json:"filter" api:"required"`
+	// Any of 1.
+	Version float64 `json:"version" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Filter      respjson.Field
+		Version     respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilter) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilter) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterUnion
+// contains all possible properties and values from
+// [ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject],
+// [ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2],
+// [ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterUnion struct {
+	// This field is from variant
+	// [ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject].
+	Children []ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildUnion `json:"children"`
+	Kind     string                                                                                      `json:"kind"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2].
+	Child ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildUnion `json:"child"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3].
+	Operator string `json:"operator"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3].
+	Property string `json:"property"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3].
+	Path []string `json:"path"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3].
+	Type string `json:"type"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3].
+	Value ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueUnion `json:"value"`
+	JSON  struct {
+		Children respjson.Field
+		Kind     respjson.Field
+		Child    respjson.Field
+		Operator respjson.Field
+		Property respjson.Field
+		Path     respjson.Field
+		Type     respjson.Field
+		Value    respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterUnion) AsExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject() (v ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterUnion) AsExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2() (v ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterUnion) AsExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3() (v ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject struct {
+	Children []ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildUnion `json:"children" api:"required"`
+	// Any of "and", "or".
+	Kind string `json:"kind" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Children    respjson.Field
+		Kind        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildUnion
+// contains all possible properties and values from
+// [ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject],
+// [ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject2],
+// [ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildUnion struct {
+	// This field is from variant
+	// [ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject].
+	Children []any  `json:"children"`
+	Kind     string `json:"kind"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject2].
+	Child any `json:"child"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3].
+	Operator string `json:"operator"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3].
+	Property string `json:"property"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3].
+	Path []string `json:"path"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3].
+	Type string `json:"type"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3].
+	Value ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueUnion `json:"value"`
+	JSON  struct {
+		Children respjson.Field
+		Kind     respjson.Field
+		Child    respjson.Field
+		Operator respjson.Field
+		Property respjson.Field
+		Path     respjson.Field
+		Type     respjson.Field
+		Value    respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildUnion) AsExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject() (v ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildUnion) AsExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject2() (v ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject2) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildUnion) AsExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3() (v ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject struct {
+	Children []any `json:"children" api:"required"`
+	// Any of "and", "or".
+	Kind string `json:"kind" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Children    respjson.Field
+		Kind        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject2 struct {
+	Child any          `json:"child" api:"required"`
+	Kind  constant.Not `json:"kind" default:"not"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Child       respjson.Field
+		Kind        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject2) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject2) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3 struct {
+	Kind constant.Predicate `json:"kind" default:"predicate"`
+	// Any of "eq", "neq", "gt", "gte", "lt", "lte", "contains", "not_contains",
+	// "contains_ci", "not_contains_ci", "starts_with", "ends_with", "in", "not_in",
+	// "exists", "missing", "is_null".
+	Operator string   `json:"operator" api:"required"`
+	Property string   `json:"property" api:"required"`
+	Path     []string `json:"path"`
+	// Any of "string", "number", "boolean".
+	Type  string                                                                                                `json:"type"`
+	Value ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueUnion `json:"value"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Kind        respjson.Field
+		Operator    respjson.Field
+		Property    respjson.Field
+		Path        respjson.Field
+		Type        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueUnion
+// contains all possible properties and values from [string], [float64], [bool],
+// [[]ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool
+// OfExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueArray]
+type ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	// This field will be present if the value is a
+	// [[]ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion]
+	// instead of an object.
+	OfExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueArray []ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion `json:",inline"`
+	JSON                                                                                                    struct {
+		OfString                                                                                                respjson.Field
+		OfFloat                                                                                                 respjson.Field
+		OfBool                                                                                                  respjson.Field
+		OfExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueArray respjson.Field
+		raw                                                                                                     string
+	} `json:"-"`
+}
+
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueUnion) AsExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueArray() (v []ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion
+// contains all possible properties and values from [string], [float64], [bool].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool]
+type ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	JSON   struct {
+		OfString respjson.Field
+		OfFloat  respjson.Field
+		OfBool   respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2 struct {
+	Child ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildUnion `json:"child" api:"required"`
+	Kind  constant.Not                                                                               `json:"kind" default:"not"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Child       respjson.Field
+		Kind        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildUnion
+// contains all possible properties and values from
+// [ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject],
+// [ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject2],
+// [ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildUnion struct {
+	// This field is from variant
+	// [ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject].
+	Children []any  `json:"children"`
+	Kind     string `json:"kind"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject2].
+	Child any `json:"child"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3].
+	Operator string `json:"operator"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3].
+	Property string `json:"property"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3].
+	Path []string `json:"path"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3].
+	Type string `json:"type"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3].
+	Value ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueUnion `json:"value"`
+	JSON  struct {
+		Children respjson.Field
+		Kind     respjson.Field
+		Child    respjson.Field
+		Operator respjson.Field
+		Property respjson.Field
+		Path     respjson.Field
+		Type     respjson.Field
+		Value    respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildUnion) AsExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject() (v ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildUnion) AsExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject2() (v ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject2) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildUnion) AsExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3() (v ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject struct {
+	Children []any `json:"children" api:"required"`
+	// Any of "and", "or".
+	Kind string `json:"kind" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Children    respjson.Field
+		Kind        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject2 struct {
+	Child any          `json:"child" api:"required"`
+	Kind  constant.Not `json:"kind" default:"not"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Child       respjson.Field
+		Kind        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject2) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject2) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3 struct {
+	Kind constant.Predicate `json:"kind" default:"predicate"`
+	// Any of "eq", "neq", "gt", "gte", "lt", "lte", "contains", "not_contains",
+	// "contains_ci", "not_contains_ci", "starts_with", "ends_with", "in", "not_in",
+	// "exists", "missing", "is_null".
+	Operator string   `json:"operator" api:"required"`
+	Property string   `json:"property" api:"required"`
+	Path     []string `json:"path"`
+	// Any of "string", "number", "boolean".
+	Type  string                                                                                                 `json:"type"`
+	Value ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueUnion `json:"value"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Kind        respjson.Field
+		Operator    respjson.Field
+		Property    respjson.Field
+		Path        respjson.Field
+		Type        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueUnion
+// contains all possible properties and values from [string], [float64], [bool],
+// [[]ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool
+// OfExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueArray]
+type ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	// This field will be present if the value is a
+	// [[]ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion]
+	// instead of an object.
+	OfExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueArray []ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion `json:",inline"`
+	JSON                                                                                                     struct {
+		OfString                                                                                                 respjson.Field
+		OfFloat                                                                                                  respjson.Field
+		OfBool                                                                                                   respjson.Field
+		OfExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueArray respjson.Field
+		raw                                                                                                      string
+	} `json:"-"`
+}
+
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueUnion) AsExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueArray() (v []ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion
+// contains all possible properties and values from [string], [float64], [bool].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool]
+type ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	JSON   struct {
+		OfString respjson.Field
+		OfFloat  respjson.Field
+		OfBool   respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3 struct {
+	Kind constant.Predicate `json:"kind" default:"predicate"`
+	// Any of "eq", "neq", "gt", "gte", "lt", "lte", "contains", "not_contains",
+	// "contains_ci", "not_contains_ci", "starts_with", "ends_with", "in", "not_in",
+	// "exists", "missing", "is_null".
+	Operator string   `json:"operator" api:"required"`
+	Property string   `json:"property" api:"required"`
+	Path     []string `json:"path"`
+	// Any of "string", "number", "boolean".
+	Type  string                                                                                     `json:"type"`
+	Value ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueUnion `json:"value"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Kind        respjson.Field
+		Operator    respjson.Field
+		Property    respjson.Field
+		Path        respjson.Field
+		Type        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueUnion
+// contains all possible properties and values from [string], [float64], [bool],
+// [[]ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueArrayItemUnion].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool
+// OfExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueArray]
+type ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	// This field will be present if the value is a
+	// [[]ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueArrayItemUnion]
+	// instead of an object.
+	OfExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueArray []ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueArrayItemUnion `json:",inline"`
+	JSON                                                                                         struct {
+		OfString                                                                                     respjson.Field
+		OfFloat                                                                                      respjson.Field
+		OfBool                                                                                       respjson.Field
+		OfExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueArray respjson.Field
+		raw                                                                                          string
+	} `json:"-"`
+}
+
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueUnion) AsExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueArray() (v []ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueArrayItemUnion) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueArrayItemUnion
+// contains all possible properties and values from [string], [float64], [bool].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool]
+type ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueArrayItemUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	JSON   struct {
+		OfString respjson.Field
+		OfFloat  respjson.Field
+		OfBool   respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueArrayItemUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueArrayItemUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueArrayItemUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueArrayItemUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentUnarchiveResponseAnalysisMetricSnapshotEventMatcherFilterFilterObject3ValueArrayItemUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Configured success metrics. The read shape mirrors the write shape — `metrics`
+// from a GET response can be PATCHed back without modification.
+type ExperimentUnarchiveResponseMetrics struct {
+	// Primary success metric used in the results report.
+	Primary ExperimentUnarchiveResponseMetricsPrimary `json:"primary" api:"nullable"`
+	// Optional secondary metrics tracked alongside the primary goal.
+	Secondary []ExperimentUnarchiveResponseMetricsSecondary `json:"secondary" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Primary     respjson.Field
+		Secondary   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseMetrics) RawJSON() string { return r.JSON.raw }
+func (r *ExperimentUnarchiveResponseMetrics) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Primary success metric used in the results report.
+type ExperimentUnarchiveResponseMetricsPrimary struct {
+	// Stable identifier for selecting this saved goal in experiment results queries.
+	GoalID string `json:"goalId" api:"required"`
+	// Complete OR-list of event matchers. Each matcher is an event name plus an
+	// optional analytics filter. When set, also send `eventName`, matching one of the
+	// matcher event names.
+	EventMatchers []ExperimentUnarchiveResponseMetricsPrimaryEventMatcher `json:"eventMatchers" api:"nullable"`
+	// Name of the event used to measure success for this metric.
+	EventName string `json:"eventName" api:"nullable"`
+	// Optional funnel identifier when the metric is derived from an existing funnel
+	// definition.
+	FunnelID            string  `json:"funnelId" api:"nullable"`
+	ValueMode           bool    `json:"valueMode" api:"nullable"`
+	Winsorize           bool    `json:"winsorize" api:"nullable"`
+	WinsorizePercentile float64 `json:"winsorizePercentile" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		GoalID              respjson.Field
+		EventMatchers       respjson.Field
+		EventName           respjson.Field
+		FunnelID            respjson.Field
+		ValueMode           respjson.Field
+		Winsorize           respjson.Field
+		WinsorizePercentile respjson.Field
+		ExtraFields         map[string]respjson.Field
+		raw                 string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseMetricsPrimary) RawJSON() string { return r.JSON.raw }
+func (r *ExperimentUnarchiveResponseMetricsPrimary) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseMetricsPrimaryEventMatcher struct {
+	// Event name required by this OR branch.
+	EventName string `json:"eventName" api:"required"`
+	// Versioned analytics filter using catalog property IDs and operators.
+	Filter ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilter `json:"filter" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		EventName   respjson.Field
+		Filter      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseMetricsPrimaryEventMatcher) RawJSON() string { return r.JSON.raw }
+func (r *ExperimentUnarchiveResponseMetricsPrimaryEventMatcher) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Versioned analytics filter using catalog property IDs and operators.
+type ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilter struct {
+	Filter ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterUnion `json:"filter" api:"required"`
+	// Any of 1.
+	Version float64 `json:"version" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Filter      respjson.Field
+		Version     respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilter) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilter) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterUnion contains
+// all possible properties and values from
+// [ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject],
+// [ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2],
+// [ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterUnion struct {
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject].
+	Children []ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildUnion `json:"children"`
+	Kind     string                                                                              `json:"kind"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2].
+	Child ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildUnion `json:"child"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3].
+	Operator string `json:"operator"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3].
+	Property string `json:"property"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3].
+	Path []string `json:"path"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3].
+	Type string `json:"type"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3].
+	Value ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueUnion `json:"value"`
+	JSON  struct {
+		Children respjson.Field
+		Kind     respjson.Field
+		Child    respjson.Field
+		Operator respjson.Field
+		Property respjson.Field
+		Path     respjson.Field
+		Type     respjson.Field
+		Value    respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterUnion) AsExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject() (v ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterUnion) AsExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2() (v ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterUnion) AsExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3() (v ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject struct {
+	Children []ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildUnion `json:"children" api:"required"`
+	// Any of "and", "or".
+	Kind string `json:"kind" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Children    respjson.Field
+		Kind        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildUnion
+// contains all possible properties and values from
+// [ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject],
+// [ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject2],
+// [ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildUnion struct {
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject].
+	Children []any  `json:"children"`
+	Kind     string `json:"kind"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject2].
+	Child any `json:"child"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3].
+	Operator string `json:"operator"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3].
+	Property string `json:"property"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3].
+	Path []string `json:"path"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3].
+	Type string `json:"type"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3].
+	Value ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueUnion `json:"value"`
+	JSON  struct {
+		Children respjson.Field
+		Kind     respjson.Field
+		Child    respjson.Field
+		Operator respjson.Field
+		Property respjson.Field
+		Path     respjson.Field
+		Type     respjson.Field
+		Value    respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildUnion) AsExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject() (v ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildUnion) AsExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject2() (v ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject2) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildUnion) AsExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3() (v ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject struct {
+	Children []any `json:"children" api:"required"`
+	// Any of "and", "or".
+	Kind string `json:"kind" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Children    respjson.Field
+		Kind        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject2 struct {
+	Child any          `json:"child" api:"required"`
+	Kind  constant.Not `json:"kind" default:"not"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Child       respjson.Field
+		Kind        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject2) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject2) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3 struct {
+	Kind constant.Predicate `json:"kind" default:"predicate"`
+	// Any of "eq", "neq", "gt", "gte", "lt", "lte", "contains", "not_contains",
+	// "contains_ci", "not_contains_ci", "starts_with", "ends_with", "in", "not_in",
+	// "exists", "missing", "is_null".
+	Operator string   `json:"operator" api:"required"`
+	Property string   `json:"property" api:"required"`
+	Path     []string `json:"path"`
+	// Any of "string", "number", "boolean".
+	Type  string                                                                                        `json:"type"`
+	Value ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueUnion `json:"value"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Kind        respjson.Field
+		Operator    respjson.Field
+		Property    respjson.Field
+		Path        respjson.Field
+		Type        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueUnion
+// contains all possible properties and values from [string], [float64], [bool],
+// [[]ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool
+// OfExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueArray]
+type ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	// This field will be present if the value is a
+	// [[]ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion]
+	// instead of an object.
+	OfExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueArray []ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion `json:",inline"`
+	JSON                                                                                            struct {
+		OfString                                                                                        respjson.Field
+		OfFloat                                                                                         respjson.Field
+		OfBool                                                                                          respjson.Field
+		OfExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueArray respjson.Field
+		raw                                                                                             string
+	} `json:"-"`
+}
+
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueUnion) AsExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueArray() (v []ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion
+// contains all possible properties and values from [string], [float64], [bool].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool]
+type ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	JSON   struct {
+		OfString respjson.Field
+		OfFloat  respjson.Field
+		OfBool   respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2 struct {
+	Child ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildUnion `json:"child" api:"required"`
+	Kind  constant.Not                                                                       `json:"kind" default:"not"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Child       respjson.Field
+		Kind        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildUnion
+// contains all possible properties and values from
+// [ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject],
+// [ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject2],
+// [ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildUnion struct {
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject].
+	Children []any  `json:"children"`
+	Kind     string `json:"kind"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject2].
+	Child any `json:"child"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3].
+	Operator string `json:"operator"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3].
+	Property string `json:"property"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3].
+	Path []string `json:"path"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3].
+	Type string `json:"type"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3].
+	Value ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueUnion `json:"value"`
+	JSON  struct {
+		Children respjson.Field
+		Kind     respjson.Field
+		Child    respjson.Field
+		Operator respjson.Field
+		Property respjson.Field
+		Path     respjson.Field
+		Type     respjson.Field
+		Value    respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildUnion) AsExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject() (v ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildUnion) AsExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject2() (v ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject2) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildUnion) AsExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3() (v ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject struct {
+	Children []any `json:"children" api:"required"`
+	// Any of "and", "or".
+	Kind string `json:"kind" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Children    respjson.Field
+		Kind        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject2 struct {
+	Child any          `json:"child" api:"required"`
+	Kind  constant.Not `json:"kind" default:"not"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Child       respjson.Field
+		Kind        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject2) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject2) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3 struct {
+	Kind constant.Predicate `json:"kind" default:"predicate"`
+	// Any of "eq", "neq", "gt", "gte", "lt", "lte", "contains", "not_contains",
+	// "contains_ci", "not_contains_ci", "starts_with", "ends_with", "in", "not_in",
+	// "exists", "missing", "is_null".
+	Operator string   `json:"operator" api:"required"`
+	Property string   `json:"property" api:"required"`
+	Path     []string `json:"path"`
+	// Any of "string", "number", "boolean".
+	Type  string                                                                                         `json:"type"`
+	Value ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueUnion `json:"value"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Kind        respjson.Field
+		Operator    respjson.Field
+		Property    respjson.Field
+		Path        respjson.Field
+		Type        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueUnion
+// contains all possible properties and values from [string], [float64], [bool],
+// [[]ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool
+// OfExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueArray]
+type ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	// This field will be present if the value is a
+	// [[]ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion]
+	// instead of an object.
+	OfExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueArray []ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion `json:",inline"`
+	JSON                                                                                             struct {
+		OfString                                                                                         respjson.Field
+		OfFloat                                                                                          respjson.Field
+		OfBool                                                                                           respjson.Field
+		OfExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueArray respjson.Field
+		raw                                                                                              string
+	} `json:"-"`
+}
+
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueUnion) AsExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueArray() (v []ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion
+// contains all possible properties and values from [string], [float64], [bool].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool]
+type ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	JSON   struct {
+		OfString respjson.Field
+		OfFloat  respjson.Field
+		OfBool   respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3 struct {
+	Kind constant.Predicate `json:"kind" default:"predicate"`
+	// Any of "eq", "neq", "gt", "gte", "lt", "lte", "contains", "not_contains",
+	// "contains_ci", "not_contains_ci", "starts_with", "ends_with", "in", "not_in",
+	// "exists", "missing", "is_null".
+	Operator string   `json:"operator" api:"required"`
+	Property string   `json:"property" api:"required"`
+	Path     []string `json:"path"`
+	// Any of "string", "number", "boolean".
+	Type  string                                                                             `json:"type"`
+	Value ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueUnion `json:"value"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Kind        respjson.Field
+		Operator    respjson.Field
+		Property    respjson.Field
+		Path        respjson.Field
+		Type        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueUnion
+// contains all possible properties and values from [string], [float64], [bool],
+// [[]ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueArrayItemUnion].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool
+// OfExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueArray]
+type ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	// This field will be present if the value is a
+	// [[]ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueArrayItemUnion]
+	// instead of an object.
+	OfExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueArray []ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueArrayItemUnion `json:",inline"`
+	JSON                                                                                 struct {
+		OfString                                                                             respjson.Field
+		OfFloat                                                                              respjson.Field
+		OfBool                                                                               respjson.Field
+		OfExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueArray respjson.Field
+		raw                                                                                  string
+	} `json:"-"`
+}
+
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueUnion) AsExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueArray() (v []ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueArrayItemUnion) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueArrayItemUnion
+// contains all possible properties and values from [string], [float64], [bool].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool]
+type ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueArrayItemUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	JSON   struct {
+		OfString respjson.Field
+		OfFloat  respjson.Field
+		OfBool   respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueArrayItemUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueArrayItemUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueArrayItemUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueArrayItemUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentUnarchiveResponseMetricsPrimaryEventMatcherFilterFilterObject3ValueArrayItemUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseMetricsSecondary struct {
+	// Stable identifier for selecting this saved goal in experiment results queries.
+	GoalID string `json:"goalId" api:"required"`
+	// Complete OR-list of event matchers. Each matcher is an event name plus an
+	// optional analytics filter. When set, also send `eventName`, matching one of the
+	// matcher event names.
+	EventMatchers []ExperimentUnarchiveResponseMetricsSecondaryEventMatcher `json:"eventMatchers" api:"nullable"`
+	// Name of the event used to measure success for this metric.
+	EventName string `json:"eventName" api:"nullable"`
+	// Optional funnel identifier when the metric is derived from an existing funnel
+	// definition.
+	FunnelID            string  `json:"funnelId" api:"nullable"`
+	ValueMode           bool    `json:"valueMode" api:"nullable"`
+	Winsorize           bool    `json:"winsorize" api:"nullable"`
+	WinsorizePercentile float64 `json:"winsorizePercentile" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		GoalID              respjson.Field
+		EventMatchers       respjson.Field
+		EventName           respjson.Field
+		FunnelID            respjson.Field
+		ValueMode           respjson.Field
+		Winsorize           respjson.Field
+		WinsorizePercentile respjson.Field
+		ExtraFields         map[string]respjson.Field
+		raw                 string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseMetricsSecondary) RawJSON() string { return r.JSON.raw }
+func (r *ExperimentUnarchiveResponseMetricsSecondary) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseMetricsSecondaryEventMatcher struct {
+	// Event name required by this OR branch.
+	EventName string `json:"eventName" api:"required"`
+	// Versioned analytics filter using catalog property IDs and operators.
+	Filter ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilter `json:"filter" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		EventName   respjson.Field
+		Filter      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseMetricsSecondaryEventMatcher) RawJSON() string { return r.JSON.raw }
+func (r *ExperimentUnarchiveResponseMetricsSecondaryEventMatcher) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Versioned analytics filter using catalog property IDs and operators.
+type ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilter struct {
+	Filter ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterUnion `json:"filter" api:"required"`
+	// Any of 1.
+	Version float64 `json:"version" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Filter      respjson.Field
+		Version     respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilter) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilter) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterUnion
+// contains all possible properties and values from
+// [ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject],
+// [ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2],
+// [ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterUnion struct {
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject].
+	Children []ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildUnion `json:"children"`
+	Kind     string                                                                                `json:"kind"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2].
+	Child ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildUnion `json:"child"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3].
+	Operator string `json:"operator"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3].
+	Property string `json:"property"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3].
+	Path []string `json:"path"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3].
+	Type string `json:"type"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3].
+	Value ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueUnion `json:"value"`
+	JSON  struct {
+		Children respjson.Field
+		Kind     respjson.Field
+		Child    respjson.Field
+		Operator respjson.Field
+		Property respjson.Field
+		Path     respjson.Field
+		Type     respjson.Field
+		Value    respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterUnion) AsExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject() (v ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterUnion) AsExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2() (v ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterUnion) AsExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3() (v ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject struct {
+	Children []ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildUnion `json:"children" api:"required"`
+	// Any of "and", "or".
+	Kind string `json:"kind" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Children    respjson.Field
+		Kind        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildUnion
+// contains all possible properties and values from
+// [ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject],
+// [ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject2],
+// [ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildUnion struct {
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject].
+	Children []any  `json:"children"`
+	Kind     string `json:"kind"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject2].
+	Child any `json:"child"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3].
+	Operator string `json:"operator"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3].
+	Property string `json:"property"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3].
+	Path []string `json:"path"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3].
+	Type string `json:"type"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3].
+	Value ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueUnion `json:"value"`
+	JSON  struct {
+		Children respjson.Field
+		Kind     respjson.Field
+		Child    respjson.Field
+		Operator respjson.Field
+		Property respjson.Field
+		Path     respjson.Field
+		Type     respjson.Field
+		Value    respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildUnion) AsExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject() (v ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildUnion) AsExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject2() (v ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject2) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildUnion) AsExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3() (v ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject struct {
+	Children []any `json:"children" api:"required"`
+	// Any of "and", "or".
+	Kind string `json:"kind" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Children    respjson.Field
+		Kind        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject2 struct {
+	Child any          `json:"child" api:"required"`
+	Kind  constant.Not `json:"kind" default:"not"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Child       respjson.Field
+		Kind        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject2) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject2) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3 struct {
+	Kind constant.Predicate `json:"kind" default:"predicate"`
+	// Any of "eq", "neq", "gt", "gte", "lt", "lte", "contains", "not_contains",
+	// "contains_ci", "not_contains_ci", "starts_with", "ends_with", "in", "not_in",
+	// "exists", "missing", "is_null".
+	Operator string   `json:"operator" api:"required"`
+	Property string   `json:"property" api:"required"`
+	Path     []string `json:"path"`
+	// Any of "string", "number", "boolean".
+	Type  string                                                                                          `json:"type"`
+	Value ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueUnion `json:"value"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Kind        respjson.Field
+		Operator    respjson.Field
+		Property    respjson.Field
+		Path        respjson.Field
+		Type        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueUnion
+// contains all possible properties and values from [string], [float64], [bool],
+// [[]ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool
+// OfExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueArray]
+type ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	// This field will be present if the value is a
+	// [[]ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion]
+	// instead of an object.
+	OfExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueArray []ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion `json:",inline"`
+	JSON                                                                                              struct {
+		OfString                                                                                          respjson.Field
+		OfFloat                                                                                           respjson.Field
+		OfBool                                                                                            respjson.Field
+		OfExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueArray respjson.Field
+		raw                                                                                               string
+	} `json:"-"`
+}
+
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueUnion) AsExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueArray() (v []ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion
+// contains all possible properties and values from [string], [float64], [bool].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool]
+type ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	JSON   struct {
+		OfString respjson.Field
+		OfFloat  respjson.Field
+		OfBool   respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObjectChildObject3ValueArrayItemUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2 struct {
+	Child ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildUnion `json:"child" api:"required"`
+	Kind  constant.Not                                                                         `json:"kind" default:"not"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Child       respjson.Field
+		Kind        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildUnion
+// contains all possible properties and values from
+// [ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject],
+// [ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject2],
+// [ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildUnion struct {
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject].
+	Children []any  `json:"children"`
+	Kind     string `json:"kind"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject2].
+	Child any `json:"child"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3].
+	Operator string `json:"operator"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3].
+	Property string `json:"property"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3].
+	Path []string `json:"path"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3].
+	Type string `json:"type"`
+	// This field is from variant
+	// [ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3].
+	Value ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueUnion `json:"value"`
+	JSON  struct {
+		Children respjson.Field
+		Kind     respjson.Field
+		Child    respjson.Field
+		Operator respjson.Field
+		Property respjson.Field
+		Path     respjson.Field
+		Type     respjson.Field
+		Value    respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildUnion) AsExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject() (v ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildUnion) AsExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject2() (v ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject2) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildUnion) AsExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3() (v ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject struct {
+	Children []any `json:"children" api:"required"`
+	// Any of "and", "or".
+	Kind string `json:"kind" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Children    respjson.Field
+		Kind        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject2 struct {
+	Child any          `json:"child" api:"required"`
+	Kind  constant.Not `json:"kind" default:"not"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Child       respjson.Field
+		Kind        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject2) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject2) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3 struct {
+	Kind constant.Predicate `json:"kind" default:"predicate"`
+	// Any of "eq", "neq", "gt", "gte", "lt", "lte", "contains", "not_contains",
+	// "contains_ci", "not_contains_ci", "starts_with", "ends_with", "in", "not_in",
+	// "exists", "missing", "is_null".
+	Operator string   `json:"operator" api:"required"`
+	Property string   `json:"property" api:"required"`
+	Path     []string `json:"path"`
+	// Any of "string", "number", "boolean".
+	Type  string                                                                                           `json:"type"`
+	Value ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueUnion `json:"value"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Kind        respjson.Field
+		Operator    respjson.Field
+		Property    respjson.Field
+		Path        respjson.Field
+		Type        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueUnion
+// contains all possible properties and values from [string], [float64], [bool],
+// [[]ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool
+// OfExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueArray]
+type ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	// This field will be present if the value is a
+	// [[]ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion]
+	// instead of an object.
+	OfExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueArray []ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion `json:",inline"`
+	JSON                                                                                               struct {
+		OfString                                                                                           respjson.Field
+		OfFloat                                                                                            respjson.Field
+		OfBool                                                                                             respjson.Field
+		OfExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueArray respjson.Field
+		raw                                                                                                string
+	} `json:"-"`
+}
+
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueUnion) AsExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueArray() (v []ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion
+// contains all possible properties and values from [string], [float64], [bool].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool]
+type ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	JSON   struct {
+		OfString respjson.Field
+		OfFloat  respjson.Field
+		OfBool   respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject2ChildObject3ValueArrayItemUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3 struct {
+	Kind constant.Predicate `json:"kind" default:"predicate"`
+	// Any of "eq", "neq", "gt", "gte", "lt", "lte", "contains", "not_contains",
+	// "contains_ci", "not_contains_ci", "starts_with", "ends_with", "in", "not_in",
+	// "exists", "missing", "is_null".
+	Operator string   `json:"operator" api:"required"`
+	Property string   `json:"property" api:"required"`
+	Path     []string `json:"path"`
+	// Any of "string", "number", "boolean".
+	Type  string                                                                               `json:"type"`
+	Value ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueUnion `json:"value"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Kind        respjson.Field
+		Operator    respjson.Field
+		Property    respjson.Field
+		Path        respjson.Field
+		Type        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueUnion
+// contains all possible properties and values from [string], [float64], [bool],
+// [[]ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueArrayItemUnion].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool
+// OfExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueArray]
+type ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	// This field will be present if the value is a
+	// [[]ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueArrayItemUnion]
+	// instead of an object.
+	OfExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueArray []ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueArrayItemUnion `json:",inline"`
+	JSON                                                                                   struct {
+		OfString                                                                               respjson.Field
+		OfFloat                                                                                respjson.Field
+		OfBool                                                                                 respjson.Field
+		OfExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueArray respjson.Field
+		raw                                                                                    string
+	} `json:"-"`
+}
+
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueUnion) AsExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueArray() (v []ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueArrayItemUnion) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueArrayItemUnion
+// contains all possible properties and values from [string], [float64], [bool].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool]
+type ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueArrayItemUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	JSON   struct {
+		OfString respjson.Field
+		OfFloat  respjson.Field
+		OfBool   respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueArrayItemUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueArrayItemUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueArrayItemUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueArrayItemUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ExperimentUnarchiveResponseMetricsSecondaryEventMatcherFilterFilterObject3ValueArrayItemUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Eligibility rules: URL-pattern globs, query-param conditions, visitor status,
+// and runtime visitor-context or accumulated-property rules. Same shape as the
+// create/patch input.
+type ExperimentUnarchiveResponseTargetingRules struct {
+	// Glob-style URL patterns that must match for the experiment to be eligible. Each
+	// pattern is either a path (`/pricing`, matched on any domain) or a host-qualified
+	// pattern (`get.example.com/pricing` or `https://get.example.com/pricing`, matched
+	// against the full URL so a single domain or subdomain can be targeted). Use `*`
+	// to match within a path segment and `**` to match across segments. Up to 200
+	// patterns; each pattern up to 2000 characters. An empty array (or omitting the
+	// field) matches all URLs — equivalent to `['**']`. The host(s) targeted here must
+	// also appear in the parent experiment settings' `whitelistDomains` — that
+	// allowlist is what limits which domains can load your experiments (see
+	// `GET /experiment-settings`). If the host is missing, the SDK refuses to load
+	// there and the experiment never runs, even after `POST /experiments/{id}/start`
+	// succeeds.
+	URLPatterns []string `json:"urlPatterns" api:"required"`
+	// Reserved audience identifier. It is stored with the experiment but is not
+	// evaluated by the browser or server-side experiment runtime. Use
+	// `visitorProperties`, URL patterns, query parameters, or visitor status for
+	// runtime eligibility.
+	AudienceID string `json:"audienceId" api:"nullable"`
+	// Additional query-string conditions that must all match for the visitor to
+	// qualify.
+	QueryParams []ExperimentUnarchiveResponseTargetingRulesQueryParam `json:"queryParams" api:"nullable"`
+	// Optional runtime targeting rules. Recognized namespaced keys read visitor
+	// context (`geo.*`, `utm.*`, `initial_utm.*`, `device.*`, `time.*`,
+	// `query_params.*`, `visitor_status`, and `referrer`); any other bare key reads an
+	// accumulated personalization property.
+	VisitorProperties any `json:"visitorProperties" api:"nullable"`
+	// Whether the experiment should target new visitors, returning visitors, or any
+	// visitor.
+	//
+	// Any of "any", "new", "returning".
+	VisitorStatus string `json:"visitorStatus" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		URLPatterns       respjson.Field
+		AudienceID        respjson.Field
+		QueryParams       respjson.Field
+		VisitorProperties respjson.Field
+		VisitorStatus     respjson.Field
+		ExtraFields       map[string]respjson.Field
+		raw               string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseTargetingRules) RawJSON() string { return r.JSON.raw }
+func (r *ExperimentUnarchiveResponseTargetingRules) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExperimentUnarchiveResponseTargetingRulesQueryParam struct {
+	// Query string key to inspect on the current page URL.
+	Key string `json:"key" api:"required"`
+	// Comparison operator applied to the query string value.
+	//
+	// Any of "contains", "equals", "exists", "not_equals", "not_exists", "regex".
+	Operator string `json:"operator" api:"required"`
+	// Comparison value used by operators that require one. Omit for `exists` and
+	// `not_exists`.
+	Value string `json:"value" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Key         respjson.Field
+		Operator    respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentUnarchiveResponseTargetingRulesQueryParam) RawJSON() string { return r.JSON.raw }
+func (r *ExperimentUnarchiveResponseTargetingRulesQueryParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Experiment mode. `ab` and `multivariate` use traffic allocation and results;
+// `personalization` is always-on targeting.
+type ExperimentUnarchiveResponseType string
+
+const (
+	ExperimentUnarchiveResponseTypeAb              ExperimentUnarchiveResponseType = "ab"
+	ExperimentUnarchiveResponseTypeMultivariate    ExperimentUnarchiveResponseType = "multivariate"
+	ExperimentUnarchiveResponseTypePersonalization ExperimentUnarchiveResponseType = "personalization"
+)
+
 type ExperimentStopResponse struct {
 	Experiment ExperimentStopResponseExperiment `json:"experiment" api:"required"`
 	// Whether the status change was also published to the current live version
@@ -17571,6 +23404,10 @@ type ExperimentStopResponseExperiment struct {
 	AnalysisMetricSnapshot ExperimentStopResponseExperimentAnalysisMetricSnapshot `json:"analysisMetricSnapshot" api:"nullable"`
 	// ISO-8601 timestamp when the analysis plan was locked at experiment start.
 	AnalysisStartedAt string `json:"analysisStartedAt" api:"nullable"`
+	// ISO-8601 timestamp when the experiment was archived. Archived experiments are
+	// left out of the list unless `archived=true`, and cannot start, resume, or roll
+	// out until unarchived.
+	ArchivedAt string `json:"archivedAt" api:"nullable"`
 	// Optional human-readable hypothesis or summary. In GraphQL this is backed by the
 	// experiment hypothesis field.
 	Description string `json:"description" api:"nullable"`
@@ -17619,6 +23456,7 @@ type ExperimentStopResponseExperiment struct {
 		AnalysisConfig         respjson.Field
 		AnalysisMetricSnapshot respjson.Field
 		AnalysisStartedAt      respjson.Field
+		ArchivedAt             respjson.Field
 		Description            respjson.Field
 		FolderID               respjson.Field
 		IncludeQueryString     respjson.Field
@@ -20333,6 +26171,10 @@ type ExperimentRolloutResponseExperiment struct {
 	AnalysisMetricSnapshot ExperimentRolloutResponseExperimentAnalysisMetricSnapshot `json:"analysisMetricSnapshot" api:"nullable"`
 	// ISO-8601 timestamp when the analysis plan was locked at experiment start.
 	AnalysisStartedAt string `json:"analysisStartedAt" api:"nullable"`
+	// ISO-8601 timestamp when the experiment was archived. Archived experiments are
+	// left out of the list unless `archived=true`, and cannot start, resume, or roll
+	// out until unarchived.
+	ArchivedAt string `json:"archivedAt" api:"nullable"`
 	// Optional human-readable hypothesis or summary. In GraphQL this is backed by the
 	// experiment hypothesis field.
 	Description string `json:"description" api:"nullable"`
@@ -20381,6 +26223,7 @@ type ExperimentRolloutResponseExperiment struct {
 		AnalysisConfig         respjson.Field
 		AnalysisMetricSnapshot respjson.Field
 		AnalysisStartedAt      respjson.Field
+		ArchivedAt             respjson.Field
 		Description            respjson.Field
 		FolderID               respjson.Field
 		IncludeQueryString     respjson.Field
@@ -23101,6 +28944,10 @@ type ExperimentEndRolloutResponseExperiment struct {
 	AnalysisMetricSnapshot ExperimentEndRolloutResponseExperimentAnalysisMetricSnapshot `json:"analysisMetricSnapshot" api:"nullable"`
 	// ISO-8601 timestamp when the analysis plan was locked at experiment start.
 	AnalysisStartedAt string `json:"analysisStartedAt" api:"nullable"`
+	// ISO-8601 timestamp when the experiment was archived. Archived experiments are
+	// left out of the list unless `archived=true`, and cannot start, resume, or roll
+	// out until unarchived.
+	ArchivedAt string `json:"archivedAt" api:"nullable"`
 	// Optional human-readable hypothesis or summary. In GraphQL this is backed by the
 	// experiment hypothesis field.
 	Description string `json:"description" api:"nullable"`
@@ -23149,6 +28996,7 @@ type ExperimentEndRolloutResponseExperiment struct {
 		AnalysisConfig         respjson.Field
 		AnalysisMetricSnapshot respjson.Field
 		AnalysisStartedAt      respjson.Field
+		ArchivedAt             respjson.Field
 		Description            respjson.Field
 		FolderID               respjson.Field
 		IncludeQueryString     respjson.Field
@@ -25843,6 +31691,10 @@ type ExperimentWinnerResponse struct {
 	AnalysisMetricSnapshot ExperimentWinnerResponseAnalysisMetricSnapshot `json:"analysisMetricSnapshot" api:"nullable"`
 	// ISO-8601 timestamp when the analysis plan was locked at experiment start.
 	AnalysisStartedAt string `json:"analysisStartedAt" api:"nullable"`
+	// ISO-8601 timestamp when the experiment was archived. Archived experiments are
+	// left out of the list unless `archived=true`, and cannot start, resume, or roll
+	// out until unarchived.
+	ArchivedAt string `json:"archivedAt" api:"nullable"`
 	// Optional human-readable hypothesis or summary. In GraphQL this is backed by the
 	// experiment hypothesis field.
 	Description string `json:"description" api:"nullable"`
@@ -25891,6 +31743,7 @@ type ExperimentWinnerResponse struct {
 		AnalysisConfig         respjson.Field
 		AnalysisMetricSnapshot respjson.Field
 		AnalysisStartedAt      respjson.Field
+		ArchivedAt             respjson.Field
 		Description            respjson.Field
 		FolderID               respjson.Field
 		IncludeQueryString     respjson.Field
@@ -28611,6 +34464,10 @@ type ExperimentPauseResponseExperiment struct {
 	AnalysisMetricSnapshot ExperimentPauseResponseExperimentAnalysisMetricSnapshot `json:"analysisMetricSnapshot" api:"nullable"`
 	// ISO-8601 timestamp when the analysis plan was locked at experiment start.
 	AnalysisStartedAt string `json:"analysisStartedAt" api:"nullable"`
+	// ISO-8601 timestamp when the experiment was archived. Archived experiments are
+	// left out of the list unless `archived=true`, and cannot start, resume, or roll
+	// out until unarchived.
+	ArchivedAt string `json:"archivedAt" api:"nullable"`
 	// Optional human-readable hypothesis or summary. In GraphQL this is backed by the
 	// experiment hypothesis field.
 	Description string `json:"description" api:"nullable"`
@@ -28659,6 +34516,7 @@ type ExperimentPauseResponseExperiment struct {
 		AnalysisConfig         respjson.Field
 		AnalysisMetricSnapshot respjson.Field
 		AnalysisStartedAt      respjson.Field
+		ArchivedAt             respjson.Field
 		Description            respjson.Field
 		FolderID               respjson.Field
 		IncludeQueryString     respjson.Field
@@ -31375,6 +37233,10 @@ type ExperimentResumeResponseExperiment struct {
 	AnalysisMetricSnapshot ExperimentResumeResponseExperimentAnalysisMetricSnapshot `json:"analysisMetricSnapshot" api:"nullable"`
 	// ISO-8601 timestamp when the analysis plan was locked at experiment start.
 	AnalysisStartedAt string `json:"analysisStartedAt" api:"nullable"`
+	// ISO-8601 timestamp when the experiment was archived. Archived experiments are
+	// left out of the list unless `archived=true`, and cannot start, resume, or roll
+	// out until unarchived.
+	ArchivedAt string `json:"archivedAt" api:"nullable"`
 	// Optional human-readable hypothesis or summary. In GraphQL this is backed by the
 	// experiment hypothesis field.
 	Description string `json:"description" api:"nullable"`
@@ -31423,6 +37285,7 @@ type ExperimentResumeResponseExperiment struct {
 		AnalysisConfig         respjson.Field
 		AnalysisMetricSnapshot respjson.Field
 		AnalysisStartedAt      respjson.Field
+		ArchivedAt             respjson.Field
 		Description            respjson.Field
 		FolderID               respjson.Field
 		IncludeQueryString     respjson.Field
@@ -34634,6 +40497,9 @@ type ExperimentListParams struct {
 	// Maximum number of items to return. Defaults to 25; values below 1 are clamped to
 	// 1 and values above 100 are clamped to 100.
 	Limit param.Opt[int64] `query:"limit,omitzero" json:"-"`
+	// Omit or send `false` to list unarchived experiments; send `true` to list only
+	// archived ones.
+	Archived param.Opt[bool] `query:"archived,omitzero" json:"-"`
 	// Opaque pagination cursor from pagination.nextCursor in the previous response. Do
 	// not decode or modify it. Malformed cursors return 400 Bad Request.
 	Cursor param.Opt[string] `query:"cursor,omitzero" json:"-"`

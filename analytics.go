@@ -58,6 +58,18 @@ func (r *AnalyticsService) PropertySuggestions(ctx context.Context, query Analyt
 	return res, err
 }
 
+// Read the time zone this organization counts analytics days in. Insight, funnel,
+// journey and dashboard dates, presets and daily buckets use it, and Insight
+// results echo it as `scope.timeZone`. Returns `UTC` with `isSet: false` until an
+// admin sets a zone. Requires API-key scope or current OAuth user permission:
+// web-analytics:view
+func (r *AnalyticsService) ReportingTimeZone(ctx context.Context, opts ...option.RequestOption) (res *AnalyticsReportingTimeZoneResponse, err error) {
+	opts = slices.Concat(r.Options, opts)
+	path := "rest/v1/analytics/reporting-time-zone"
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, nil, &res, opts...)
+	return res, err
+}
+
 // Discover the event names this account has collected in the last 30 days, for
 // Insight metric `eventNames`, the `eventName` of funnel steps and journey flows,
 // or the `eventName` filter of `GET /rest/v1/analytics/property-suggestions`.
@@ -218,6 +230,31 @@ type AnalyticsPropertySuggestionsResponseEntity struct {
 // Returns the unmodified JSON received from the API
 func (r AnalyticsPropertySuggestionsResponseEntity) RawJSON() string { return r.JSON.raw }
 func (r *AnalyticsPropertySuggestionsResponseEntity) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type AnalyticsReportingTimeZoneResponse struct {
+	// False while no admin has chosen a zone, so `timeZone` is the `UTC` default.
+	IsSet bool `json:"isSet" api:"required"`
+	// IANA time zone the organization counts analytics days in: date ranges, presets,
+	// daily buckets and "today" on Insights, Funnels, Journeys and dashboards. `UTC`
+	// until an admin sets one.
+	TimeZone string `json:"timeZone" api:"required"`
+	// Changes when the zone changes. `default` while no zone is set.
+	Version string `json:"version" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		IsSet       respjson.Field
+		TimeZone    respjson.Field
+		Version     respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AnalyticsReportingTimeZoneResponse) RawJSON() string { return r.JSON.raw }
+func (r *AnalyticsReportingTimeZoneResponse) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
