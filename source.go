@@ -136,13 +136,15 @@ func (r *SourceService) Delete(ctx context.Context, id string, opts ...option.Re
 
 // Returns the install or ingest tokens for a source. The response is a
 // discriminated union on `sourceType`: pixel sources return
-// `{ sourceType: "pixel", token, testToken, installScript, testInstallScript }`,
+// `{ sourceType: "pixel", token, testToken, installScript, testInstallScript, customDomain }`,
 // and webhook sources return
 // `{ sourceType: "webhook", token, testToken, ingestUrl, testIngestUrl, sampleCurl }`.
 // Inspect the source's `type` field (`GET /rest/v1/sources/{id}`) to know which
-// variant to expect. Requires API-key scope or current OAuth user permission:
-// source:view
-func (r *SourceService) Tokens(ctx context.Context, id string, opts ...option.RequestOption) (res *SourceTokensResponseUnion, err error) {
+// variant to expect. Pixel install scripts load from the first ready custom domain
+// unless `customDomain` names another ready domain or is empty for the Ours CDN;
+// `customDomain` in the response says which was used. Requires API-key scope or
+// current OAuth user permission: source:view
+func (r *SourceService) Tokens(ctx context.Context, id string, query SourceTokensParams, opts ...option.RequestOption) (res *SourceTokensResponseUnion, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {
 		err = errors.New("missing required id parameter")
@@ -153,7 +155,7 @@ func (r *SourceService) Tokens(ctx context.Context, id string, opts ...option.Re
 	if err != nil {
 		return nil, err
 	}
-	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, nil, &res, opts...)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, query, &res, opts...)
 	return res, err
 }
 
@@ -801,6 +803,8 @@ func (r *SourceDeleteResponse) UnmarshalJSON(data []byte) error {
 type SourceTokensResponseUnion struct {
 	Token string `json:"token"`
 	// This field is from variant [SourceTokensResponseObject].
+	CustomDomain string `json:"customDomain"`
+	// This field is from variant [SourceTokensResponseObject].
 	InstallScript string `json:"installScript"`
 	SourceType    string `json:"sourceType"`
 	// This field is from variant [SourceTokensResponseObject].
@@ -814,6 +818,7 @@ type SourceTokensResponseUnion struct {
 	TestIngestURL string `json:"testIngestUrl"`
 	JSON          struct {
 		Token             respjson.Field
+		CustomDomain      respjson.Field
 		InstallScript     respjson.Field
 		SourceType        respjson.Field
 		TestInstallScript respjson.Field
@@ -845,6 +850,9 @@ func (r *SourceTokensResponseUnion) UnmarshalJSON(data []byte) error {
 type SourceTokensResponseObject struct {
 	// Install token for the source.
 	Token string `json:"token" api:"required"`
+	// Custom domain the install scripts load from, or null when they load from the
+	// Ours CDN.
+	CustomDomain string `json:"customDomain" api:"required"`
 	// Ready-to-paste install snippet for the production token, including linked
 	// runtime tokens for supported modules.
 	InstallScript string `json:"installScript" api:"required"`
@@ -860,6 +868,7 @@ type SourceTokensResponseObject struct {
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Token             respjson.Field
+		CustomDomain      respjson.Field
 		InstallScript     respjson.Field
 		SourceType        respjson.Field
 		TestInstallScript respjson.Field
@@ -1163,3 +1172,20 @@ const (
 	SourceUpdateParamsStatusDisabled SourceUpdateParamsStatus = "Disabled"
 	SourceUpdateParamsStatusEnabled  SourceUpdateParamsStatus = "Enabled"
 )
+
+type SourceTokensParams struct {
+	// Custom domain a pixel source's install scripts load from. Omit it to use the
+	// account's first ready custom domain, or the Ours CDN when none is ready. Send an
+	// empty string to use the Ours CDN, or a ready domain from the custom domain setup
+	// to use that one; any other domain is a 400. Webhook sources ignore it.
+	CustomDomain param.Opt[string] `query:"customDomain,omitzero" json:"-"`
+	paramObj
+}
+
+// URLQuery serializes [SourceTokensParams]'s query parameters as `url.Values`.
+func (r SourceTokensParams) URLQuery() (v url.Values, err error) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatComma,
+		NestedFormat: apiquery.NestedQueryFormatBrackets,
+	})
+}

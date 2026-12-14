@@ -1299,10 +1299,10 @@ const (
 type SurveyNewParams struct {
 	// Survey name shown in the dashboard.
 	Name string `json:"name" api:"required"`
-	// Start from a ready-made template: `nps`, `csat`, `patient-experience`. Omit for
-	// a blank survey with one open question.
+	// Start from a ready-made template: `nps`, `csat`, `patient-experience`,
+	// `appointment-request`. Omit for a blank survey with one open question.
 	//
-	// Any of "nps", "csat", "patient-experience".
+	// Any of "nps", "csat", "patient-experience", "appointment-request".
 	TemplateID SurveyNewParamsTemplateID `json:"templateId,omitzero"`
 	paramObj
 }
@@ -1315,14 +1315,15 @@ func (r *SurveyNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Start from a ready-made template: `nps`, `csat`, `patient-experience`. Omit for
-// a blank survey with one open question.
+// Start from a ready-made template: `nps`, `csat`, `patient-experience`,
+// `appointment-request`. Omit for a blank survey with one open question.
 type SurveyNewParamsTemplateID string
 
 const (
-	SurveyNewParamsTemplateIDNps               SurveyNewParamsTemplateID = "nps"
-	SurveyNewParamsTemplateIDCsat              SurveyNewParamsTemplateID = "csat"
-	SurveyNewParamsTemplateIDPatientExperience SurveyNewParamsTemplateID = "patient-experience"
+	SurveyNewParamsTemplateIDNps                SurveyNewParamsTemplateID = "nps"
+	SurveyNewParamsTemplateIDCsat               SurveyNewParamsTemplateID = "csat"
+	SurveyNewParamsTemplateIDPatientExperience  SurveyNewParamsTemplateID = "patient-experience"
+	SurveyNewParamsTemplateIDAppointmentRequest SurveyNewParamsTemplateID = "appointment-request"
 )
 
 type SurveyUpdateParams struct {

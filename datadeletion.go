@@ -45,9 +45,8 @@ func NewDataDeletionService(opts ...option.RequestOption) (r DataDeletionService
 // deletion, and the same key with a different body returns 409. Set `dryRun` to
 // see what would be deleted without deleting anything. Poll
 // `GET /rest/v1/data-deletions/{id}` for progress. Requires the
-// privacy:delete-subject-data scope, which only admins hold by default, and is
-// available to internal accounts only. Requires API-key scope or current OAuth
-// user permission: privacy:delete-subject-data
+// privacy:delete-subject-data scope, which only admins hold by default. Requires
+// API-key scope or current OAuth user permission: privacy:delete-subject-data
 func (r *DataDeletionService) New(ctx context.Context, body DataDeletionNewParams, opts ...option.RequestOption) (res *DataDeletionNewResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	path := "rest/v1/data-deletions"

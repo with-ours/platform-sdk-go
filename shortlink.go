@@ -1275,7 +1275,8 @@ type ShortLinkListParams struct {
 	Cursor param.Opt[string] `query:"cursor,omitzero" json:"-"`
 	// Case-insensitive substring filter on the short link name.
 	NameContains param.Opt[string] `query:"nameContains,omitzero" json:"-"`
-	// Case-insensitive search across name, destination URL, and public code.
+	// Case-insensitive search across name, destination URL, and public code. Use it to
+	// find the link behind a code or URL.
 	Search param.Opt[string] `query:"search,omitzero" json:"-"`
 	// Filter by short link status.
 	//

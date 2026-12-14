@@ -28,7 +28,7 @@ Or to pin the version:
 <!-- x-release-please-start-version -->
 
 ```sh
-go get -u 'github.com/with-ours/platform-sdk-go/v2@v2.34.0'
+go get -u 'github.com/with-ours/platform-sdk-go/v2@v2.35.0'
 ```
 
 <!-- x-release-please-end -->
@@ -92,7 +92,11 @@ func main() {
 	client := oursprivacy.NewClient(
 		option.WithAPIKey(os.Getenv("OURS_PRIVACY_API_KEY")), // This is the default and can be omitted
 	)
-	response, err := client.Sources.Tokens(context.TODO(), "YOUR_SOURCE_ID")
+	response, err := client.Sources.Tokens(
+		context.TODO(),
+		"YOUR_SOURCE_ID",
+		oursprivacy.SourceTokensParams{},
+	)
 	if err != nil {
 		panic(err.Error())
 	}
