@@ -213,12 +213,14 @@ type DestinationListResponse struct {
 	Type DestinationListResponseType `json:"type" api:"required"`
 	// Organization folder this destination is filed in, or `null` when unassigned.
 	// Filter the list by it with `folder`.
-	FolderID           string                                         `json:"folderId" api:"nullable"`
-	HashingSalt        string                                         `json:"hashingSalt" api:"nullable"`
-	LimitedToSourceIDs []string                                       `json:"limitedToSourceIds" api:"nullable"`
-	Name               string                                         `json:"name" api:"nullable"`
-	Settings           map[string]DestinationListResponseSettingUnion `json:"settings" api:"nullable"`
-	UpdatedAt          string                                         `json:"updatedAt" api:"nullable"`
+	FolderID           string   `json:"folderId" api:"nullable"`
+	HashingSalt        string   `json:"hashingSalt" api:"nullable"`
+	LimitedToSourceIDs []string `json:"limitedToSourceIds" api:"nullable"`
+	Name               string   `json:"name" api:"nullable"`
+	// Derived, read-only credential state. PATCH ignores it.
+	ResolvedValues DestinationListResponseResolvedValues          `json:"resolvedValues" api:"nullable"`
+	Settings       map[string]DestinationListResponseSettingUnion `json:"settings" api:"nullable"`
+	UpdatedAt      string                                         `json:"updatedAt" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID                 respjson.Field
@@ -229,6 +231,7 @@ type DestinationListResponse struct {
 		HashingSalt        respjson.Field
 		LimitedToSourceIDs respjson.Field
 		Name               respjson.Field
+		ResolvedValues     respjson.Field
 		Settings           respjson.Field
 		UpdatedAt          respjson.Field
 		ExtraFields        map[string]respjson.Field
@@ -362,6 +365,51 @@ const (
 	DestinationListResponseTypeZoomInfo                     DestinationListResponseType = "ZoomInfo"
 )
 
+// Derived, read-only credential state. PATCH ignores it.
+type DestinationListResponseResolvedValues struct {
+	// Secret setting keys that hold a stored value. Their values in `settings` are
+	// masked; send the mask back unchanged to keep a secret, a new value to replace
+	// it, or `null` to clear it.
+	ConfiguredSecretKeys []string `json:"configuredSecretKeys" api:"required"`
+	// Last-four previews for configured secrets with at least 12 printable ASCII
+	// characters. Encrypted values and values with whitespace have no hint; use
+	// `configuredSecretKeys` for state.
+	SecretHints []DestinationListResponseResolvedValuesSecretHint `json:"secretHints" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ConfiguredSecretKeys respjson.Field
+		SecretHints          respjson.Field
+		ExtraFields          map[string]respjson.Field
+		raw                  string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DestinationListResponseResolvedValues) RawJSON() string { return r.JSON.raw }
+func (r *DestinationListResponseResolvedValues) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DestinationListResponseResolvedValuesSecretHint struct {
+	// The last four characters of the stored value, after a mask.
+	Hint string `json:"hint" api:"required"`
+	// Secret setting key, as in `settings`.
+	Key string `json:"key" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Hint        respjson.Field
+		Key         respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DestinationListResponseResolvedValuesSecretHint) RawJSON() string { return r.JSON.raw }
+func (r *DestinationListResponseResolvedValuesSecretHint) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // DestinationListResponseSettingUnion contains all possible properties and values
 // from [string], [float64], [bool], [[]any], [map[string]any].
 //
@@ -455,12 +503,14 @@ type DestinationNewResponse struct {
 	Type DestinationNewResponseType `json:"type" api:"required"`
 	// Organization folder this destination is filed in, or `null` when unassigned.
 	// Filter the list by it with `folder`.
-	FolderID           string                                        `json:"folderId" api:"nullable"`
-	HashingSalt        string                                        `json:"hashingSalt" api:"nullable"`
-	LimitedToSourceIDs []string                                      `json:"limitedToSourceIds" api:"nullable"`
-	Name               string                                        `json:"name" api:"nullable"`
-	Settings           map[string]DestinationNewResponseSettingUnion `json:"settings" api:"nullable"`
-	UpdatedAt          string                                        `json:"updatedAt" api:"nullable"`
+	FolderID           string   `json:"folderId" api:"nullable"`
+	HashingSalt        string   `json:"hashingSalt" api:"nullable"`
+	LimitedToSourceIDs []string `json:"limitedToSourceIds" api:"nullable"`
+	Name               string   `json:"name" api:"nullable"`
+	// Derived, read-only credential state. PATCH ignores it.
+	ResolvedValues DestinationNewResponseResolvedValues          `json:"resolvedValues" api:"nullable"`
+	Settings       map[string]DestinationNewResponseSettingUnion `json:"settings" api:"nullable"`
+	UpdatedAt      string                                        `json:"updatedAt" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID                 respjson.Field
@@ -471,6 +521,7 @@ type DestinationNewResponse struct {
 		HashingSalt        respjson.Field
 		LimitedToSourceIDs respjson.Field
 		Name               respjson.Field
+		ResolvedValues     respjson.Field
 		Settings           respjson.Field
 		UpdatedAt          respjson.Field
 		ExtraFields        map[string]respjson.Field
@@ -604,6 +655,51 @@ const (
 	DestinationNewResponseTypeZoomInfo                     DestinationNewResponseType = "ZoomInfo"
 )
 
+// Derived, read-only credential state. PATCH ignores it.
+type DestinationNewResponseResolvedValues struct {
+	// Secret setting keys that hold a stored value. Their values in `settings` are
+	// masked; send the mask back unchanged to keep a secret, a new value to replace
+	// it, or `null` to clear it.
+	ConfiguredSecretKeys []string `json:"configuredSecretKeys" api:"required"`
+	// Last-four previews for configured secrets with at least 12 printable ASCII
+	// characters. Encrypted values and values with whitespace have no hint; use
+	// `configuredSecretKeys` for state.
+	SecretHints []DestinationNewResponseResolvedValuesSecretHint `json:"secretHints" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ConfiguredSecretKeys respjson.Field
+		SecretHints          respjson.Field
+		ExtraFields          map[string]respjson.Field
+		raw                  string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DestinationNewResponseResolvedValues) RawJSON() string { return r.JSON.raw }
+func (r *DestinationNewResponseResolvedValues) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DestinationNewResponseResolvedValuesSecretHint struct {
+	// The last four characters of the stored value, after a mask.
+	Hint string `json:"hint" api:"required"`
+	// Secret setting key, as in `settings`.
+	Key string `json:"key" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Hint        respjson.Field
+		Key         respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DestinationNewResponseResolvedValuesSecretHint) RawJSON() string { return r.JSON.raw }
+func (r *DestinationNewResponseResolvedValuesSecretHint) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // DestinationNewResponseSettingUnion contains all possible properties and values
 // from [string], [float64], [bool], [[]any], [map[string]any].
 //
@@ -697,12 +793,14 @@ type DestinationGetResponse struct {
 	Type DestinationGetResponseType `json:"type" api:"required"`
 	// Organization folder this destination is filed in, or `null` when unassigned.
 	// Filter the list by it with `folder`.
-	FolderID           string                                        `json:"folderId" api:"nullable"`
-	HashingSalt        string                                        `json:"hashingSalt" api:"nullable"`
-	LimitedToSourceIDs []string                                      `json:"limitedToSourceIds" api:"nullable"`
-	Name               string                                        `json:"name" api:"nullable"`
-	Settings           map[string]DestinationGetResponseSettingUnion `json:"settings" api:"nullable"`
-	UpdatedAt          string                                        `json:"updatedAt" api:"nullable"`
+	FolderID           string   `json:"folderId" api:"nullable"`
+	HashingSalt        string   `json:"hashingSalt" api:"nullable"`
+	LimitedToSourceIDs []string `json:"limitedToSourceIds" api:"nullable"`
+	Name               string   `json:"name" api:"nullable"`
+	// Derived, read-only credential state. PATCH ignores it.
+	ResolvedValues DestinationGetResponseResolvedValues          `json:"resolvedValues" api:"nullable"`
+	Settings       map[string]DestinationGetResponseSettingUnion `json:"settings" api:"nullable"`
+	UpdatedAt      string                                        `json:"updatedAt" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID                 respjson.Field
@@ -713,6 +811,7 @@ type DestinationGetResponse struct {
 		HashingSalt        respjson.Field
 		LimitedToSourceIDs respjson.Field
 		Name               respjson.Field
+		ResolvedValues     respjson.Field
 		Settings           respjson.Field
 		UpdatedAt          respjson.Field
 		ExtraFields        map[string]respjson.Field
@@ -846,6 +945,51 @@ const (
 	DestinationGetResponseTypeZoomInfo                     DestinationGetResponseType = "ZoomInfo"
 )
 
+// Derived, read-only credential state. PATCH ignores it.
+type DestinationGetResponseResolvedValues struct {
+	// Secret setting keys that hold a stored value. Their values in `settings` are
+	// masked; send the mask back unchanged to keep a secret, a new value to replace
+	// it, or `null` to clear it.
+	ConfiguredSecretKeys []string `json:"configuredSecretKeys" api:"required"`
+	// Last-four previews for configured secrets with at least 12 printable ASCII
+	// characters. Encrypted values and values with whitespace have no hint; use
+	// `configuredSecretKeys` for state.
+	SecretHints []DestinationGetResponseResolvedValuesSecretHint `json:"secretHints" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ConfiguredSecretKeys respjson.Field
+		SecretHints          respjson.Field
+		ExtraFields          map[string]respjson.Field
+		raw                  string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DestinationGetResponseResolvedValues) RawJSON() string { return r.JSON.raw }
+func (r *DestinationGetResponseResolvedValues) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DestinationGetResponseResolvedValuesSecretHint struct {
+	// The last four characters of the stored value, after a mask.
+	Hint string `json:"hint" api:"required"`
+	// Secret setting key, as in `settings`.
+	Key string `json:"key" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Hint        respjson.Field
+		Key         respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DestinationGetResponseResolvedValuesSecretHint) RawJSON() string { return r.JSON.raw }
+func (r *DestinationGetResponseResolvedValuesSecretHint) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // DestinationGetResponseSettingUnion contains all possible properties and values
 // from [string], [float64], [bool], [[]any], [map[string]any].
 //
@@ -939,12 +1083,14 @@ type DestinationUpdateResponse struct {
 	Type DestinationUpdateResponseType `json:"type" api:"required"`
 	// Organization folder this destination is filed in, or `null` when unassigned.
 	// Filter the list by it with `folder`.
-	FolderID           string                                           `json:"folderId" api:"nullable"`
-	HashingSalt        string                                           `json:"hashingSalt" api:"nullable"`
-	LimitedToSourceIDs []string                                         `json:"limitedToSourceIds" api:"nullable"`
-	Name               string                                           `json:"name" api:"nullable"`
-	Settings           map[string]DestinationUpdateResponseSettingUnion `json:"settings" api:"nullable"`
-	UpdatedAt          string                                           `json:"updatedAt" api:"nullable"`
+	FolderID           string   `json:"folderId" api:"nullable"`
+	HashingSalt        string   `json:"hashingSalt" api:"nullable"`
+	LimitedToSourceIDs []string `json:"limitedToSourceIds" api:"nullable"`
+	Name               string   `json:"name" api:"nullable"`
+	// Derived, read-only credential state. PATCH ignores it.
+	ResolvedValues DestinationUpdateResponseResolvedValues          `json:"resolvedValues" api:"nullable"`
+	Settings       map[string]DestinationUpdateResponseSettingUnion `json:"settings" api:"nullable"`
+	UpdatedAt      string                                           `json:"updatedAt" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID                 respjson.Field
@@ -955,6 +1101,7 @@ type DestinationUpdateResponse struct {
 		HashingSalt        respjson.Field
 		LimitedToSourceIDs respjson.Field
 		Name               respjson.Field
+		ResolvedValues     respjson.Field
 		Settings           respjson.Field
 		UpdatedAt          respjson.Field
 		ExtraFields        map[string]respjson.Field
@@ -1088,6 +1235,51 @@ const (
 	DestinationUpdateResponseTypeZoomInfo                     DestinationUpdateResponseType = "ZoomInfo"
 )
 
+// Derived, read-only credential state. PATCH ignores it.
+type DestinationUpdateResponseResolvedValues struct {
+	// Secret setting keys that hold a stored value. Their values in `settings` are
+	// masked; send the mask back unchanged to keep a secret, a new value to replace
+	// it, or `null` to clear it.
+	ConfiguredSecretKeys []string `json:"configuredSecretKeys" api:"required"`
+	// Last-four previews for configured secrets with at least 12 printable ASCII
+	// characters. Encrypted values and values with whitespace have no hint; use
+	// `configuredSecretKeys` for state.
+	SecretHints []DestinationUpdateResponseResolvedValuesSecretHint `json:"secretHints" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ConfiguredSecretKeys respjson.Field
+		SecretHints          respjson.Field
+		ExtraFields          map[string]respjson.Field
+		raw                  string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DestinationUpdateResponseResolvedValues) RawJSON() string { return r.JSON.raw }
+func (r *DestinationUpdateResponseResolvedValues) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DestinationUpdateResponseResolvedValuesSecretHint struct {
+	// The last four characters of the stored value, after a mask.
+	Hint string `json:"hint" api:"required"`
+	// Secret setting key, as in `settings`.
+	Key string `json:"key" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Hint        respjson.Field
+		Key         respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DestinationUpdateResponseResolvedValuesSecretHint) RawJSON() string { return r.JSON.raw }
+func (r *DestinationUpdateResponseResolvedValuesSecretHint) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // DestinationUpdateResponseSettingUnion contains all possible properties and
 // values from [string], [float64], [bool], [[]any], [map[string]any].
 //
@@ -1181,12 +1373,14 @@ type DestinationCloneResponse struct {
 	Type DestinationCloneResponseType `json:"type" api:"required"`
 	// Organization folder this destination is filed in, or `null` when unassigned.
 	// Filter the list by it with `folder`.
-	FolderID           string                                          `json:"folderId" api:"nullable"`
-	HashingSalt        string                                          `json:"hashingSalt" api:"nullable"`
-	LimitedToSourceIDs []string                                        `json:"limitedToSourceIds" api:"nullable"`
-	Name               string                                          `json:"name" api:"nullable"`
-	Settings           map[string]DestinationCloneResponseSettingUnion `json:"settings" api:"nullable"`
-	UpdatedAt          string                                          `json:"updatedAt" api:"nullable"`
+	FolderID           string   `json:"folderId" api:"nullable"`
+	HashingSalt        string   `json:"hashingSalt" api:"nullable"`
+	LimitedToSourceIDs []string `json:"limitedToSourceIds" api:"nullable"`
+	Name               string   `json:"name" api:"nullable"`
+	// Derived, read-only credential state. PATCH ignores it.
+	ResolvedValues DestinationCloneResponseResolvedValues          `json:"resolvedValues" api:"nullable"`
+	Settings       map[string]DestinationCloneResponseSettingUnion `json:"settings" api:"nullable"`
+	UpdatedAt      string                                          `json:"updatedAt" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID                 respjson.Field
@@ -1197,6 +1391,7 @@ type DestinationCloneResponse struct {
 		HashingSalt        respjson.Field
 		LimitedToSourceIDs respjson.Field
 		Name               respjson.Field
+		ResolvedValues     respjson.Field
 		Settings           respjson.Field
 		UpdatedAt          respjson.Field
 		ExtraFields        map[string]respjson.Field
@@ -1329,6 +1524,51 @@ const (
 	DestinationCloneResponseTypeZohoCRM                      DestinationCloneResponseType = "ZohoCRM"
 	DestinationCloneResponseTypeZoomInfo                     DestinationCloneResponseType = "ZoomInfo"
 )
+
+// Derived, read-only credential state. PATCH ignores it.
+type DestinationCloneResponseResolvedValues struct {
+	// Secret setting keys that hold a stored value. Their values in `settings` are
+	// masked; send the mask back unchanged to keep a secret, a new value to replace
+	// it, or `null` to clear it.
+	ConfiguredSecretKeys []string `json:"configuredSecretKeys" api:"required"`
+	// Last-four previews for configured secrets with at least 12 printable ASCII
+	// characters. Encrypted values and values with whitespace have no hint; use
+	// `configuredSecretKeys` for state.
+	SecretHints []DestinationCloneResponseResolvedValuesSecretHint `json:"secretHints" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ConfiguredSecretKeys respjson.Field
+		SecretHints          respjson.Field
+		ExtraFields          map[string]respjson.Field
+		raw                  string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DestinationCloneResponseResolvedValues) RawJSON() string { return r.JSON.raw }
+func (r *DestinationCloneResponseResolvedValues) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DestinationCloneResponseResolvedValuesSecretHint struct {
+	// The last four characters of the stored value, after a mask.
+	Hint string `json:"hint" api:"required"`
+	// Secret setting key, as in `settings`.
+	Key string `json:"key" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Hint        respjson.Field
+		Key         respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DestinationCloneResponseResolvedValuesSecretHint) RawJSON() string { return r.JSON.raw }
+func (r *DestinationCloneResponseResolvedValuesSecretHint) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
 
 // DestinationCloneResponseSettingUnion contains all possible properties and values
 // from [string], [float64], [bool], [[]any], [map[string]any].

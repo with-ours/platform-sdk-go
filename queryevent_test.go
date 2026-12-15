@@ -26,7 +26,7 @@ func TestQueryEventListWithOptionalParams(t *testing.T) {
 		option.WithAPIKey("My API Key"),
 	)
 	_, err := client.QueryEvents.List(context.TODO(), oursprivacy.QueryEventListParams{
-		Input:        `{"version":1,"from":"2026-11-01","to":"2026-11-17","include":[{"eventNames":["Purchase"]}]}`,
+		Input:        `{"version":1,"from":"2026-11-01","to":"2026-11-01","timeWindow":{"start":"2026-11-01T14:00:00.000Z","end":"2026-11-01T15:00:00.000Z"},"include":[{"eventNames":["Purchase"]}]}`,
 		Cursor:       oursprivacy.String("x"),
 		IncludeCount: oursprivacy.Bool(true),
 		Limit:        oursprivacy.Int(0),
@@ -145,7 +145,7 @@ func TestQueryEventOccurrence(t *testing.T) {
 	)
 	_, err := client.QueryEvents.Occurrence(context.TODO(), oursprivacy.QueryEventOccurrenceParams{
 		Cursor: "x",
-		Input:  `{"version":1,"from":"2026-11-01","to":"2026-11-17","include":[{"eventNames":["Purchase"]}]}`,
+		Input:  `{"version":1,"from":"2026-11-01","to":"2026-11-01","timeWindow":{"start":"2026-11-01T14:00:00.000Z","end":"2026-11-01T15:00:00.000Z"},"include":[{"eventNames":["Purchase"]}]}`,
 	})
 	if err != nil {
 		var apierr *oursprivacy.Error
@@ -170,7 +170,7 @@ func TestQueryEventExportWithOptionalParams(t *testing.T) {
 	)
 	_, err := client.QueryEvents.Export(context.TODO(), oursprivacy.QueryEventExportParams{
 		Format: oursprivacy.QueryEventExportParamsFormatCsv,
-		Input:  `{"version":1,"from":"2026-11-01","to":"2026-11-17","include":[{"eventNames":["Purchase"]}]}`,
+		Input:  `{"version":1,"from":"2026-11-01","to":"2026-11-01","timeWindow":{"start":"2026-11-01T14:00:00.000Z","end":"2026-11-01T15:00:00.000Z"},"include":[{"eventNames":["Purchase"]}]}`,
 		Cursor: oursprivacy.String("x"),
 		Limit:  oursprivacy.Int(0),
 	})
