@@ -53,6 +53,7 @@ type Client struct {
 	WebScanners                WebScannerService
 	Me                         MeService
 	PersonalizationProperties  PersonalizationPropertyService
+	Flags                      FlagService
 	CustomDomains              CustomDomainService
 	Analytics                  AnalyticsService
 	Dashboards                 DashboardService
@@ -135,6 +136,7 @@ func NewClient(opts ...option.RequestOption) (r Client) {
 	r.WebScanners = NewWebScannerService(opts...)
 	r.Me = NewMeService(opts...)
 	r.PersonalizationProperties = NewPersonalizationPropertyService(opts...)
+	r.Flags = NewFlagService(opts...)
 	r.CustomDomains = NewCustomDomainService(opts...)
 	r.Analytics = NewAnalyticsService(opts...)
 	r.Dashboards = NewDashboardService(opts...)

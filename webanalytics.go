@@ -700,7 +700,8 @@ const (
 )
 
 type WebAnalyticsOverviewParams struct {
-	// Inclusive lower bound of the analysis window as `YYYY-MM-DD`.
+	// Inclusive first day of the analysis window as `YYYY-MM-DD`, in the
+	// organization's reporting time zone (UTC unless set).
 	From time.Time `query:"from" api:"required" format:"date" json:"-"`
 	// Timeseries bucket interval. Minute queries are capped to the most recent 24
 	// hours.
@@ -710,7 +711,8 @@ type WebAnalyticsOverviewParams struct {
 	// Any of "unique_visitors", "total_visits", "pageviews", "views_per_visit",
 	// "bounce_rate", "visit_duration".
 	Metric WebAnalyticsOverviewParamsMetric `query:"metric,omitzero" api:"required" json:"-"`
-	// Inclusive upper bound of the analysis window as `YYYY-MM-DD`.
+	// Inclusive last day of the analysis window as `YYYY-MM-DD`, in the organization's
+	// reporting time zone (UTC unless set).
 	To time.Time `query:"to" api:"required" format:"date" json:"-"`
 	// Exclude detected bot sessions. Defaults to true.
 	ExcludeBots param.Opt[bool] `query:"excludeBots,omitzero" json:"-"`
@@ -757,9 +759,11 @@ const (
 type WebAnalyticsSourcesParams struct {
 	// Any of "referrer", "campaign", "source", "medium", "content", "term".
 	Dimension WebAnalyticsSourcesParamsDimension `query:"dimension,omitzero" api:"required" json:"-"`
-	// Inclusive lower bound of the analysis window as `YYYY-MM-DD`.
+	// Inclusive first day of the analysis window as `YYYY-MM-DD`, in the
+	// organization's reporting time zone (UTC unless set).
 	From time.Time `query:"from" api:"required" format:"date" json:"-"`
-	// Inclusive upper bound of the analysis window as `YYYY-MM-DD`.
+	// Inclusive last day of the analysis window as `YYYY-MM-DD`, in the organization's
+	// reporting time zone (UTC unless set).
 	To time.Time `query:"to" api:"required" format:"date" json:"-"`
 	// Exclude detected bot sessions. Defaults to true.
 	ExcludeBots param.Opt[bool] `query:"excludeBots,omitzero" json:"-"`
@@ -791,9 +795,11 @@ const (
 )
 
 type WebAnalyticsPagesParams struct {
-	// Inclusive lower bound of the analysis window as `YYYY-MM-DD`.
+	// Inclusive first day of the analysis window as `YYYY-MM-DD`, in the
+	// organization's reporting time zone (UTC unless set).
 	From time.Time `query:"from" api:"required" format:"date" json:"-"`
-	// Inclusive upper bound of the analysis window as `YYYY-MM-DD`.
+	// Inclusive last day of the analysis window as `YYYY-MM-DD`, in the organization's
+	// reporting time zone (UTC unless set).
 	To time.Time `query:"to" api:"required" format:"date" json:"-"`
 	// Any of "top", "entry", "exit".
 	View WebAnalyticsPagesParamsView `query:"view,omitzero" api:"required" json:"-"`
@@ -826,9 +832,11 @@ const (
 type WebAnalyticsLocationsParams struct {
 	// Any of "country", "region", "city".
 	Dimension WebAnalyticsLocationsParamsDimension `query:"dimension,omitzero" api:"required" json:"-"`
-	// Inclusive lower bound of the analysis window as `YYYY-MM-DD`.
+	// Inclusive first day of the analysis window as `YYYY-MM-DD`, in the
+	// organization's reporting time zone (UTC unless set).
 	From time.Time `query:"from" api:"required" format:"date" json:"-"`
-	// Inclusive upper bound of the analysis window as `YYYY-MM-DD`.
+	// Inclusive last day of the analysis window as `YYYY-MM-DD`, in the organization's
+	// reporting time zone (UTC unless set).
 	To time.Time `query:"to" api:"required" format:"date" json:"-"`
 	// Exclude detected bot sessions. Defaults to true.
 	ExcludeBots param.Opt[bool] `query:"excludeBots,omitzero" json:"-"`
@@ -859,9 +867,11 @@ const (
 type WebAnalyticsDevicesParams struct {
 	// Any of "device", "browser", "os".
 	Dimension WebAnalyticsDevicesParamsDimension `query:"dimension,omitzero" api:"required" json:"-"`
-	// Inclusive lower bound of the analysis window as `YYYY-MM-DD`.
+	// Inclusive first day of the analysis window as `YYYY-MM-DD`, in the
+	// organization's reporting time zone (UTC unless set).
 	From time.Time `query:"from" api:"required" format:"date" json:"-"`
-	// Inclusive upper bound of the analysis window as `YYYY-MM-DD`.
+	// Inclusive last day of the analysis window as `YYYY-MM-DD`, in the organization's
+	// reporting time zone (UTC unless set).
 	To time.Time `query:"to" api:"required" format:"date" json:"-"`
 	// Exclude detected bot sessions. Defaults to true.
 	ExcludeBots param.Opt[bool] `query:"excludeBots,omitzero" json:"-"`
@@ -905,11 +915,11 @@ func (r WebAnalyticsCurrentVisitorsParams) URLQuery() (v url.Values, err error) 
 }
 
 type WebAnalyticsPathExplorerParams struct {
-	// Inclusive lower bound of the analysis window as `YYYY-MM-DD`.
+	// Inclusive first day of the analysis window as `YYYY-MM-DD`, in UTC.
 	From time.Time `query:"from" api:"required" format:"date" json:"-"`
 	// JSON-encoded query input.
 	Path string `query:"path" api:"required" json:"-"`
-	// Inclusive upper bound of the analysis window as `YYYY-MM-DD`.
+	// Inclusive last day of the analysis window as `YYYY-MM-DD`, in UTC.
 	To time.Time `query:"to" api:"required" format:"date" json:"-"`
 	// Exclude detected bot sessions. Defaults to true.
 	ExcludeBots param.Opt[bool] `query:"excludeBots,omitzero" json:"-"`
