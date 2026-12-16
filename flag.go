@@ -1277,8 +1277,9 @@ func (r *FlagGetResponseTargetingRulesQueryParam) UnmarshalJSON(data []byte) err
 type FlagUpdateResponse struct {
 	// The flag after the change.
 	Flag FlagUpdateResponseFlag `json:"flag" api:"required"`
-	// Unpublished changes found when publishing, this one included. Above 1 means
-	// other pending changes went live too. Null when nothing was published.
+	// Unpublished changes found when publishing, this one included. Only this flag
+	// goes live, so above 1 means other changes are still waiting to be published.
+	// Null when nothing was published.
 	ConcurrentVersionChanges float64 `json:"concurrentVersionChanges" api:"nullable"`
 	// `published` when the change went live. `pending_publish` means it is saved but
 	// not live yet, for example because the credential cannot publish. Null when the
@@ -1640,8 +1641,9 @@ const (
 type FlagStartResponse struct {
 	// The flag after the change.
 	Flag FlagStartResponseFlag `json:"flag" api:"required"`
-	// Unpublished changes found when publishing, this one included. Above 1 means
-	// other pending changes went live too. Null when nothing was published.
+	// Unpublished changes found when publishing, this one included. Only this flag
+	// goes live, so above 1 means other changes are still waiting to be published.
+	// Null when nothing was published.
 	ConcurrentVersionChanges float64 `json:"concurrentVersionChanges" api:"nullable"`
 	// `published` when the change went live. `pending_publish` means it is saved but
 	// not live yet, for example because the credential cannot publish. Null when the
@@ -2002,8 +2004,9 @@ const (
 type FlagStopResponse struct {
 	// The flag after the change.
 	Flag FlagStopResponseFlag `json:"flag" api:"required"`
-	// Unpublished changes found when publishing, this one included. Above 1 means
-	// other pending changes went live too. Null when nothing was published.
+	// Unpublished changes found when publishing, this one included. Only this flag
+	// goes live, so above 1 means other changes are still waiting to be published.
+	// Null when nothing was published.
 	ConcurrentVersionChanges float64 `json:"concurrentVersionChanges" api:"nullable"`
 	// `published` when the change went live. `pending_publish` means it is saved but
 	// not live yet, for example because the credential cannot publish. Null when the
@@ -2364,8 +2367,9 @@ const (
 type FlagArchiveResponse struct {
 	// The flag after the change.
 	Flag FlagArchiveResponseFlag `json:"flag" api:"required"`
-	// Unpublished changes found when publishing, this one included. Above 1 means
-	// other pending changes went live too. Null when nothing was published.
+	// Unpublished changes found when publishing, this one included. Only this flag
+	// goes live, so above 1 means other changes are still waiting to be published.
+	// Null when nothing was published.
 	ConcurrentVersionChanges float64 `json:"concurrentVersionChanges" api:"nullable"`
 	// `published` when the change went live. `pending_publish` means it is saved but
 	// not live yet, for example because the credential cannot publish. Null when the
@@ -2728,8 +2732,9 @@ const (
 type FlagRolloutResponse struct {
 	// The flag after the change.
 	Flag FlagRolloutResponseFlag `json:"flag" api:"required"`
-	// Unpublished changes found when publishing, this one included. Above 1 means
-	// other pending changes went live too. Null when nothing was published.
+	// Unpublished changes found when publishing, this one included. Only this flag
+	// goes live, so above 1 means other changes are still waiting to be published.
+	// Null when nothing was published.
 	ConcurrentVersionChanges float64 `json:"concurrentVersionChanges" api:"nullable"`
 	// `published` when the change went live. `pending_publish` means it is saved but
 	// not live yet, for example because the credential cannot publish. Null when the
@@ -3092,8 +3097,9 @@ const (
 type FlagEndRolloutResponse struct {
 	// The flag after the change.
 	Flag FlagEndRolloutResponseFlag `json:"flag" api:"required"`
-	// Unpublished changes found when publishing, this one included. Above 1 means
-	// other pending changes went live too. Null when nothing was published.
+	// Unpublished changes found when publishing, this one included. Only this flag
+	// goes live, so above 1 means other changes are still waiting to be published.
+	// Null when nothing was published.
 	ConcurrentVersionChanges float64 `json:"concurrentVersionChanges" api:"nullable"`
 	// `published` when the change went live. `pending_publish` means it is saved but
 	// not live yet, for example because the credential cannot publish. Null when the
