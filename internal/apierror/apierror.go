@@ -33,7 +33,7 @@ func (r *Error) UnmarshalJSON(data []byte) error {
 
 func (r *Error) Error() string {
 	// Attempt to re-populate the response body
-	return fmt.Sprintf("%s %q: %d %s %s", r.Request.Method, r.Request.URL, r.Response.StatusCode, http.StatusText(r.Response.StatusCode), redact.String(r.JSON.raw))
+	return fmt.Sprintf("%s %q: %d %s %s", r.Request.Method, redact.URL(r.Request.URL), r.Response.StatusCode, http.StatusText(r.Response.StatusCode), redact.String(r.JSON.raw))
 }
 
 func (r *Error) DumpRequest(body bool) []byte {

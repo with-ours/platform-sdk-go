@@ -163,6 +163,21 @@ func (r *FunnelService) Results(ctx context.Context, id string, query FunnelResu
 	return res, err
 }
 
+// Run an unsaved funnel definition over a date window, without creating a funnel.
+// Takes the same date, `breakdown`, `comparison`, `includeSamples`, and `refresh`
+// parameters as `GET /rest/v1/funnels/{id}/results` and returns the same step
+// analytics, without `definitionUpdatedAt` because nothing is saved. Send
+// `queryDefinition` as JSON in the query string. To keep the funnel, send the same
+// `queryDefinition` to `POST /rest/v1/funnels`. The window may span at most 93
+// days including both endpoints. Requires API-key scope or current OAuth user
+// permission: web-analytics:view
+func (r *FunnelService) Preview(ctx context.Context, query FunnelPreviewParams, opts ...option.RequestOption) (res *FunnelPreviewResponse, err error) {
+	opts = slices.Concat(r.Options, opts)
+	path := "rest/v1/funnels/preview"
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, query, &res, opts...)
+	return res, err
+}
+
 type FunnelListResponse struct {
 	// The readable funnels configured on this account.
 	Entities []FunnelListResponseEntity `json:"entities" api:"required"`
@@ -5182,6 +5197,499 @@ func (r *FunnelResultsResponseComparisonStep) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+type FunnelPreviewResponse struct {
+	Engine string `json:"engine" api:"required"`
+	// Ratio of last-step to first-step volume as a percentage. Event-counting ratios
+	// may exceed 100%.
+	OverallConversionRate float64                    `json:"overallConversionRate" api:"required"`
+	Scope                 FunnelPreviewResponseScope `json:"scope" api:"required"`
+	// Any of 1.
+	SemanticVersion float64 `json:"semanticVersion" api:"required"`
+	// Data quality limitations affecting these results. Source completeness and
+	// conflicting event corrections may be unverified.
+	//
+	// Any of "equal-load-conflicts-unverified", "cross-key-corrections-unverified",
+	// "source-completeness-unverified".
+	SourceLimitations []string `json:"sourceLimitations" api:"required"`
+	// Any of "events-v3-physical-key".
+	SourcePolicy FunnelPreviewResponseSourcePolicy `json:"sourcePolicy" api:"required"`
+	// Per-step funnel analytics, ordered by step number.
+	Steps []FunnelPreviewResponseStep `json:"steps" api:"required"`
+	// First-step volume using the saved counting method: unique people, sessions, or
+	// events.
+	TotalVisitors int64 `json:"totalVisitors" api:"required"`
+	// Per-segment results when `breakdown` was requested; null otherwise.
+	Breakdown FunnelPreviewResponseBreakdown `json:"breakdown" api:"nullable"`
+	// Results for the compared dates when `comparison` was requested; null otherwise.
+	Comparison FunnelPreviewResponseComparison `json:"comparison" api:"nullable"`
+	// Average time from first step to last step in seconds. Null when no completions.
+	OverallAvgTimeToConversion float64 `json:"overallAvgTimeToConversion" api:"nullable"`
+	SourceRevision             string  `json:"sourceRevision" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Engine                     respjson.Field
+		OverallConversionRate      respjson.Field
+		Scope                      respjson.Field
+		SemanticVersion            respjson.Field
+		SourceLimitations          respjson.Field
+		SourcePolicy               respjson.Field
+		Steps                      respjson.Field
+		TotalVisitors              respjson.Field
+		Breakdown                  respjson.Field
+		Comparison                 respjson.Field
+		OverallAvgTimeToConversion respjson.Field
+		SourceRevision             respjson.Field
+		ExtraFields                map[string]respjson.Field
+		raw                        string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r FunnelPreviewResponse) RawJSON() string { return r.JSON.raw }
+func (r *FunnelPreviewResponse) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type FunnelPreviewResponseScope struct {
+	EntryFrom       string `json:"entryFrom" api:"required"`
+	EntryTo         string `json:"entryTo" api:"required"`
+	ObservationFrom string `json:"observationFrom" api:"required"`
+	ObservationTo   string `json:"observationTo" api:"required"`
+	// The organization's reporting time zone the entry days were counted in (UTC
+	// unless set).
+	Timezone            string `json:"timezone" api:"required"`
+	WindowMs            int64  `json:"windowMs" api:"required"`
+	ObservationComplete bool   `json:"observationComplete" api:"nullable"`
+	SettledEntryTo      string `json:"settledEntryTo" api:"nullable"`
+	Watermark           string `json:"watermark" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		EntryFrom           respjson.Field
+		EntryTo             respjson.Field
+		ObservationFrom     respjson.Field
+		ObservationTo       respjson.Field
+		Timezone            respjson.Field
+		WindowMs            respjson.Field
+		ObservationComplete respjson.Field
+		SettledEntryTo      respjson.Field
+		Watermark           respjson.Field
+		ExtraFields         map[string]respjson.Field
+		raw                 string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r FunnelPreviewResponseScope) RawJSON() string { return r.JSON.raw }
+func (r *FunnelPreviewResponseScope) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type FunnelPreviewResponseSourcePolicy string
+
+const (
+	FunnelPreviewResponseSourcePolicyEventsV3PhysicalKey FunnelPreviewResponseSourcePolicy = "events-v3-physical-key"
+)
+
+type FunnelPreviewResponseStep struct {
+	ConversionCount int64 `json:"conversionCount" api:"required"`
+	// Step ratio as a percentage. Event-counting ratios may exceed 100%.
+	ConversionRate float64 `json:"conversionRate" api:"required"`
+	// Drop-off percentage for participant counting; zero when the previous step volume
+	// is zero. Not a participant loss measure for event counting.
+	DropOffRate       float64  `json:"dropOffRate" api:"required"`
+	DropOffSessionIDs []string `json:"dropOffSessionIds" api:"required"`
+	DropOffVisitorIDs []string `json:"dropOffVisitorIds" api:"required"`
+	// Ratio to first-step volume as a percentage. Event-counting ratios may exceed
+	// 100%.
+	OverallConversionRate float64  `json:"overallConversionRate" api:"required"`
+	SessionIDs            []string `json:"sessionIds" api:"required"`
+	StepNumber            int64    `json:"stepNumber" api:"required"`
+	// Step volume using the saved counting method: unique people, sessions, or events.
+	VisitorCount int64    `json:"visitorCount" api:"required"`
+	VisitorIDs   []string `json:"visitorIds" api:"required"`
+	// Average incoming hop time from the previous step to this step, in seconds.
+	AvgTimeToNextStep float64 `json:"avgTimeToNextStep" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ConversionCount       respjson.Field
+		ConversionRate        respjson.Field
+		DropOffRate           respjson.Field
+		DropOffSessionIDs     respjson.Field
+		DropOffVisitorIDs     respjson.Field
+		OverallConversionRate respjson.Field
+		SessionIDs            respjson.Field
+		StepNumber            respjson.Field
+		VisitorCount          respjson.Field
+		VisitorIDs            respjson.Field
+		AvgTimeToNextStep     respjson.Field
+		ExtraFields           map[string]respjson.Field
+		raw                   string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r FunnelPreviewResponseStep) RawJSON() string { return r.JSON.raw }
+func (r *FunnelPreviewResponseStep) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Per-segment results when `breakdown` was requested; null otherwise.
+type FunnelPreviewResponseBreakdown struct {
+	Scope FunnelPreviewResponseBreakdownScope `json:"scope" api:"required"`
+	// Segments in rank order.
+	Segments []FunnelPreviewResponseBreakdownSegment `json:"segments" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Scope       respjson.Field
+		Segments    respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r FunnelPreviewResponseBreakdown) RawJSON() string { return r.JSON.raw }
+func (r *FunnelPreviewResponseBreakdown) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type FunnelPreviewResponseBreakdownScope struct {
+	AtAnchorID string                                      `json:"atAnchorId" api:"required"`
+	Limit      int64                                       `json:"limit" api:"required"`
+	Property   FunnelPreviewResponseBreakdownScopeProperty `json:"property" api:"required"`
+	StepNumber int64                                       `json:"stepNumber" api:"required"`
+	Truncated  bool                                        `json:"truncated" api:"required"`
+	// Distinct values seen.
+	ValueCount int64 `json:"valueCount" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		AtAnchorID  respjson.Field
+		Limit       respjson.Field
+		Property    respjson.Field
+		StepNumber  respjson.Field
+		Truncated   respjson.Field
+		ValueCount  respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r FunnelPreviewResponseBreakdownScope) RawJSON() string { return r.JSON.raw }
+func (r *FunnelPreviewResponseBreakdownScope) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type FunnelPreviewResponseBreakdownScopeProperty struct {
+	Property string `json:"property" api:"required"`
+	// Any of "string", "number", "boolean".
+	Type string   `json:"type" api:"required"`
+	Path []string `json:"path"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Property    respjson.Field
+		Type        respjson.Field
+		Path        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r FunnelPreviewResponseBreakdownScopeProperty) RawJSON() string { return r.JSON.raw }
+func (r *FunnelPreviewResponseBreakdownScopeProperty) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type FunnelPreviewResponseBreakdownSegment struct {
+	// Ratio of last-step to first-step volume in this segment, as a percentage.
+	OverallConversionRate float64                                      `json:"overallConversionRate" api:"required"`
+	Segment               FunnelPreviewResponseBreakdownSegmentSegment `json:"segment" api:"required"`
+	// Per-step results for this segment.
+	Steps []FunnelPreviewResponseBreakdownSegmentStep `json:"steps" api:"required"`
+	// First-step volume in this segment.
+	TotalVisitors int64 `json:"totalVisitors" api:"required"`
+	// Average time from first step to last step in seconds. Null when no completions.
+	OverallAvgTimeToConversion float64 `json:"overallAvgTimeToConversion" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		OverallConversionRate      respjson.Field
+		Segment                    respjson.Field
+		Steps                      respjson.Field
+		TotalVisitors              respjson.Field
+		OverallAvgTimeToConversion respjson.Field
+		ExtraFields                map[string]respjson.Field
+		raw                        string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r FunnelPreviewResponseBreakdownSegment) RawJSON() string { return r.JSON.raw }
+func (r *FunnelPreviewResponseBreakdownSegment) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type FunnelPreviewResponseBreakdownSegmentSegment struct {
+	// Segment key: v:<value>, $other, or $none.
+	Key string `json:"key" api:"required"`
+	// Any of "value", "other", "not_set".
+	Kind  string `json:"kind" api:"required"`
+	Label string `json:"label" api:"required"`
+	Rank  int64  `json:"rank" api:"required"`
+	// Null for other and not_set.
+	Value string `json:"value" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Key         respjson.Field
+		Kind        respjson.Field
+		Label       respjson.Field
+		Rank        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r FunnelPreviewResponseBreakdownSegmentSegment) RawJSON() string { return r.JSON.raw }
+func (r *FunnelPreviewResponseBreakdownSegmentSegment) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type FunnelPreviewResponseBreakdownSegmentStep struct {
+	ConversionCount int64 `json:"conversionCount" api:"required"`
+	// Step ratio as a percentage. Event-counting ratios may exceed 100%.
+	ConversionRate float64 `json:"conversionRate" api:"required"`
+	// Drop-off percentage for participant counting; zero when the previous step volume
+	// is zero. Not a participant loss measure for event counting.
+	DropOffRate       float64  `json:"dropOffRate" api:"required"`
+	DropOffSessionIDs []string `json:"dropOffSessionIds" api:"required"`
+	DropOffVisitorIDs []string `json:"dropOffVisitorIds" api:"required"`
+	// Ratio to first-step volume as a percentage. Event-counting ratios may exceed
+	// 100%.
+	OverallConversionRate float64  `json:"overallConversionRate" api:"required"`
+	SessionIDs            []string `json:"sessionIds" api:"required"`
+	StepNumber            int64    `json:"stepNumber" api:"required"`
+	// Step volume using the saved counting method: unique people, sessions, or events.
+	VisitorCount int64    `json:"visitorCount" api:"required"`
+	VisitorIDs   []string `json:"visitorIds" api:"required"`
+	// Average incoming hop time from the previous step to this step, in seconds.
+	AvgTimeToNextStep float64 `json:"avgTimeToNextStep" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ConversionCount       respjson.Field
+		ConversionRate        respjson.Field
+		DropOffRate           respjson.Field
+		DropOffSessionIDs     respjson.Field
+		DropOffVisitorIDs     respjson.Field
+		OverallConversionRate respjson.Field
+		SessionIDs            respjson.Field
+		StepNumber            respjson.Field
+		VisitorCount          respjson.Field
+		VisitorIDs            respjson.Field
+		AvgTimeToNextStep     respjson.Field
+		ExtraFields           map[string]respjson.Field
+		raw                   string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r FunnelPreviewResponseBreakdownSegmentStep) RawJSON() string { return r.JSON.raw }
+func (r *FunnelPreviewResponseBreakdownSegmentStep) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Results for the compared dates when `comparison` was requested; null otherwise.
+type FunnelPreviewResponseComparison struct {
+	OverallConversionRate float64                              `json:"overallConversionRate" api:"required"`
+	Scope                 FunnelPreviewResponseComparisonScope `json:"scope" api:"required"`
+	// Same keys and order as `breakdown.segments`.
+	Segments []FunnelPreviewResponseComparisonSegment `json:"segments" api:"required"`
+	// Per-step results for the compared dates. Sample ID arrays are empty.
+	Steps                      []FunnelPreviewResponseComparisonStep `json:"steps" api:"required"`
+	TotalVisitors              int64                                 `json:"totalVisitors" api:"required"`
+	OverallAvgTimeToConversion float64                               `json:"overallAvgTimeToConversion" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		OverallConversionRate      respjson.Field
+		Scope                      respjson.Field
+		Segments                   respjson.Field
+		Steps                      respjson.Field
+		TotalVisitors              respjson.Field
+		OverallAvgTimeToConversion respjson.Field
+		ExtraFields                map[string]respjson.Field
+		raw                        string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r FunnelPreviewResponseComparison) RawJSON() string { return r.JSON.raw }
+func (r *FunnelPreviewResponseComparison) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type FunnelPreviewResponseComparisonScope struct {
+	From time.Time `json:"from" api:"required" format:"date"`
+	// Any of "previous_period", "previous_year", "custom".
+	Kind string    `json:"kind" api:"required"`
+	To   time.Time `json:"to" api:"required" format:"date"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		From        respjson.Field
+		Kind        respjson.Field
+		To          respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r FunnelPreviewResponseComparisonScope) RawJSON() string { return r.JSON.raw }
+func (r *FunnelPreviewResponseComparisonScope) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type FunnelPreviewResponseComparisonSegment struct {
+	// Ratio of last-step to first-step volume in this segment, as a percentage.
+	OverallConversionRate float64                                       `json:"overallConversionRate" api:"required"`
+	Segment               FunnelPreviewResponseComparisonSegmentSegment `json:"segment" api:"required"`
+	// Per-step results for this segment.
+	Steps []FunnelPreviewResponseComparisonSegmentStep `json:"steps" api:"required"`
+	// First-step volume in this segment.
+	TotalVisitors int64 `json:"totalVisitors" api:"required"`
+	// Average time from first step to last step in seconds. Null when no completions.
+	OverallAvgTimeToConversion float64 `json:"overallAvgTimeToConversion" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		OverallConversionRate      respjson.Field
+		Segment                    respjson.Field
+		Steps                      respjson.Field
+		TotalVisitors              respjson.Field
+		OverallAvgTimeToConversion respjson.Field
+		ExtraFields                map[string]respjson.Field
+		raw                        string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r FunnelPreviewResponseComparisonSegment) RawJSON() string { return r.JSON.raw }
+func (r *FunnelPreviewResponseComparisonSegment) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type FunnelPreviewResponseComparisonSegmentSegment struct {
+	// Segment key: v:<value>, $other, or $none.
+	Key string `json:"key" api:"required"`
+	// Any of "value", "other", "not_set".
+	Kind  string `json:"kind" api:"required"`
+	Label string `json:"label" api:"required"`
+	Rank  int64  `json:"rank" api:"required"`
+	// Null for other and not_set.
+	Value string `json:"value" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Key         respjson.Field
+		Kind        respjson.Field
+		Label       respjson.Field
+		Rank        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r FunnelPreviewResponseComparisonSegmentSegment) RawJSON() string { return r.JSON.raw }
+func (r *FunnelPreviewResponseComparisonSegmentSegment) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type FunnelPreviewResponseComparisonSegmentStep struct {
+	ConversionCount int64 `json:"conversionCount" api:"required"`
+	// Step ratio as a percentage. Event-counting ratios may exceed 100%.
+	ConversionRate float64 `json:"conversionRate" api:"required"`
+	// Drop-off percentage for participant counting; zero when the previous step volume
+	// is zero. Not a participant loss measure for event counting.
+	DropOffRate       float64  `json:"dropOffRate" api:"required"`
+	DropOffSessionIDs []string `json:"dropOffSessionIds" api:"required"`
+	DropOffVisitorIDs []string `json:"dropOffVisitorIds" api:"required"`
+	// Ratio to first-step volume as a percentage. Event-counting ratios may exceed
+	// 100%.
+	OverallConversionRate float64  `json:"overallConversionRate" api:"required"`
+	SessionIDs            []string `json:"sessionIds" api:"required"`
+	StepNumber            int64    `json:"stepNumber" api:"required"`
+	// Step volume using the saved counting method: unique people, sessions, or events.
+	VisitorCount int64    `json:"visitorCount" api:"required"`
+	VisitorIDs   []string `json:"visitorIds" api:"required"`
+	// Average incoming hop time from the previous step to this step, in seconds.
+	AvgTimeToNextStep float64 `json:"avgTimeToNextStep" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ConversionCount       respjson.Field
+		ConversionRate        respjson.Field
+		DropOffRate           respjson.Field
+		DropOffSessionIDs     respjson.Field
+		DropOffVisitorIDs     respjson.Field
+		OverallConversionRate respjson.Field
+		SessionIDs            respjson.Field
+		StepNumber            respjson.Field
+		VisitorCount          respjson.Field
+		VisitorIDs            respjson.Field
+		AvgTimeToNextStep     respjson.Field
+		ExtraFields           map[string]respjson.Field
+		raw                   string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r FunnelPreviewResponseComparisonSegmentStep) RawJSON() string { return r.JSON.raw }
+func (r *FunnelPreviewResponseComparisonSegmentStep) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type FunnelPreviewResponseComparisonStep struct {
+	ConversionCount int64 `json:"conversionCount" api:"required"`
+	// Step ratio as a percentage. Event-counting ratios may exceed 100%.
+	ConversionRate float64 `json:"conversionRate" api:"required"`
+	// Drop-off percentage for participant counting; zero when the previous step volume
+	// is zero. Not a participant loss measure for event counting.
+	DropOffRate       float64  `json:"dropOffRate" api:"required"`
+	DropOffSessionIDs []string `json:"dropOffSessionIds" api:"required"`
+	DropOffVisitorIDs []string `json:"dropOffVisitorIds" api:"required"`
+	// Ratio to first-step volume as a percentage. Event-counting ratios may exceed
+	// 100%.
+	OverallConversionRate float64  `json:"overallConversionRate" api:"required"`
+	SessionIDs            []string `json:"sessionIds" api:"required"`
+	StepNumber            int64    `json:"stepNumber" api:"required"`
+	// Step volume using the saved counting method: unique people, sessions, or events.
+	VisitorCount int64    `json:"visitorCount" api:"required"`
+	VisitorIDs   []string `json:"visitorIds" api:"required"`
+	// Average incoming hop time from the previous step to this step, in seconds.
+	AvgTimeToNextStep float64 `json:"avgTimeToNextStep" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ConversionCount       respjson.Field
+		ConversionRate        respjson.Field
+		DropOffRate           respjson.Field
+		DropOffSessionIDs     respjson.Field
+		DropOffVisitorIDs     respjson.Field
+		OverallConversionRate respjson.Field
+		SessionIDs            respjson.Field
+		StepNumber            respjson.Field
+		VisitorCount          respjson.Field
+		VisitorIDs            respjson.Field
+		AvgTimeToNextStep     respjson.Field
+		ExtraFields           map[string]respjson.Field
+		raw                   string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r FunnelPreviewResponseComparisonStep) RawJSON() string { return r.JSON.raw }
+func (r *FunnelPreviewResponseComparisonStep) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 type FunnelNewParams struct {
 	// Display name for the saved funnel.
 	Name string `json:"name" api:"required"`
@@ -6263,6 +6771,46 @@ type FunnelResultsParams struct {
 
 // URLQuery serializes [FunnelResultsParams]'s query parameters as `url.Values`.
 func (r FunnelResultsParams) URLQuery() (v url.Values, err error) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatComma,
+		NestedFormat: apiquery.NestedQueryFormatBrackets,
+	})
+}
+
+type FunnelPreviewParams struct {
+	// Inclusive lower bound of the analysis window, as a calendar day in the
+	// organization reporting time zone (UTC unless set), in `YYYY-MM-DD` format. The
+	// window may span at most 93 days including both endpoints.
+	From string `query:"from" api:"required" json:"-"`
+	// Funnel definition to run without saving, in the same shape a saved funnel uses.
+	// JSON-encoded in the REST query string; maximum 7000 characters after URL
+	// encoding. Save a larger definition as a funnel and read its results instead.
+	QueryDefinition string `query:"queryDefinition" api:"required" json:"-"`
+	// Inclusive upper bound of the analysis window, as a calendar day in the
+	// organization reporting time zone (UTC unless set), in `YYYY-MM-DD` format. Must
+	// be on or after `from`, and the window may span at most 93 days including both
+	// endpoints.
+	To string `query:"to" api:"required" json:"-"`
+	// Split results by a property. JSON object
+	// {property:{property,path?,type},limit?}. type is string, number or boolean;
+	// limit is 1–10 (default 5). Properties come from GET
+	// /rest/v1/analytics/query-catalog. Optional stepNumber (default 1) is the step
+	// whose event supplies the value; any-order funnels accept only 1. Example:
+	// {"property":{"property":"event.properties","path":["plan"],"type":"string"},"stepNumber":2}
+	Breakdown param.Opt[string] `query:"breakdown,omitzero" json:"-"`
+	// Compare with another range of the same length. JSON object {kind,from?}: kind is
+	// previous_period, previous_year or custom; custom requires from (YYYY-MM-DD).
+	// Example: {"kind":"previous_period"}
+	Comparison param.Opt[string] `query:"comparison,omitzero" json:"-"`
+	// Include sample visitor and session IDs; defaults to true.
+	IncludeSamples param.Opt[bool] `query:"includeSamples,omitzero" json:"-"`
+	// Results may be served from a recent cache; pass refresh=true to recompute.
+	Refresh param.Opt[bool] `query:"refresh,omitzero" json:"-"`
+	paramObj
+}
+
+// URLQuery serializes [FunnelPreviewParams]'s query parameters as `url.Values`.
+func (r FunnelPreviewParams) URLQuery() (v url.Values, err error) {
 	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
 		ArrayFormat:  apiquery.ArrayQueryFormatComma,
 		NestedFormat: apiquery.NestedQueryFormatBrackets,

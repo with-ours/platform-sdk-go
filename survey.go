@@ -1405,8 +1405,8 @@ type SurveySummaryParams struct {
 	// Inclusive end of the reporting window, a UTC calendar day in `YYYY-MM-DD`
 	// format. Must be on or after `from`.
 	To string `query:"to" api:"required" json:"-"`
-	// Limit answer analysis to completed responses. Shown and started counts always
-	// include every response.
+	// Limit answer analysis, including the NPS score, to completed responses. Shown
+	// and started counts always include every response.
 	CompletedOnly param.Opt[bool] `query:"completedOnly,omitzero" json:"-"`
 	// Only count responses collected in these display modes. JSON-encoded array, for
 	// example `["popover","inline"]`.
@@ -1431,8 +1431,8 @@ type SurveyResultsParams struct {
 	// Inclusive end of the reporting window, a UTC calendar day in `YYYY-MM-DD`
 	// format. Must be on or after `from`.
 	To string `query:"to" api:"required" json:"-"`
-	// Limit answer analysis to completed responses. Shown and started counts always
-	// include every response.
+	// Limit answer analysis, including the NPS score, to completed responses. Shown
+	// and started counts always include every response.
 	CompletedOnly param.Opt[bool] `query:"completedOnly,omitzero" json:"-"`
 	// Only count responses collected in these display modes. JSON-encoded array, for
 	// example `["popover","inline"]`.
