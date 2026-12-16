@@ -73,6 +73,28 @@ func (r *DataDeletionService) Get(ctx context.Context, id string, opts ...option
 	return res, err
 }
 
+// Stop a deletion before anything is deleted. A pending deletion becomes
+// `canceled` at once. One a run has picked up but not started deleting keeps its
+// state with `cancelRequested: true` until the run stops, then becomes `canceled`.
+// Canceling a canceled deletion returns it again. Poll
+// `GET /rest/v1/data-deletions/{id}` to see it end. Another account's deletion
+// returns 404. Requires API-key scope or current OAuth user permission:
+// privacy:delete-subject-data
+func (r *DataDeletionService) Cancel(ctx context.Context, id string, opts ...option.RequestOption) (res *DataDeletionCancelResponse, err error) {
+	opts = slices.Concat(r.Options, opts)
+	if id == "" {
+		err = errors.New("missing required id parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("rest/v1/data-deletions/%s/cancel", url.PathEscape(id))
+	err = requestconfig.CheckPathSegments(path)
+	if err != nil {
+		return nil, err
+	}
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, nil, &res, opts...)
+	return res, err
+}
+
 type DataDeletionNewResponse struct {
 	// Data deletion ID.
 	ID string `json:"id" api:"required"`
@@ -330,6 +352,136 @@ type DataDeletionGetResponseStore struct {
 // Returns the unmodified JSON received from the API
 func (r DataDeletionGetResponseStore) RawJSON() string { return r.JSON.raw }
 func (r *DataDeletionGetResponseStore) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DataDeletionCancelResponse struct {
+	// Data deletion ID.
+	ID string `json:"id" api:"required"`
+	// Whether a cancel can still stop it before anything is deleted.
+	Cancelable bool `json:"cancelable" api:"required"`
+	// Whether a cancel was requested.
+	CancelRequested bool `json:"cancelRequested" api:"required"`
+	// The regulation the request was made under.
+	//
+	// Any of "GDPR", "CCPA".
+	ComplianceType DataDeletionCancelResponseComplianceType `json:"complianceType" api:"required"`
+	// ISO 8601 timestamp when the request was created.
+	CreatedAt time.Time `json:"createdAt" api:"required" format:"date-time"`
+	// Whether this request only reports what it would delete.
+	DryRun bool `json:"dryRun" api:"required"`
+	// A fixed message when the deletion failed or is retrying, or null.
+	Error string `json:"error" api:"required"`
+	// ISO 8601 timestamp when it reached a final state, or null.
+	FinishedAt string `json:"finishedAt" api:"required"`
+	// Distinct visitors the identifiers resolved to. A request that matched no
+	// visitors completes at once.
+	MatchedVisitorCount int64 `json:"matchedVisitorCount" api:"required"`
+	// Whether a failed attempt will be retried automatically.
+	Retrying bool `json:"retrying" api:"required"`
+	// ISO 8601 timestamp when a run started on it, or null.
+	StartedAt string `json:"startedAt" api:"required"`
+	// pending until a run picks it up, planning while it finds the rows, running while
+	// it deletes, verifying while it re-reads every store, then completed, failed, or
+	// canceled.
+	//
+	// Any of "pending", "planning", "running", "verifying", "completed", "failed",
+	// "canceled".
+	State DataDeletionCancelResponseState `json:"state" api:"required"`
+	// The same state as a Mixpanel GDPR API task status.
+	//
+	// Any of "PENDING", "STAGING", "STARTED", "SUCCESS", "FAILURE", "REVOKED".
+	Status DataDeletionCancelResponseStatus `json:"status" api:"required"`
+	// Progress in each store. Empty until the deletion is planned.
+	Stores []DataDeletionCancelResponseStore `json:"stores" api:"required"`
+	// ISO 8601 timestamp of the last change.
+	UpdatedAt time.Time `json:"updatedAt" api:"required" format:"date-time"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID                  respjson.Field
+		Cancelable          respjson.Field
+		CancelRequested     respjson.Field
+		ComplianceType      respjson.Field
+		CreatedAt           respjson.Field
+		DryRun              respjson.Field
+		Error               respjson.Field
+		FinishedAt          respjson.Field
+		MatchedVisitorCount respjson.Field
+		Retrying            respjson.Field
+		StartedAt           respjson.Field
+		State               respjson.Field
+		Status              respjson.Field
+		Stores              respjson.Field
+		UpdatedAt           respjson.Field
+		ExtraFields         map[string]respjson.Field
+		raw                 string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DataDeletionCancelResponse) RawJSON() string { return r.JSON.raw }
+func (r *DataDeletionCancelResponse) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The regulation the request was made under.
+type DataDeletionCancelResponseComplianceType string
+
+const (
+	DataDeletionCancelResponseComplianceTypeGdpr DataDeletionCancelResponseComplianceType = "GDPR"
+	DataDeletionCancelResponseComplianceTypeCcpa DataDeletionCancelResponseComplianceType = "CCPA"
+)
+
+// pending until a run picks it up, planning while it finds the rows, running while
+// it deletes, verifying while it re-reads every store, then completed, failed, or
+// canceled.
+type DataDeletionCancelResponseState string
+
+const (
+	DataDeletionCancelResponseStatePending   DataDeletionCancelResponseState = "pending"
+	DataDeletionCancelResponseStatePlanning  DataDeletionCancelResponseState = "planning"
+	DataDeletionCancelResponseStateRunning   DataDeletionCancelResponseState = "running"
+	DataDeletionCancelResponseStateVerifying DataDeletionCancelResponseState = "verifying"
+	DataDeletionCancelResponseStateCompleted DataDeletionCancelResponseState = "completed"
+	DataDeletionCancelResponseStateFailed    DataDeletionCancelResponseState = "failed"
+	DataDeletionCancelResponseStateCanceled  DataDeletionCancelResponseState = "canceled"
+)
+
+// The same state as a Mixpanel GDPR API task status.
+type DataDeletionCancelResponseStatus string
+
+const (
+	DataDeletionCancelResponseStatusPending DataDeletionCancelResponseStatus = "PENDING"
+	DataDeletionCancelResponseStatusStaging DataDeletionCancelResponseStatus = "STAGING"
+	DataDeletionCancelResponseStatusStarted DataDeletionCancelResponseStatus = "STARTED"
+	DataDeletionCancelResponseStatusSuccess DataDeletionCancelResponseStatus = "SUCCESS"
+	DataDeletionCancelResponseStatusFailure DataDeletionCancelResponseStatus = "FAILURE"
+	DataDeletionCancelResponseStatusRevoked DataDeletionCancelResponseStatus = "REVOKED"
+)
+
+type DataDeletionCancelResponseStore struct {
+	// planned before deletion, deleted once removed, verified once a re-read found
+	// nothing left, skipped when the store held nothing, failed on error.
+	//
+	// Any of "planned", "skipped", "deleted", "verified", "failed".
+	Status string `json:"status" api:"required"`
+	// Where Ours keeps this copy of the data.
+	//
+	// Any of "events", "dispatches", "visitorProfiles", "sessions", "sessionReplays",
+	// "caches".
+	Store string `json:"store" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Status      respjson.Field
+		Store       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r DataDeletionCancelResponseStore) RawJSON() string { return r.JSON.raw }
+func (r *DataDeletionCancelResponseStore) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
