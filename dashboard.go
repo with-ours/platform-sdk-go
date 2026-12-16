@@ -33223,8 +33223,7 @@ type DashboardListParams struct {
 	// requires starting without a cursor.
 	Cursor param.Opt[string] `query:"cursor,omitzero" json:"-"`
 	// Maximum dashboards to return. Defaults to 20; values above 100 are capped
-	// at 100. Each page scans at most 100 configurations in stable ID order, so pages
-	// may be short even when more results exist.
+	// at 100. Results are in stable ID order.
 	Limit param.Opt[int64] `query:"limit,omitzero" json:"-"`
 	// Case-insensitive substring search on Dashboard names.
 	Search param.Opt[string] `query:"search,omitzero" json:"-"`
