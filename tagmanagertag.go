@@ -690,7 +690,8 @@ type TagManagerTagNewParams struct {
 	Enabled param.Opt[bool] `json:"enabled,omitzero"`
 	// Defaults to 0.
 	Priority param.Opt[float64] `json:"priority,omitzero"`
-	// Optional trigger ids that block this tag when they match.
+	// Exception triggers: the tag does not fire on an event one of these matches, like
+	// GTM exceptions.
 	BlockTriggerIDs []string `json:"blockTriggerIds,omitzero"`
 	paramObj
 }
@@ -712,7 +713,8 @@ type TagManagerTagUpdateParams struct {
 	Name param.Opt[string] `json:"name,omitzero"`
 	// Updated tag type. Pick from `GET /tag-manager-tags/types`.
 	Type param.Opt[string] `json:"type,omitzero"`
-	// Replaces the block trigger list wholesale. Send `null` to clear.
+	// Replaces the exception trigger list wholesale: the tag does not fire on an event
+	// one of these matches. Send `null` to clear.
 	BlockTriggerIDs []string `json:"blockTriggerIds,omitzero"`
 	// Replaces the fire trigger list wholesale.
 	FireTriggerIDs []string `json:"fireTriggerIds,omitzero"`

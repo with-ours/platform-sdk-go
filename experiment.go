@@ -144,10 +144,10 @@ func (r *ExperimentService) Delete(ctx context.Context, id string, opts ...optio
 	return res, err
 }
 
-// Create a draft copy of an experiment. The copy keeps its configuration and
-// variants, receives a new key, and does not retain lifecycle, rollout, or result
-// state. Requires API-key scope or current OAuth user permission:
-// experiment:create
+// Create a draft copy of an experiment. The copy keeps its configuration,
+// variants, and folder, receives a new key, and does not retain lifecycle,
+// rollout, or result state. Requires API-key scope or current OAuth user
+// permission: experiment:create
 func (r *ExperimentService) Duplicate(ctx context.Context, id string, opts ...option.RequestOption) (res *ExperimentDuplicateResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {
@@ -381,6 +381,31 @@ func (r *ExperimentService) Analysis(ctx context.Context, id string, query Exper
 		return nil, err
 	}
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, query, &res, opts...)
+	return res, err
+}
+
+// Check whether an experiment is reaching visitors as configured, without reading
+// its results. `status` is `NO_RECENT_VISITORS` when a running experiment has had
+// no visitor in the last 7 days, `WAITING_FOR_VISITORS` when it started or resumed
+// within 7 days and nobody has seen it since, `UNEVEN_SPLIT` when visitors are
+// split unlike the configured weights (sample ratio mismatch, p < 0.001),
+// `NOT_MEASURED` for a running personalization, which records no visitors,
+// `NOT_RUNNING` when it is a draft, paused, or completed, and `HEALTHY` otherwise.
+// The split is not checked until every variant expects at least 5 visitors, or
+// once weights change mid-test. Requires API-key scope or current OAuth user
+// permission: experiment:find
+func (r *ExperimentService) Health(ctx context.Context, id string, opts ...option.RequestOption) (res *ExperimentHealthResponse, err error) {
+	opts = slices.Concat(r.Options, opts)
+	if id == "" {
+		err = errors.New("missing required id parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("rest/v1/experiments/%s/health", url.PathEscape(id))
+	err = requestconfig.CheckPathSegments(path)
+	if err != nil {
+		return nil, err
+	}
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, nil, &res, opts...)
 	return res, err
 }
 
@@ -40352,6 +40377,47 @@ func (r ExperimentAnalysisResponseSequentialComparison) RawJSON() string { retur
 func (r *ExperimentAnalysisResponseSequentialComparison) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
+
+type ExperimentHealthResponse struct {
+	ExperimentID string `json:"experimentId" api:"required"`
+	// Whether the experiment reaches visitors as configured.
+	//
+	// Any of "HEALTHY", "NOT_MEASURED", "NOT_RUNNING", "NO_RECENT_VISITORS",
+	// "UNEVEN_SPLIT", "WAITING_FOR_VISITORS".
+	Status ExperimentHealthResponseStatus `json:"status" api:"required"`
+	// Distinct visitors exposed since the test started. 0 when it is not running.
+	Visitors int64 `json:"visitors" api:"required"`
+	// ISO-8601 timestamp of the last visitor exposed to a variant since the test
+	// started. Null when none has been, or when the experiment is not running.
+	LastExposureAt string `json:"lastExposureAt" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ExperimentID   respjson.Field
+		Status         respjson.Field
+		Visitors       respjson.Field
+		LastExposureAt respjson.Field
+		ExtraFields    map[string]respjson.Field
+		raw            string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ExperimentHealthResponse) RawJSON() string { return r.JSON.raw }
+func (r *ExperimentHealthResponse) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Whether the experiment reaches visitors as configured.
+type ExperimentHealthResponseStatus string
+
+const (
+	ExperimentHealthResponseStatusHealthy            ExperimentHealthResponseStatus = "HEALTHY"
+	ExperimentHealthResponseStatusNotMeasured        ExperimentHealthResponseStatus = "NOT_MEASURED"
+	ExperimentHealthResponseStatusNotRunning         ExperimentHealthResponseStatus = "NOT_RUNNING"
+	ExperimentHealthResponseStatusNoRecentVisitors   ExperimentHealthResponseStatus = "NO_RECENT_VISITORS"
+	ExperimentHealthResponseStatusUnevenSplit        ExperimentHealthResponseStatus = "UNEVEN_SPLIT"
+	ExperimentHealthResponseStatusWaitingForVisitors ExperimentHealthResponseStatus = "WAITING_FOR_VISITORS"
+)
 
 type ExperimentResultsTimeSeriesResponse struct {
 	// Per-day metrics for each variant. Days with no impression rows are omitted from

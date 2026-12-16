@@ -57,7 +57,7 @@ func TestDebugLogAndDumpsKeepSecretsOut(t *testing.T) {
 	}
 	err := client.Post(
 		context.Background(),
-		"foo",
+		"foo?event=still_visible&token="+redactionSecret,
 		body,
 		nil,
 		option.WithHeader("Authorization", "Bearer "+redactionSecret),
@@ -83,5 +83,55 @@ func TestDebugLogAndDumpsKeepSecretsOut(t *testing.T) {
 	}
 	if !strings.Contains(string(sent), redactionSecret) {
 		t.Errorf("the secret must still be sent, got %s", sent)
+	}
+	if query := apierr.Request.URL.RawQuery; !strings.Contains(query, redactionSecret) {
+		t.Errorf("the request URL must keep its query, got %s", query)
+	}
+}
+
+func TestTextErrorBodiesKeepSecretsOut(t *testing.T) {
+	pair := "token=" + redactionSecret
+	for contentType, body := range map[string]string{
+		"text/plain":       "still_visible: " + pair,
+		"application/json": `{"error":"still_visible: ` + pair + `"}`,
+	} {
+		var logged bytes.Buffer
+		client := oursprivacy.NewClient(
+			option.WithAPIKey("My API Key"),
+			option.WithMaxRetries(0),
+			option.WithDebugLog(log.New(&logged, "", 0)),
+			option.WithHTTPClient(&http.Client{
+				Transport: &redactionTransport{
+					fn: func(req *http.Request) (*http.Response, error) {
+						return &http.Response{
+							StatusCode: http.StatusUnauthorized,
+							Header:     http.Header{"Content-Type": []string{contentType}},
+							Body:       io.NopCloser(strings.NewReader(body)),
+							Request:    req,
+						}, nil
+					},
+				},
+			}),
+		)
+		err := client.Get(context.Background(), "foo", nil, nil)
+
+		var apierr *oursprivacy.Error
+		if !errors.As(err, &apierr) {
+			t.Fatalf("%s: expected an API error, got %v", contentType, err)
+		}
+		if output := apierr.Error(); strings.Contains(output, redactionSecret) {
+			t.Errorf("%s: Error contains the secret:\n%s", contentType, output)
+		}
+		for name, output := range map[string]string{
+			"debug log":    logged.String(),
+			"DumpResponse": string(apierr.DumpResponse(true)),
+		} {
+			if strings.Contains(output, redactionSecret) || !strings.Contains(output, "still_visible") {
+				t.Errorf("%s: %s was not redacted correctly:\n%s", contentType, name, output)
+			}
+		}
+		if kept, err := io.ReadAll(apierr.Response.Body); err != nil || string(kept) != body {
+			t.Errorf("%s: response body changed to %q: %v", contentType, kept, err)
+		}
 	}
 }

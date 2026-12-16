@@ -200,6 +200,32 @@ func (r *IssueService) Reopen(ctx context.Context, id string, opts ...option.Req
 	return res, err
 }
 
+// Fix one vendor on a `consent.cmp-uncategorized-vendors` issue: add it to the
+// issue's consent banner, in a consent category you choose, covering every host
+// the latest scans found for it. `vendor` is one of the issue's
+// `affectedMemberKeys`; `category` is the `value` of one of the banner's
+// categories, from `GET /rest/v1/consent-settings/{id}` with the issue's
+// `subjectId`. This changes the saved banner, not the live one: the vendor stays
+// on the issue, counted in `facts.unpublishedVendorCount`, until you publish with
+// `POST /rest/v1/versions` (list the banner in `includeConsentSettings` to publish
+// only it) and the next daily check runs. Requires API-key scope or current OAuth
+// user permission: issue:triage, consentSettings:list, consentSettings:update,
+// webScanner:list, webScanner:find, webScanner:update
+func (r *IssueService) AddVendorToCmp(ctx context.Context, id string, body IssueAddVendorToCmpParams, opts ...option.RequestOption) (res *IssueAddVendorToCmpResponse, err error) {
+	opts = slices.Concat(r.Options, opts)
+	if id == "" {
+		err = errors.New("missing required id parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("rest/v1/issues/%s/add-vendor-to-cmp", url.PathEscape(id))
+	err = requestconfig.CheckPathSegments(path)
+	if err != nil {
+		return nil, err
+	}
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
+	return res, err
+}
+
 type IssueListResponse struct {
 	ID string `json:"id" api:"required"`
 	// The grouped findings under this issue, such as hosts, vendors, or event names.
@@ -1666,6 +1692,214 @@ func (r *IssueReopenResponseTriage) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+type IssueAddVendorToCmpResponse struct {
+	ID string `json:"id" api:"required"`
+	// The grouped findings under this issue, such as hosts, vendors, or event names.
+	AffectedMemberKeys []string `json:"affectedMemberKeys" api:"required"`
+	// The product area the issue belongs to.
+	//
+	// Any of "CONSENT", "WEB_SCANNER", "DESTINATIONS", "SOURCES", "DATA_GOVERNANCE",
+	// "ANALYTICS", "SETUP", "ACCOUNT".
+	Area IssueAddVendorToCmpResponseArea `json:"area" api:"required"`
+	// The check missed its expected run, so the issue may be out of date.
+	CheckDelayed bool `json:"checkDelayed" api:"required"`
+	// A newer check has started and not finished.
+	CheckPending bool `json:"checkPending" api:"required"`
+	// The issue type: the check that found it.
+	Detector string `json:"detector" api:"required"`
+	// Counts, flags, and categories the check recorded. Never event payloads.
+	Facts       map[string]IssueAddVendorToCmpResponseFactUnion `json:"facts" api:"required"`
+	FirstSeenAt string                                          `json:"firstSeenAt" api:"required"`
+	// Why the issue matters.
+	Impact string `json:"impact" api:"required"`
+	// When the issue last opened, changed severity, or gained affected members.
+	LastMaterialChangeAt string `json:"lastMaterialChangeAt" api:"required"`
+	// Starts at 1 and goes up each time the problem returns after a verified fix.
+	Occurrence int64 `json:"occurrence" api:"required"`
+	// Any of "CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO".
+	Severity IssueAddVendorToCmpResponseSeverity `json:"severity" api:"required"`
+	// Any of "OPEN", "SNOOZED", "RESOLVED", "IGNORED".
+	State IssueAddVendorToCmpResponseState `json:"state" api:"required"`
+	// The id of the checked item.
+	SubjectID string `json:"subjectId" api:"required"`
+	// What was checked, such as a web scanner or a destination.
+	SubjectKind   string `json:"subjectKind" api:"required"`
+	Title         string `json:"title" api:"required"`
+	LastCheckedAt string `json:"lastCheckedAt" api:"nullable"`
+	// How a resolved issue was resolved: `AUTO` when a later check proved the problem
+	// gone, `PERSON` when someone marked it fixed, `NO_LONGER_APPLICABLE` when the
+	// checked item was disabled or deleted.
+	//
+	// Any of "AUTO", "PERSON", "NO_LONGER_APPLICABLE".
+	Resolution IssueAddVendorToCmpResponseResolution `json:"resolution" api:"nullable"`
+	// What a person recorded when they snoozed, ignored, or resolved the issue.
+	Triage IssueAddVendorToCmpResponseTriage `json:"triage" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID                   respjson.Field
+		AffectedMemberKeys   respjson.Field
+		Area                 respjson.Field
+		CheckDelayed         respjson.Field
+		CheckPending         respjson.Field
+		Detector             respjson.Field
+		Facts                respjson.Field
+		FirstSeenAt          respjson.Field
+		Impact               respjson.Field
+		LastMaterialChangeAt respjson.Field
+		Occurrence           respjson.Field
+		Severity             respjson.Field
+		State                respjson.Field
+		SubjectID            respjson.Field
+		SubjectKind          respjson.Field
+		Title                respjson.Field
+		LastCheckedAt        respjson.Field
+		Resolution           respjson.Field
+		Triage               respjson.Field
+		ExtraFields          map[string]respjson.Field
+		raw                  string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r IssueAddVendorToCmpResponse) RawJSON() string { return r.JSON.raw }
+func (r *IssueAddVendorToCmpResponse) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The product area the issue belongs to.
+type IssueAddVendorToCmpResponseArea string
+
+const (
+	IssueAddVendorToCmpResponseAreaConsent        IssueAddVendorToCmpResponseArea = "CONSENT"
+	IssueAddVendorToCmpResponseAreaWebScanner     IssueAddVendorToCmpResponseArea = "WEB_SCANNER"
+	IssueAddVendorToCmpResponseAreaDestinations   IssueAddVendorToCmpResponseArea = "DESTINATIONS"
+	IssueAddVendorToCmpResponseAreaSources        IssueAddVendorToCmpResponseArea = "SOURCES"
+	IssueAddVendorToCmpResponseAreaDataGovernance IssueAddVendorToCmpResponseArea = "DATA_GOVERNANCE"
+	IssueAddVendorToCmpResponseAreaAnalytics      IssueAddVendorToCmpResponseArea = "ANALYTICS"
+	IssueAddVendorToCmpResponseAreaSetup          IssueAddVendorToCmpResponseArea = "SETUP"
+	IssueAddVendorToCmpResponseAreaAccount        IssueAddVendorToCmpResponseArea = "ACCOUNT"
+)
+
+// IssueAddVendorToCmpResponseFactUnion contains all possible properties and values
+// from [string], [float64], [bool], [[]any], [map[string]any].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool OfAnyArray
+// OfIssueAddVendorToCmpResponseFactMapItem]
+type IssueAddVendorToCmpResponseFactUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	// This field will be present if the value is a [[]any] instead of an object.
+	OfAnyArray []any `json:",inline"`
+	// This field will be present if the value is a [any] instead of an object.
+	OfIssueAddVendorToCmpResponseFactMapItem any `json:",inline"`
+	JSON                                     struct {
+		OfString                                 respjson.Field
+		OfFloat                                  respjson.Field
+		OfBool                                   respjson.Field
+		OfAnyArray                               respjson.Field
+		OfIssueAddVendorToCmpResponseFactMapItem respjson.Field
+		raw                                      string
+	} `json:"-"`
+}
+
+func (u IssueAddVendorToCmpResponseFactUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u IssueAddVendorToCmpResponseFactUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u IssueAddVendorToCmpResponseFactUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u IssueAddVendorToCmpResponseFactUnion) AsAnyArray() (v []any) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u IssueAddVendorToCmpResponseFactUnion) AsAnyMap() (v map[string]any) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u IssueAddVendorToCmpResponseFactUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *IssueAddVendorToCmpResponseFactUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type IssueAddVendorToCmpResponseSeverity string
+
+const (
+	IssueAddVendorToCmpResponseSeverityCritical IssueAddVendorToCmpResponseSeverity = "CRITICAL"
+	IssueAddVendorToCmpResponseSeverityHigh     IssueAddVendorToCmpResponseSeverity = "HIGH"
+	IssueAddVendorToCmpResponseSeverityMedium   IssueAddVendorToCmpResponseSeverity = "MEDIUM"
+	IssueAddVendorToCmpResponseSeverityLow      IssueAddVendorToCmpResponseSeverity = "LOW"
+	IssueAddVendorToCmpResponseSeverityInfo     IssueAddVendorToCmpResponseSeverity = "INFO"
+)
+
+type IssueAddVendorToCmpResponseState string
+
+const (
+	IssueAddVendorToCmpResponseStateOpen     IssueAddVendorToCmpResponseState = "OPEN"
+	IssueAddVendorToCmpResponseStateSnoozed  IssueAddVendorToCmpResponseState = "SNOOZED"
+	IssueAddVendorToCmpResponseStateResolved IssueAddVendorToCmpResponseState = "RESOLVED"
+	IssueAddVendorToCmpResponseStateIgnored  IssueAddVendorToCmpResponseState = "IGNORED"
+)
+
+// How a resolved issue was resolved: `AUTO` when a later check proved the problem
+// gone, `PERSON` when someone marked it fixed, `NO_LONGER_APPLICABLE` when the
+// checked item was disabled or deleted.
+type IssueAddVendorToCmpResponseResolution string
+
+const (
+	IssueAddVendorToCmpResponseResolutionAuto               IssueAddVendorToCmpResponseResolution = "AUTO"
+	IssueAddVendorToCmpResponseResolutionPerson             IssueAddVendorToCmpResponseResolution = "PERSON"
+	IssueAddVendorToCmpResponseResolutionNoLongerApplicable IssueAddVendorToCmpResponseResolution = "NO_LONGER_APPLICABLE"
+)
+
+// What a person recorded when they snoozed, ignored, or resolved the issue.
+type IssueAddVendorToCmpResponseTriage struct {
+	At     string `json:"at" api:"required"`
+	UserID string `json:"userId" api:"required"`
+	// Any of "ACCEPTED_RISK", "FALSE_POSITIVE", "NOT_RELEVANT", "OTHER".
+	IgnoreReason string `json:"ignoreReason" api:"nullable"`
+	Note         string `json:"note" api:"nullable"`
+	SnoozedUntil string `json:"snoozedUntil" api:"nullable"`
+	// Any of "FIX_IN_PROGRESS", "PLANNED", "WAITING_ON_SOMEONE", "OTHER".
+	SnoozeReason string `json:"snoozeReason" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		At           respjson.Field
+		UserID       respjson.Field
+		IgnoreReason respjson.Field
+		Note         respjson.Field
+		SnoozedUntil respjson.Field
+		SnoozeReason respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r IssueAddVendorToCmpResponseTriage) RawJSON() string { return r.JSON.raw }
+func (r *IssueAddVendorToCmpResponseTriage) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 type IssueListParams struct {
 	// Which queue to list. `OPEN` is the work to do; a snooze that has ended reopens
 	// before the list is read.
@@ -1811,5 +2045,22 @@ func (r IssueResolveParams) MarshalJSON() (data []byte, err error) {
 	return param.MarshalObject(r, (*shadow)(&r))
 }
 func (r *IssueResolveParams) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type IssueAddVendorToCmpParams struct {
+	// The `value` of one of the banner's consent categories. The banner is the consent
+	// settings whose id is the issue's `subjectId`.
+	Category string `json:"category" api:"required"`
+	// The vendor to add, exactly as it appears in the issue's `affectedMemberKeys`.
+	Vendor string `json:"vendor" api:"required"`
+	paramObj
+}
+
+func (r IssueAddVendorToCmpParams) MarshalJSON() (data []byte, err error) {
+	type shadow IssueAddVendorToCmpParams
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *IssueAddVendorToCmpParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
