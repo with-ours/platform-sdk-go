@@ -859,6 +859,8 @@ func (r *ConsentSettingListResponseEntityDefaultGuiOptionsConsentModal) Unmarsha
 type ConsentSettingListResponseEntityDefaultGuiOptionsCssVariables struct {
 	// CSS length, e.g. "4px" or "0.25rem".
 	ButtonBorderRadius string `json:"buttonBorderRadius" api:"nullable"`
+	// CSS length for button borders.
+	ButtonBorderWidth string `json:"buttonBorderWidth" api:"nullable"`
 	// CSS color for the per-category block background in the preferences modal.
 	CookieCategoryBlockBg string `json:"cookieCategoryBlockBg" api:"nullable"`
 	// CSS color for the per-category block background on hover.
@@ -877,20 +879,28 @@ type ConsentSettingListResponseEntityDefaultGuiOptionsCssVariables struct {
 	ModalBorderRadius string `json:"modalBorderRadius" api:"nullable"`
 	// CSS color for the primary button background.
 	PrimaryButtonBg string `json:"primaryButtonBg" api:"nullable"`
+	// CSS color for the primary button border.
+	PrimaryButtonBorderColor string `json:"primaryButtonBorderColor" api:"nullable"`
 	// CSS color for primary button text.
 	PrimaryButtonColor string `json:"primaryButtonColor" api:"nullable"`
 	// CSS color for the primary button background on hover.
 	PrimaryButtonHoverBg string `json:"primaryButtonHoverBg" api:"nullable"`
+	// CSS color for the primary button border on hover.
+	PrimaryButtonHoverBorderColor string `json:"primaryButtonHoverBorderColor" api:"nullable"`
 	// CSS color for primary button text on hover.
 	PrimaryButtonHoverColor string `json:"primaryButtonHoverColor" api:"nullable"`
 	// CSS color for primary text in the modal body.
 	PrimaryTextColor string `json:"primaryTextColor" api:"nullable"`
 	// CSS color for the secondary button background.
 	SecondaryButtonBg string `json:"secondaryButtonBg" api:"nullable"`
+	// CSS color for the secondary button border.
+	SecondaryButtonBorderColor string `json:"secondaryButtonBorderColor" api:"nullable"`
 	// CSS color for secondary button text.
 	SecondaryButtonColor string `json:"secondaryButtonColor" api:"nullable"`
 	// CSS color for secondary button background on hover.
 	SecondaryButtonHoverBg string `json:"secondaryButtonHoverBg" api:"nullable"`
+	// CSS color for the secondary button border on hover.
+	SecondaryButtonHoverBorderColor string `json:"secondaryButtonHoverBorderColor" api:"nullable"`
 	// CSS color for secondary button text on hover.
 	SecondaryButtonHoverColor string `json:"secondaryButtonHoverColor" api:"nullable"`
 	// CSS color for secondary text in the modal body.
@@ -899,28 +909,33 @@ type ConsentSettingListResponseEntityDefaultGuiOptionsCssVariables struct {
 	ToggleOnBg string `json:"toggleOnBg" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		ButtonBorderRadius         respjson.Field
-		CookieCategoryBlockBg      respjson.Field
-		CookieCategoryBlockHoverBg respjson.Field
-		FooterBg                   respjson.Field
-		FooterColor                respjson.Field
-		FooterLinkColor            respjson.Field
-		FooterLinkHoverColor       respjson.Field
-		ModalBg                    respjson.Field
-		ModalBorderRadius          respjson.Field
-		PrimaryButtonBg            respjson.Field
-		PrimaryButtonColor         respjson.Field
-		PrimaryButtonHoverBg       respjson.Field
-		PrimaryButtonHoverColor    respjson.Field
-		PrimaryTextColor           respjson.Field
-		SecondaryButtonBg          respjson.Field
-		SecondaryButtonColor       respjson.Field
-		SecondaryButtonHoverBg     respjson.Field
-		SecondaryButtonHoverColor  respjson.Field
-		SecondaryTextColor         respjson.Field
-		ToggleOnBg                 respjson.Field
-		ExtraFields                map[string]respjson.Field
-		raw                        string
+		ButtonBorderRadius              respjson.Field
+		ButtonBorderWidth               respjson.Field
+		CookieCategoryBlockBg           respjson.Field
+		CookieCategoryBlockHoverBg      respjson.Field
+		FooterBg                        respjson.Field
+		FooterColor                     respjson.Field
+		FooterLinkColor                 respjson.Field
+		FooterLinkHoverColor            respjson.Field
+		ModalBg                         respjson.Field
+		ModalBorderRadius               respjson.Field
+		PrimaryButtonBg                 respjson.Field
+		PrimaryButtonBorderColor        respjson.Field
+		PrimaryButtonColor              respjson.Field
+		PrimaryButtonHoverBg            respjson.Field
+		PrimaryButtonHoverBorderColor   respjson.Field
+		PrimaryButtonHoverColor         respjson.Field
+		PrimaryTextColor                respjson.Field
+		SecondaryButtonBg               respjson.Field
+		SecondaryButtonBorderColor      respjson.Field
+		SecondaryButtonColor            respjson.Field
+		SecondaryButtonHoverBg          respjson.Field
+		SecondaryButtonHoverBorderColor respjson.Field
+		SecondaryButtonHoverColor       respjson.Field
+		SecondaryTextColor              respjson.Field
+		ToggleOnBg                      respjson.Field
+		ExtraFields                     map[string]respjson.Field
+		raw                             string
 	} `json:"-"`
 }
 
@@ -1474,6 +1489,8 @@ func (r *ConsentSettingListResponseEntityRegionRuleGuiOptionsConsentModal) Unmar
 type ConsentSettingListResponseEntityRegionRuleGuiOptionsCssVariables struct {
 	// CSS length, e.g. "4px" or "0.25rem".
 	ButtonBorderRadius string `json:"buttonBorderRadius" api:"nullable"`
+	// CSS length for button borders.
+	ButtonBorderWidth string `json:"buttonBorderWidth" api:"nullable"`
 	// CSS color for the per-category block background in the preferences modal.
 	CookieCategoryBlockBg string `json:"cookieCategoryBlockBg" api:"nullable"`
 	// CSS color for the per-category block background on hover.
@@ -1492,20 +1509,28 @@ type ConsentSettingListResponseEntityRegionRuleGuiOptionsCssVariables struct {
 	ModalBorderRadius string `json:"modalBorderRadius" api:"nullable"`
 	// CSS color for the primary button background.
 	PrimaryButtonBg string `json:"primaryButtonBg" api:"nullable"`
+	// CSS color for the primary button border.
+	PrimaryButtonBorderColor string `json:"primaryButtonBorderColor" api:"nullable"`
 	// CSS color for primary button text.
 	PrimaryButtonColor string `json:"primaryButtonColor" api:"nullable"`
 	// CSS color for the primary button background on hover.
 	PrimaryButtonHoverBg string `json:"primaryButtonHoverBg" api:"nullable"`
+	// CSS color for the primary button border on hover.
+	PrimaryButtonHoverBorderColor string `json:"primaryButtonHoverBorderColor" api:"nullable"`
 	// CSS color for primary button text on hover.
 	PrimaryButtonHoverColor string `json:"primaryButtonHoverColor" api:"nullable"`
 	// CSS color for primary text in the modal body.
 	PrimaryTextColor string `json:"primaryTextColor" api:"nullable"`
 	// CSS color for the secondary button background.
 	SecondaryButtonBg string `json:"secondaryButtonBg" api:"nullable"`
+	// CSS color for the secondary button border.
+	SecondaryButtonBorderColor string `json:"secondaryButtonBorderColor" api:"nullable"`
 	// CSS color for secondary button text.
 	SecondaryButtonColor string `json:"secondaryButtonColor" api:"nullable"`
 	// CSS color for secondary button background on hover.
 	SecondaryButtonHoverBg string `json:"secondaryButtonHoverBg" api:"nullable"`
+	// CSS color for the secondary button border on hover.
+	SecondaryButtonHoverBorderColor string `json:"secondaryButtonHoverBorderColor" api:"nullable"`
 	// CSS color for secondary button text on hover.
 	SecondaryButtonHoverColor string `json:"secondaryButtonHoverColor" api:"nullable"`
 	// CSS color for secondary text in the modal body.
@@ -1514,28 +1539,33 @@ type ConsentSettingListResponseEntityRegionRuleGuiOptionsCssVariables struct {
 	ToggleOnBg string `json:"toggleOnBg" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		ButtonBorderRadius         respjson.Field
-		CookieCategoryBlockBg      respjson.Field
-		CookieCategoryBlockHoverBg respjson.Field
-		FooterBg                   respjson.Field
-		FooterColor                respjson.Field
-		FooterLinkColor            respjson.Field
-		FooterLinkHoverColor       respjson.Field
-		ModalBg                    respjson.Field
-		ModalBorderRadius          respjson.Field
-		PrimaryButtonBg            respjson.Field
-		PrimaryButtonColor         respjson.Field
-		PrimaryButtonHoverBg       respjson.Field
-		PrimaryButtonHoverColor    respjson.Field
-		PrimaryTextColor           respjson.Field
-		SecondaryButtonBg          respjson.Field
-		SecondaryButtonColor       respjson.Field
-		SecondaryButtonHoverBg     respjson.Field
-		SecondaryButtonHoverColor  respjson.Field
-		SecondaryTextColor         respjson.Field
-		ToggleOnBg                 respjson.Field
-		ExtraFields                map[string]respjson.Field
-		raw                        string
+		ButtonBorderRadius              respjson.Field
+		ButtonBorderWidth               respjson.Field
+		CookieCategoryBlockBg           respjson.Field
+		CookieCategoryBlockHoverBg      respjson.Field
+		FooterBg                        respjson.Field
+		FooterColor                     respjson.Field
+		FooterLinkColor                 respjson.Field
+		FooterLinkHoverColor            respjson.Field
+		ModalBg                         respjson.Field
+		ModalBorderRadius               respjson.Field
+		PrimaryButtonBg                 respjson.Field
+		PrimaryButtonBorderColor        respjson.Field
+		PrimaryButtonColor              respjson.Field
+		PrimaryButtonHoverBg            respjson.Field
+		PrimaryButtonHoverBorderColor   respjson.Field
+		PrimaryButtonHoverColor         respjson.Field
+		PrimaryTextColor                respjson.Field
+		SecondaryButtonBg               respjson.Field
+		SecondaryButtonBorderColor      respjson.Field
+		SecondaryButtonColor            respjson.Field
+		SecondaryButtonHoverBg          respjson.Field
+		SecondaryButtonHoverBorderColor respjson.Field
+		SecondaryButtonHoverColor       respjson.Field
+		SecondaryTextColor              respjson.Field
+		ToggleOnBg                      respjson.Field
+		ExtraFields                     map[string]respjson.Field
+		raw                             string
 	} `json:"-"`
 }
 
@@ -2191,6 +2221,8 @@ func (r *ConsentSettingNewResponseDefaultGuiOptionsConsentModal) UnmarshalJSON(d
 type ConsentSettingNewResponseDefaultGuiOptionsCssVariables struct {
 	// CSS length, e.g. "4px" or "0.25rem".
 	ButtonBorderRadius string `json:"buttonBorderRadius" api:"nullable"`
+	// CSS length for button borders.
+	ButtonBorderWidth string `json:"buttonBorderWidth" api:"nullable"`
 	// CSS color for the per-category block background in the preferences modal.
 	CookieCategoryBlockBg string `json:"cookieCategoryBlockBg" api:"nullable"`
 	// CSS color for the per-category block background on hover.
@@ -2209,20 +2241,28 @@ type ConsentSettingNewResponseDefaultGuiOptionsCssVariables struct {
 	ModalBorderRadius string `json:"modalBorderRadius" api:"nullable"`
 	// CSS color for the primary button background.
 	PrimaryButtonBg string `json:"primaryButtonBg" api:"nullable"`
+	// CSS color for the primary button border.
+	PrimaryButtonBorderColor string `json:"primaryButtonBorderColor" api:"nullable"`
 	// CSS color for primary button text.
 	PrimaryButtonColor string `json:"primaryButtonColor" api:"nullable"`
 	// CSS color for the primary button background on hover.
 	PrimaryButtonHoverBg string `json:"primaryButtonHoverBg" api:"nullable"`
+	// CSS color for the primary button border on hover.
+	PrimaryButtonHoverBorderColor string `json:"primaryButtonHoverBorderColor" api:"nullable"`
 	// CSS color for primary button text on hover.
 	PrimaryButtonHoverColor string `json:"primaryButtonHoverColor" api:"nullable"`
 	// CSS color for primary text in the modal body.
 	PrimaryTextColor string `json:"primaryTextColor" api:"nullable"`
 	// CSS color for the secondary button background.
 	SecondaryButtonBg string `json:"secondaryButtonBg" api:"nullable"`
+	// CSS color for the secondary button border.
+	SecondaryButtonBorderColor string `json:"secondaryButtonBorderColor" api:"nullable"`
 	// CSS color for secondary button text.
 	SecondaryButtonColor string `json:"secondaryButtonColor" api:"nullable"`
 	// CSS color for secondary button background on hover.
 	SecondaryButtonHoverBg string `json:"secondaryButtonHoverBg" api:"nullable"`
+	// CSS color for the secondary button border on hover.
+	SecondaryButtonHoverBorderColor string `json:"secondaryButtonHoverBorderColor" api:"nullable"`
 	// CSS color for secondary button text on hover.
 	SecondaryButtonHoverColor string `json:"secondaryButtonHoverColor" api:"nullable"`
 	// CSS color for secondary text in the modal body.
@@ -2231,28 +2271,33 @@ type ConsentSettingNewResponseDefaultGuiOptionsCssVariables struct {
 	ToggleOnBg string `json:"toggleOnBg" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		ButtonBorderRadius         respjson.Field
-		CookieCategoryBlockBg      respjson.Field
-		CookieCategoryBlockHoverBg respjson.Field
-		FooterBg                   respjson.Field
-		FooterColor                respjson.Field
-		FooterLinkColor            respjson.Field
-		FooterLinkHoverColor       respjson.Field
-		ModalBg                    respjson.Field
-		ModalBorderRadius          respjson.Field
-		PrimaryButtonBg            respjson.Field
-		PrimaryButtonColor         respjson.Field
-		PrimaryButtonHoverBg       respjson.Field
-		PrimaryButtonHoverColor    respjson.Field
-		PrimaryTextColor           respjson.Field
-		SecondaryButtonBg          respjson.Field
-		SecondaryButtonColor       respjson.Field
-		SecondaryButtonHoverBg     respjson.Field
-		SecondaryButtonHoverColor  respjson.Field
-		SecondaryTextColor         respjson.Field
-		ToggleOnBg                 respjson.Field
-		ExtraFields                map[string]respjson.Field
-		raw                        string
+		ButtonBorderRadius              respjson.Field
+		ButtonBorderWidth               respjson.Field
+		CookieCategoryBlockBg           respjson.Field
+		CookieCategoryBlockHoverBg      respjson.Field
+		FooterBg                        respjson.Field
+		FooterColor                     respjson.Field
+		FooterLinkColor                 respjson.Field
+		FooterLinkHoverColor            respjson.Field
+		ModalBg                         respjson.Field
+		ModalBorderRadius               respjson.Field
+		PrimaryButtonBg                 respjson.Field
+		PrimaryButtonBorderColor        respjson.Field
+		PrimaryButtonColor              respjson.Field
+		PrimaryButtonHoverBg            respjson.Field
+		PrimaryButtonHoverBorderColor   respjson.Field
+		PrimaryButtonHoverColor         respjson.Field
+		PrimaryTextColor                respjson.Field
+		SecondaryButtonBg               respjson.Field
+		SecondaryButtonBorderColor      respjson.Field
+		SecondaryButtonColor            respjson.Field
+		SecondaryButtonHoverBg          respjson.Field
+		SecondaryButtonHoverBorderColor respjson.Field
+		SecondaryButtonHoverColor       respjson.Field
+		SecondaryTextColor              respjson.Field
+		ToggleOnBg                      respjson.Field
+		ExtraFields                     map[string]respjson.Field
+		raw                             string
 	} `json:"-"`
 }
 
@@ -2800,6 +2845,8 @@ func (r *ConsentSettingNewResponseRegionRuleGuiOptionsConsentModal) UnmarshalJSO
 type ConsentSettingNewResponseRegionRuleGuiOptionsCssVariables struct {
 	// CSS length, e.g. "4px" or "0.25rem".
 	ButtonBorderRadius string `json:"buttonBorderRadius" api:"nullable"`
+	// CSS length for button borders.
+	ButtonBorderWidth string `json:"buttonBorderWidth" api:"nullable"`
 	// CSS color for the per-category block background in the preferences modal.
 	CookieCategoryBlockBg string `json:"cookieCategoryBlockBg" api:"nullable"`
 	// CSS color for the per-category block background on hover.
@@ -2818,20 +2865,28 @@ type ConsentSettingNewResponseRegionRuleGuiOptionsCssVariables struct {
 	ModalBorderRadius string `json:"modalBorderRadius" api:"nullable"`
 	// CSS color for the primary button background.
 	PrimaryButtonBg string `json:"primaryButtonBg" api:"nullable"`
+	// CSS color for the primary button border.
+	PrimaryButtonBorderColor string `json:"primaryButtonBorderColor" api:"nullable"`
 	// CSS color for primary button text.
 	PrimaryButtonColor string `json:"primaryButtonColor" api:"nullable"`
 	// CSS color for the primary button background on hover.
 	PrimaryButtonHoverBg string `json:"primaryButtonHoverBg" api:"nullable"`
+	// CSS color for the primary button border on hover.
+	PrimaryButtonHoverBorderColor string `json:"primaryButtonHoverBorderColor" api:"nullable"`
 	// CSS color for primary button text on hover.
 	PrimaryButtonHoverColor string `json:"primaryButtonHoverColor" api:"nullable"`
 	// CSS color for primary text in the modal body.
 	PrimaryTextColor string `json:"primaryTextColor" api:"nullable"`
 	// CSS color for the secondary button background.
 	SecondaryButtonBg string `json:"secondaryButtonBg" api:"nullable"`
+	// CSS color for the secondary button border.
+	SecondaryButtonBorderColor string `json:"secondaryButtonBorderColor" api:"nullable"`
 	// CSS color for secondary button text.
 	SecondaryButtonColor string `json:"secondaryButtonColor" api:"nullable"`
 	// CSS color for secondary button background on hover.
 	SecondaryButtonHoverBg string `json:"secondaryButtonHoverBg" api:"nullable"`
+	// CSS color for the secondary button border on hover.
+	SecondaryButtonHoverBorderColor string `json:"secondaryButtonHoverBorderColor" api:"nullable"`
 	// CSS color for secondary button text on hover.
 	SecondaryButtonHoverColor string `json:"secondaryButtonHoverColor" api:"nullable"`
 	// CSS color for secondary text in the modal body.
@@ -2840,28 +2895,33 @@ type ConsentSettingNewResponseRegionRuleGuiOptionsCssVariables struct {
 	ToggleOnBg string `json:"toggleOnBg" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		ButtonBorderRadius         respjson.Field
-		CookieCategoryBlockBg      respjson.Field
-		CookieCategoryBlockHoverBg respjson.Field
-		FooterBg                   respjson.Field
-		FooterColor                respjson.Field
-		FooterLinkColor            respjson.Field
-		FooterLinkHoverColor       respjson.Field
-		ModalBg                    respjson.Field
-		ModalBorderRadius          respjson.Field
-		PrimaryButtonBg            respjson.Field
-		PrimaryButtonColor         respjson.Field
-		PrimaryButtonHoverBg       respjson.Field
-		PrimaryButtonHoverColor    respjson.Field
-		PrimaryTextColor           respjson.Field
-		SecondaryButtonBg          respjson.Field
-		SecondaryButtonColor       respjson.Field
-		SecondaryButtonHoverBg     respjson.Field
-		SecondaryButtonHoverColor  respjson.Field
-		SecondaryTextColor         respjson.Field
-		ToggleOnBg                 respjson.Field
-		ExtraFields                map[string]respjson.Field
-		raw                        string
+		ButtonBorderRadius              respjson.Field
+		ButtonBorderWidth               respjson.Field
+		CookieCategoryBlockBg           respjson.Field
+		CookieCategoryBlockHoverBg      respjson.Field
+		FooterBg                        respjson.Field
+		FooterColor                     respjson.Field
+		FooterLinkColor                 respjson.Field
+		FooterLinkHoverColor            respjson.Field
+		ModalBg                         respjson.Field
+		ModalBorderRadius               respjson.Field
+		PrimaryButtonBg                 respjson.Field
+		PrimaryButtonBorderColor        respjson.Field
+		PrimaryButtonColor              respjson.Field
+		PrimaryButtonHoverBg            respjson.Field
+		PrimaryButtonHoverBorderColor   respjson.Field
+		PrimaryButtonHoverColor         respjson.Field
+		PrimaryTextColor                respjson.Field
+		SecondaryButtonBg               respjson.Field
+		SecondaryButtonBorderColor      respjson.Field
+		SecondaryButtonColor            respjson.Field
+		SecondaryButtonHoverBg          respjson.Field
+		SecondaryButtonHoverBorderColor respjson.Field
+		SecondaryButtonHoverColor       respjson.Field
+		SecondaryTextColor              respjson.Field
+		ToggleOnBg                      respjson.Field
+		ExtraFields                     map[string]respjson.Field
+		raw                             string
 	} `json:"-"`
 }
 
@@ -3526,6 +3586,8 @@ func (r *ConsentSettingGetResponseDefaultGuiOptionsConsentModal) UnmarshalJSON(d
 type ConsentSettingGetResponseDefaultGuiOptionsCssVariables struct {
 	// CSS length, e.g. "4px" or "0.25rem".
 	ButtonBorderRadius string `json:"buttonBorderRadius" api:"nullable"`
+	// CSS length for button borders.
+	ButtonBorderWidth string `json:"buttonBorderWidth" api:"nullable"`
 	// CSS color for the per-category block background in the preferences modal.
 	CookieCategoryBlockBg string `json:"cookieCategoryBlockBg" api:"nullable"`
 	// CSS color for the per-category block background on hover.
@@ -3544,20 +3606,28 @@ type ConsentSettingGetResponseDefaultGuiOptionsCssVariables struct {
 	ModalBorderRadius string `json:"modalBorderRadius" api:"nullable"`
 	// CSS color for the primary button background.
 	PrimaryButtonBg string `json:"primaryButtonBg" api:"nullable"`
+	// CSS color for the primary button border.
+	PrimaryButtonBorderColor string `json:"primaryButtonBorderColor" api:"nullable"`
 	// CSS color for primary button text.
 	PrimaryButtonColor string `json:"primaryButtonColor" api:"nullable"`
 	// CSS color for the primary button background on hover.
 	PrimaryButtonHoverBg string `json:"primaryButtonHoverBg" api:"nullable"`
+	// CSS color for the primary button border on hover.
+	PrimaryButtonHoverBorderColor string `json:"primaryButtonHoverBorderColor" api:"nullable"`
 	// CSS color for primary button text on hover.
 	PrimaryButtonHoverColor string `json:"primaryButtonHoverColor" api:"nullable"`
 	// CSS color for primary text in the modal body.
 	PrimaryTextColor string `json:"primaryTextColor" api:"nullable"`
 	// CSS color for the secondary button background.
 	SecondaryButtonBg string `json:"secondaryButtonBg" api:"nullable"`
+	// CSS color for the secondary button border.
+	SecondaryButtonBorderColor string `json:"secondaryButtonBorderColor" api:"nullable"`
 	// CSS color for secondary button text.
 	SecondaryButtonColor string `json:"secondaryButtonColor" api:"nullable"`
 	// CSS color for secondary button background on hover.
 	SecondaryButtonHoverBg string `json:"secondaryButtonHoverBg" api:"nullable"`
+	// CSS color for the secondary button border on hover.
+	SecondaryButtonHoverBorderColor string `json:"secondaryButtonHoverBorderColor" api:"nullable"`
 	// CSS color for secondary button text on hover.
 	SecondaryButtonHoverColor string `json:"secondaryButtonHoverColor" api:"nullable"`
 	// CSS color for secondary text in the modal body.
@@ -3566,28 +3636,33 @@ type ConsentSettingGetResponseDefaultGuiOptionsCssVariables struct {
 	ToggleOnBg string `json:"toggleOnBg" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		ButtonBorderRadius         respjson.Field
-		CookieCategoryBlockBg      respjson.Field
-		CookieCategoryBlockHoverBg respjson.Field
-		FooterBg                   respjson.Field
-		FooterColor                respjson.Field
-		FooterLinkColor            respjson.Field
-		FooterLinkHoverColor       respjson.Field
-		ModalBg                    respjson.Field
-		ModalBorderRadius          respjson.Field
-		PrimaryButtonBg            respjson.Field
-		PrimaryButtonColor         respjson.Field
-		PrimaryButtonHoverBg       respjson.Field
-		PrimaryButtonHoverColor    respjson.Field
-		PrimaryTextColor           respjson.Field
-		SecondaryButtonBg          respjson.Field
-		SecondaryButtonColor       respjson.Field
-		SecondaryButtonHoverBg     respjson.Field
-		SecondaryButtonHoverColor  respjson.Field
-		SecondaryTextColor         respjson.Field
-		ToggleOnBg                 respjson.Field
-		ExtraFields                map[string]respjson.Field
-		raw                        string
+		ButtonBorderRadius              respjson.Field
+		ButtonBorderWidth               respjson.Field
+		CookieCategoryBlockBg           respjson.Field
+		CookieCategoryBlockHoverBg      respjson.Field
+		FooterBg                        respjson.Field
+		FooterColor                     respjson.Field
+		FooterLinkColor                 respjson.Field
+		FooterLinkHoverColor            respjson.Field
+		ModalBg                         respjson.Field
+		ModalBorderRadius               respjson.Field
+		PrimaryButtonBg                 respjson.Field
+		PrimaryButtonBorderColor        respjson.Field
+		PrimaryButtonColor              respjson.Field
+		PrimaryButtonHoverBg            respjson.Field
+		PrimaryButtonHoverBorderColor   respjson.Field
+		PrimaryButtonHoverColor         respjson.Field
+		PrimaryTextColor                respjson.Field
+		SecondaryButtonBg               respjson.Field
+		SecondaryButtonBorderColor      respjson.Field
+		SecondaryButtonColor            respjson.Field
+		SecondaryButtonHoverBg          respjson.Field
+		SecondaryButtonHoverBorderColor respjson.Field
+		SecondaryButtonHoverColor       respjson.Field
+		SecondaryTextColor              respjson.Field
+		ToggleOnBg                      respjson.Field
+		ExtraFields                     map[string]respjson.Field
+		raw                             string
 	} `json:"-"`
 }
 
@@ -4135,6 +4210,8 @@ func (r *ConsentSettingGetResponseRegionRuleGuiOptionsConsentModal) UnmarshalJSO
 type ConsentSettingGetResponseRegionRuleGuiOptionsCssVariables struct {
 	// CSS length, e.g. "4px" or "0.25rem".
 	ButtonBorderRadius string `json:"buttonBorderRadius" api:"nullable"`
+	// CSS length for button borders.
+	ButtonBorderWidth string `json:"buttonBorderWidth" api:"nullable"`
 	// CSS color for the per-category block background in the preferences modal.
 	CookieCategoryBlockBg string `json:"cookieCategoryBlockBg" api:"nullable"`
 	// CSS color for the per-category block background on hover.
@@ -4153,20 +4230,28 @@ type ConsentSettingGetResponseRegionRuleGuiOptionsCssVariables struct {
 	ModalBorderRadius string `json:"modalBorderRadius" api:"nullable"`
 	// CSS color for the primary button background.
 	PrimaryButtonBg string `json:"primaryButtonBg" api:"nullable"`
+	// CSS color for the primary button border.
+	PrimaryButtonBorderColor string `json:"primaryButtonBorderColor" api:"nullable"`
 	// CSS color for primary button text.
 	PrimaryButtonColor string `json:"primaryButtonColor" api:"nullable"`
 	// CSS color for the primary button background on hover.
 	PrimaryButtonHoverBg string `json:"primaryButtonHoverBg" api:"nullable"`
+	// CSS color for the primary button border on hover.
+	PrimaryButtonHoverBorderColor string `json:"primaryButtonHoverBorderColor" api:"nullable"`
 	// CSS color for primary button text on hover.
 	PrimaryButtonHoverColor string `json:"primaryButtonHoverColor" api:"nullable"`
 	// CSS color for primary text in the modal body.
 	PrimaryTextColor string `json:"primaryTextColor" api:"nullable"`
 	// CSS color for the secondary button background.
 	SecondaryButtonBg string `json:"secondaryButtonBg" api:"nullable"`
+	// CSS color for the secondary button border.
+	SecondaryButtonBorderColor string `json:"secondaryButtonBorderColor" api:"nullable"`
 	// CSS color for secondary button text.
 	SecondaryButtonColor string `json:"secondaryButtonColor" api:"nullable"`
 	// CSS color for secondary button background on hover.
 	SecondaryButtonHoverBg string `json:"secondaryButtonHoverBg" api:"nullable"`
+	// CSS color for the secondary button border on hover.
+	SecondaryButtonHoverBorderColor string `json:"secondaryButtonHoverBorderColor" api:"nullable"`
 	// CSS color for secondary button text on hover.
 	SecondaryButtonHoverColor string `json:"secondaryButtonHoverColor" api:"nullable"`
 	// CSS color for secondary text in the modal body.
@@ -4175,28 +4260,33 @@ type ConsentSettingGetResponseRegionRuleGuiOptionsCssVariables struct {
 	ToggleOnBg string `json:"toggleOnBg" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		ButtonBorderRadius         respjson.Field
-		CookieCategoryBlockBg      respjson.Field
-		CookieCategoryBlockHoverBg respjson.Field
-		FooterBg                   respjson.Field
-		FooterColor                respjson.Field
-		FooterLinkColor            respjson.Field
-		FooterLinkHoverColor       respjson.Field
-		ModalBg                    respjson.Field
-		ModalBorderRadius          respjson.Field
-		PrimaryButtonBg            respjson.Field
-		PrimaryButtonColor         respjson.Field
-		PrimaryButtonHoverBg       respjson.Field
-		PrimaryButtonHoverColor    respjson.Field
-		PrimaryTextColor           respjson.Field
-		SecondaryButtonBg          respjson.Field
-		SecondaryButtonColor       respjson.Field
-		SecondaryButtonHoverBg     respjson.Field
-		SecondaryButtonHoverColor  respjson.Field
-		SecondaryTextColor         respjson.Field
-		ToggleOnBg                 respjson.Field
-		ExtraFields                map[string]respjson.Field
-		raw                        string
+		ButtonBorderRadius              respjson.Field
+		ButtonBorderWidth               respjson.Field
+		CookieCategoryBlockBg           respjson.Field
+		CookieCategoryBlockHoverBg      respjson.Field
+		FooterBg                        respjson.Field
+		FooterColor                     respjson.Field
+		FooterLinkColor                 respjson.Field
+		FooterLinkHoverColor            respjson.Field
+		ModalBg                         respjson.Field
+		ModalBorderRadius               respjson.Field
+		PrimaryButtonBg                 respjson.Field
+		PrimaryButtonBorderColor        respjson.Field
+		PrimaryButtonColor              respjson.Field
+		PrimaryButtonHoverBg            respjson.Field
+		PrimaryButtonHoverBorderColor   respjson.Field
+		PrimaryButtonHoverColor         respjson.Field
+		PrimaryTextColor                respjson.Field
+		SecondaryButtonBg               respjson.Field
+		SecondaryButtonBorderColor      respjson.Field
+		SecondaryButtonColor            respjson.Field
+		SecondaryButtonHoverBg          respjson.Field
+		SecondaryButtonHoverBorderColor respjson.Field
+		SecondaryButtonHoverColor       respjson.Field
+		SecondaryTextColor              respjson.Field
+		ToggleOnBg                      respjson.Field
+		ExtraFields                     map[string]respjson.Field
+		raw                             string
 	} `json:"-"`
 }
 
@@ -4865,6 +4955,8 @@ func (r *ConsentSettingReplaceResponseDefaultGuiOptionsConsentModal) UnmarshalJS
 type ConsentSettingReplaceResponseDefaultGuiOptionsCssVariables struct {
 	// CSS length, e.g. "4px" or "0.25rem".
 	ButtonBorderRadius string `json:"buttonBorderRadius" api:"nullable"`
+	// CSS length for button borders.
+	ButtonBorderWidth string `json:"buttonBorderWidth" api:"nullable"`
 	// CSS color for the per-category block background in the preferences modal.
 	CookieCategoryBlockBg string `json:"cookieCategoryBlockBg" api:"nullable"`
 	// CSS color for the per-category block background on hover.
@@ -4883,20 +4975,28 @@ type ConsentSettingReplaceResponseDefaultGuiOptionsCssVariables struct {
 	ModalBorderRadius string `json:"modalBorderRadius" api:"nullable"`
 	// CSS color for the primary button background.
 	PrimaryButtonBg string `json:"primaryButtonBg" api:"nullable"`
+	// CSS color for the primary button border.
+	PrimaryButtonBorderColor string `json:"primaryButtonBorderColor" api:"nullable"`
 	// CSS color for primary button text.
 	PrimaryButtonColor string `json:"primaryButtonColor" api:"nullable"`
 	// CSS color for the primary button background on hover.
 	PrimaryButtonHoverBg string `json:"primaryButtonHoverBg" api:"nullable"`
+	// CSS color for the primary button border on hover.
+	PrimaryButtonHoverBorderColor string `json:"primaryButtonHoverBorderColor" api:"nullable"`
 	// CSS color for primary button text on hover.
 	PrimaryButtonHoverColor string `json:"primaryButtonHoverColor" api:"nullable"`
 	// CSS color for primary text in the modal body.
 	PrimaryTextColor string `json:"primaryTextColor" api:"nullable"`
 	// CSS color for the secondary button background.
 	SecondaryButtonBg string `json:"secondaryButtonBg" api:"nullable"`
+	// CSS color for the secondary button border.
+	SecondaryButtonBorderColor string `json:"secondaryButtonBorderColor" api:"nullable"`
 	// CSS color for secondary button text.
 	SecondaryButtonColor string `json:"secondaryButtonColor" api:"nullable"`
 	// CSS color for secondary button background on hover.
 	SecondaryButtonHoverBg string `json:"secondaryButtonHoverBg" api:"nullable"`
+	// CSS color for the secondary button border on hover.
+	SecondaryButtonHoverBorderColor string `json:"secondaryButtonHoverBorderColor" api:"nullable"`
 	// CSS color for secondary button text on hover.
 	SecondaryButtonHoverColor string `json:"secondaryButtonHoverColor" api:"nullable"`
 	// CSS color for secondary text in the modal body.
@@ -4905,28 +5005,33 @@ type ConsentSettingReplaceResponseDefaultGuiOptionsCssVariables struct {
 	ToggleOnBg string `json:"toggleOnBg" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		ButtonBorderRadius         respjson.Field
-		CookieCategoryBlockBg      respjson.Field
-		CookieCategoryBlockHoverBg respjson.Field
-		FooterBg                   respjson.Field
-		FooterColor                respjson.Field
-		FooterLinkColor            respjson.Field
-		FooterLinkHoverColor       respjson.Field
-		ModalBg                    respjson.Field
-		ModalBorderRadius          respjson.Field
-		PrimaryButtonBg            respjson.Field
-		PrimaryButtonColor         respjson.Field
-		PrimaryButtonHoverBg       respjson.Field
-		PrimaryButtonHoverColor    respjson.Field
-		PrimaryTextColor           respjson.Field
-		SecondaryButtonBg          respjson.Field
-		SecondaryButtonColor       respjson.Field
-		SecondaryButtonHoverBg     respjson.Field
-		SecondaryButtonHoverColor  respjson.Field
-		SecondaryTextColor         respjson.Field
-		ToggleOnBg                 respjson.Field
-		ExtraFields                map[string]respjson.Field
-		raw                        string
+		ButtonBorderRadius              respjson.Field
+		ButtonBorderWidth               respjson.Field
+		CookieCategoryBlockBg           respjson.Field
+		CookieCategoryBlockHoverBg      respjson.Field
+		FooterBg                        respjson.Field
+		FooterColor                     respjson.Field
+		FooterLinkColor                 respjson.Field
+		FooterLinkHoverColor            respjson.Field
+		ModalBg                         respjson.Field
+		ModalBorderRadius               respjson.Field
+		PrimaryButtonBg                 respjson.Field
+		PrimaryButtonBorderColor        respjson.Field
+		PrimaryButtonColor              respjson.Field
+		PrimaryButtonHoverBg            respjson.Field
+		PrimaryButtonHoverBorderColor   respjson.Field
+		PrimaryButtonHoverColor         respjson.Field
+		PrimaryTextColor                respjson.Field
+		SecondaryButtonBg               respjson.Field
+		SecondaryButtonBorderColor      respjson.Field
+		SecondaryButtonColor            respjson.Field
+		SecondaryButtonHoverBg          respjson.Field
+		SecondaryButtonHoverBorderColor respjson.Field
+		SecondaryButtonHoverColor       respjson.Field
+		SecondaryTextColor              respjson.Field
+		ToggleOnBg                      respjson.Field
+		ExtraFields                     map[string]respjson.Field
+		raw                             string
 	} `json:"-"`
 }
 
@@ -5478,6 +5583,8 @@ func (r *ConsentSettingReplaceResponseRegionRuleGuiOptionsConsentModal) Unmarsha
 type ConsentSettingReplaceResponseRegionRuleGuiOptionsCssVariables struct {
 	// CSS length, e.g. "4px" or "0.25rem".
 	ButtonBorderRadius string `json:"buttonBorderRadius" api:"nullable"`
+	// CSS length for button borders.
+	ButtonBorderWidth string `json:"buttonBorderWidth" api:"nullable"`
 	// CSS color for the per-category block background in the preferences modal.
 	CookieCategoryBlockBg string `json:"cookieCategoryBlockBg" api:"nullable"`
 	// CSS color for the per-category block background on hover.
@@ -5496,20 +5603,28 @@ type ConsentSettingReplaceResponseRegionRuleGuiOptionsCssVariables struct {
 	ModalBorderRadius string `json:"modalBorderRadius" api:"nullable"`
 	// CSS color for the primary button background.
 	PrimaryButtonBg string `json:"primaryButtonBg" api:"nullable"`
+	// CSS color for the primary button border.
+	PrimaryButtonBorderColor string `json:"primaryButtonBorderColor" api:"nullable"`
 	// CSS color for primary button text.
 	PrimaryButtonColor string `json:"primaryButtonColor" api:"nullable"`
 	// CSS color for the primary button background on hover.
 	PrimaryButtonHoverBg string `json:"primaryButtonHoverBg" api:"nullable"`
+	// CSS color for the primary button border on hover.
+	PrimaryButtonHoverBorderColor string `json:"primaryButtonHoverBorderColor" api:"nullable"`
 	// CSS color for primary button text on hover.
 	PrimaryButtonHoverColor string `json:"primaryButtonHoverColor" api:"nullable"`
 	// CSS color for primary text in the modal body.
 	PrimaryTextColor string `json:"primaryTextColor" api:"nullable"`
 	// CSS color for the secondary button background.
 	SecondaryButtonBg string `json:"secondaryButtonBg" api:"nullable"`
+	// CSS color for the secondary button border.
+	SecondaryButtonBorderColor string `json:"secondaryButtonBorderColor" api:"nullable"`
 	// CSS color for secondary button text.
 	SecondaryButtonColor string `json:"secondaryButtonColor" api:"nullable"`
 	// CSS color for secondary button background on hover.
 	SecondaryButtonHoverBg string `json:"secondaryButtonHoverBg" api:"nullable"`
+	// CSS color for the secondary button border on hover.
+	SecondaryButtonHoverBorderColor string `json:"secondaryButtonHoverBorderColor" api:"nullable"`
 	// CSS color for secondary button text on hover.
 	SecondaryButtonHoverColor string `json:"secondaryButtonHoverColor" api:"nullable"`
 	// CSS color for secondary text in the modal body.
@@ -5518,28 +5633,33 @@ type ConsentSettingReplaceResponseRegionRuleGuiOptionsCssVariables struct {
 	ToggleOnBg string `json:"toggleOnBg" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		ButtonBorderRadius         respjson.Field
-		CookieCategoryBlockBg      respjson.Field
-		CookieCategoryBlockHoverBg respjson.Field
-		FooterBg                   respjson.Field
-		FooterColor                respjson.Field
-		FooterLinkColor            respjson.Field
-		FooterLinkHoverColor       respjson.Field
-		ModalBg                    respjson.Field
-		ModalBorderRadius          respjson.Field
-		PrimaryButtonBg            respjson.Field
-		PrimaryButtonColor         respjson.Field
-		PrimaryButtonHoverBg       respjson.Field
-		PrimaryButtonHoverColor    respjson.Field
-		PrimaryTextColor           respjson.Field
-		SecondaryButtonBg          respjson.Field
-		SecondaryButtonColor       respjson.Field
-		SecondaryButtonHoverBg     respjson.Field
-		SecondaryButtonHoverColor  respjson.Field
-		SecondaryTextColor         respjson.Field
-		ToggleOnBg                 respjson.Field
-		ExtraFields                map[string]respjson.Field
-		raw                        string
+		ButtonBorderRadius              respjson.Field
+		ButtonBorderWidth               respjson.Field
+		CookieCategoryBlockBg           respjson.Field
+		CookieCategoryBlockHoverBg      respjson.Field
+		FooterBg                        respjson.Field
+		FooterColor                     respjson.Field
+		FooterLinkColor                 respjson.Field
+		FooterLinkHoverColor            respjson.Field
+		ModalBg                         respjson.Field
+		ModalBorderRadius               respjson.Field
+		PrimaryButtonBg                 respjson.Field
+		PrimaryButtonBorderColor        respjson.Field
+		PrimaryButtonColor              respjson.Field
+		PrimaryButtonHoverBg            respjson.Field
+		PrimaryButtonHoverBorderColor   respjson.Field
+		PrimaryButtonHoverColor         respjson.Field
+		PrimaryTextColor                respjson.Field
+		SecondaryButtonBg               respjson.Field
+		SecondaryButtonBorderColor      respjson.Field
+		SecondaryButtonColor            respjson.Field
+		SecondaryButtonHoverBg          respjson.Field
+		SecondaryButtonHoverBorderColor respjson.Field
+		SecondaryButtonHoverColor       respjson.Field
+		SecondaryTextColor              respjson.Field
+		ToggleOnBg                      respjson.Field
+		ExtraFields                     map[string]respjson.Field
+		raw                             string
 	} `json:"-"`
 }
 
@@ -6206,6 +6326,8 @@ func (r *ConsentSettingUpdateResponseDefaultGuiOptionsConsentModal) UnmarshalJSO
 type ConsentSettingUpdateResponseDefaultGuiOptionsCssVariables struct {
 	// CSS length, e.g. "4px" or "0.25rem".
 	ButtonBorderRadius string `json:"buttonBorderRadius" api:"nullable"`
+	// CSS length for button borders.
+	ButtonBorderWidth string `json:"buttonBorderWidth" api:"nullable"`
 	// CSS color for the per-category block background in the preferences modal.
 	CookieCategoryBlockBg string `json:"cookieCategoryBlockBg" api:"nullable"`
 	// CSS color for the per-category block background on hover.
@@ -6224,20 +6346,28 @@ type ConsentSettingUpdateResponseDefaultGuiOptionsCssVariables struct {
 	ModalBorderRadius string `json:"modalBorderRadius" api:"nullable"`
 	// CSS color for the primary button background.
 	PrimaryButtonBg string `json:"primaryButtonBg" api:"nullable"`
+	// CSS color for the primary button border.
+	PrimaryButtonBorderColor string `json:"primaryButtonBorderColor" api:"nullable"`
 	// CSS color for primary button text.
 	PrimaryButtonColor string `json:"primaryButtonColor" api:"nullable"`
 	// CSS color for the primary button background on hover.
 	PrimaryButtonHoverBg string `json:"primaryButtonHoverBg" api:"nullable"`
+	// CSS color for the primary button border on hover.
+	PrimaryButtonHoverBorderColor string `json:"primaryButtonHoverBorderColor" api:"nullable"`
 	// CSS color for primary button text on hover.
 	PrimaryButtonHoverColor string `json:"primaryButtonHoverColor" api:"nullable"`
 	// CSS color for primary text in the modal body.
 	PrimaryTextColor string `json:"primaryTextColor" api:"nullable"`
 	// CSS color for the secondary button background.
 	SecondaryButtonBg string `json:"secondaryButtonBg" api:"nullable"`
+	// CSS color for the secondary button border.
+	SecondaryButtonBorderColor string `json:"secondaryButtonBorderColor" api:"nullable"`
 	// CSS color for secondary button text.
 	SecondaryButtonColor string `json:"secondaryButtonColor" api:"nullable"`
 	// CSS color for secondary button background on hover.
 	SecondaryButtonHoverBg string `json:"secondaryButtonHoverBg" api:"nullable"`
+	// CSS color for the secondary button border on hover.
+	SecondaryButtonHoverBorderColor string `json:"secondaryButtonHoverBorderColor" api:"nullable"`
 	// CSS color for secondary button text on hover.
 	SecondaryButtonHoverColor string `json:"secondaryButtonHoverColor" api:"nullable"`
 	// CSS color for secondary text in the modal body.
@@ -6246,28 +6376,33 @@ type ConsentSettingUpdateResponseDefaultGuiOptionsCssVariables struct {
 	ToggleOnBg string `json:"toggleOnBg" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		ButtonBorderRadius         respjson.Field
-		CookieCategoryBlockBg      respjson.Field
-		CookieCategoryBlockHoverBg respjson.Field
-		FooterBg                   respjson.Field
-		FooterColor                respjson.Field
-		FooterLinkColor            respjson.Field
-		FooterLinkHoverColor       respjson.Field
-		ModalBg                    respjson.Field
-		ModalBorderRadius          respjson.Field
-		PrimaryButtonBg            respjson.Field
-		PrimaryButtonColor         respjson.Field
-		PrimaryButtonHoverBg       respjson.Field
-		PrimaryButtonHoverColor    respjson.Field
-		PrimaryTextColor           respjson.Field
-		SecondaryButtonBg          respjson.Field
-		SecondaryButtonColor       respjson.Field
-		SecondaryButtonHoverBg     respjson.Field
-		SecondaryButtonHoverColor  respjson.Field
-		SecondaryTextColor         respjson.Field
-		ToggleOnBg                 respjson.Field
-		ExtraFields                map[string]respjson.Field
-		raw                        string
+		ButtonBorderRadius              respjson.Field
+		ButtonBorderWidth               respjson.Field
+		CookieCategoryBlockBg           respjson.Field
+		CookieCategoryBlockHoverBg      respjson.Field
+		FooterBg                        respjson.Field
+		FooterColor                     respjson.Field
+		FooterLinkColor                 respjson.Field
+		FooterLinkHoverColor            respjson.Field
+		ModalBg                         respjson.Field
+		ModalBorderRadius               respjson.Field
+		PrimaryButtonBg                 respjson.Field
+		PrimaryButtonBorderColor        respjson.Field
+		PrimaryButtonColor              respjson.Field
+		PrimaryButtonHoverBg            respjson.Field
+		PrimaryButtonHoverBorderColor   respjson.Field
+		PrimaryButtonHoverColor         respjson.Field
+		PrimaryTextColor                respjson.Field
+		SecondaryButtonBg               respjson.Field
+		SecondaryButtonBorderColor      respjson.Field
+		SecondaryButtonColor            respjson.Field
+		SecondaryButtonHoverBg          respjson.Field
+		SecondaryButtonHoverBorderColor respjson.Field
+		SecondaryButtonHoverColor       respjson.Field
+		SecondaryTextColor              respjson.Field
+		ToggleOnBg                      respjson.Field
+		ExtraFields                     map[string]respjson.Field
+		raw                             string
 	} `json:"-"`
 }
 
@@ -6819,6 +6954,8 @@ func (r *ConsentSettingUpdateResponseRegionRuleGuiOptionsConsentModal) Unmarshal
 type ConsentSettingUpdateResponseRegionRuleGuiOptionsCssVariables struct {
 	// CSS length, e.g. "4px" or "0.25rem".
 	ButtonBorderRadius string `json:"buttonBorderRadius" api:"nullable"`
+	// CSS length for button borders.
+	ButtonBorderWidth string `json:"buttonBorderWidth" api:"nullable"`
 	// CSS color for the per-category block background in the preferences modal.
 	CookieCategoryBlockBg string `json:"cookieCategoryBlockBg" api:"nullable"`
 	// CSS color for the per-category block background on hover.
@@ -6837,20 +6974,28 @@ type ConsentSettingUpdateResponseRegionRuleGuiOptionsCssVariables struct {
 	ModalBorderRadius string `json:"modalBorderRadius" api:"nullable"`
 	// CSS color for the primary button background.
 	PrimaryButtonBg string `json:"primaryButtonBg" api:"nullable"`
+	// CSS color for the primary button border.
+	PrimaryButtonBorderColor string `json:"primaryButtonBorderColor" api:"nullable"`
 	// CSS color for primary button text.
 	PrimaryButtonColor string `json:"primaryButtonColor" api:"nullable"`
 	// CSS color for the primary button background on hover.
 	PrimaryButtonHoverBg string `json:"primaryButtonHoverBg" api:"nullable"`
+	// CSS color for the primary button border on hover.
+	PrimaryButtonHoverBorderColor string `json:"primaryButtonHoverBorderColor" api:"nullable"`
 	// CSS color for primary button text on hover.
 	PrimaryButtonHoverColor string `json:"primaryButtonHoverColor" api:"nullable"`
 	// CSS color for primary text in the modal body.
 	PrimaryTextColor string `json:"primaryTextColor" api:"nullable"`
 	// CSS color for the secondary button background.
 	SecondaryButtonBg string `json:"secondaryButtonBg" api:"nullable"`
+	// CSS color for the secondary button border.
+	SecondaryButtonBorderColor string `json:"secondaryButtonBorderColor" api:"nullable"`
 	// CSS color for secondary button text.
 	SecondaryButtonColor string `json:"secondaryButtonColor" api:"nullable"`
 	// CSS color for secondary button background on hover.
 	SecondaryButtonHoverBg string `json:"secondaryButtonHoverBg" api:"nullable"`
+	// CSS color for the secondary button border on hover.
+	SecondaryButtonHoverBorderColor string `json:"secondaryButtonHoverBorderColor" api:"nullable"`
 	// CSS color for secondary button text on hover.
 	SecondaryButtonHoverColor string `json:"secondaryButtonHoverColor" api:"nullable"`
 	// CSS color for secondary text in the modal body.
@@ -6859,28 +7004,33 @@ type ConsentSettingUpdateResponseRegionRuleGuiOptionsCssVariables struct {
 	ToggleOnBg string `json:"toggleOnBg" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		ButtonBorderRadius         respjson.Field
-		CookieCategoryBlockBg      respjson.Field
-		CookieCategoryBlockHoverBg respjson.Field
-		FooterBg                   respjson.Field
-		FooterColor                respjson.Field
-		FooterLinkColor            respjson.Field
-		FooterLinkHoverColor       respjson.Field
-		ModalBg                    respjson.Field
-		ModalBorderRadius          respjson.Field
-		PrimaryButtonBg            respjson.Field
-		PrimaryButtonColor         respjson.Field
-		PrimaryButtonHoverBg       respjson.Field
-		PrimaryButtonHoverColor    respjson.Field
-		PrimaryTextColor           respjson.Field
-		SecondaryButtonBg          respjson.Field
-		SecondaryButtonColor       respjson.Field
-		SecondaryButtonHoverBg     respjson.Field
-		SecondaryButtonHoverColor  respjson.Field
-		SecondaryTextColor         respjson.Field
-		ToggleOnBg                 respjson.Field
-		ExtraFields                map[string]respjson.Field
-		raw                        string
+		ButtonBorderRadius              respjson.Field
+		ButtonBorderWidth               respjson.Field
+		CookieCategoryBlockBg           respjson.Field
+		CookieCategoryBlockHoverBg      respjson.Field
+		FooterBg                        respjson.Field
+		FooterColor                     respjson.Field
+		FooterLinkColor                 respjson.Field
+		FooterLinkHoverColor            respjson.Field
+		ModalBg                         respjson.Field
+		ModalBorderRadius               respjson.Field
+		PrimaryButtonBg                 respjson.Field
+		PrimaryButtonBorderColor        respjson.Field
+		PrimaryButtonColor              respjson.Field
+		PrimaryButtonHoverBg            respjson.Field
+		PrimaryButtonHoverBorderColor   respjson.Field
+		PrimaryButtonHoverColor         respjson.Field
+		PrimaryTextColor                respjson.Field
+		SecondaryButtonBg               respjson.Field
+		SecondaryButtonBorderColor      respjson.Field
+		SecondaryButtonColor            respjson.Field
+		SecondaryButtonHoverBg          respjson.Field
+		SecondaryButtonHoverBorderColor respjson.Field
+		SecondaryButtonHoverColor       respjson.Field
+		SecondaryTextColor              respjson.Field
+		ToggleOnBg                      respjson.Field
+		ExtraFields                     map[string]respjson.Field
+		raw                             string
 	} `json:"-"`
 }
 
@@ -7547,6 +7697,8 @@ func (r *ConsentSettingDeleteResponseDefaultGuiOptionsConsentModal) UnmarshalJSO
 type ConsentSettingDeleteResponseDefaultGuiOptionsCssVariables struct {
 	// CSS length, e.g. "4px" or "0.25rem".
 	ButtonBorderRadius string `json:"buttonBorderRadius" api:"nullable"`
+	// CSS length for button borders.
+	ButtonBorderWidth string `json:"buttonBorderWidth" api:"nullable"`
 	// CSS color for the per-category block background in the preferences modal.
 	CookieCategoryBlockBg string `json:"cookieCategoryBlockBg" api:"nullable"`
 	// CSS color for the per-category block background on hover.
@@ -7565,20 +7717,28 @@ type ConsentSettingDeleteResponseDefaultGuiOptionsCssVariables struct {
 	ModalBorderRadius string `json:"modalBorderRadius" api:"nullable"`
 	// CSS color for the primary button background.
 	PrimaryButtonBg string `json:"primaryButtonBg" api:"nullable"`
+	// CSS color for the primary button border.
+	PrimaryButtonBorderColor string `json:"primaryButtonBorderColor" api:"nullable"`
 	// CSS color for primary button text.
 	PrimaryButtonColor string `json:"primaryButtonColor" api:"nullable"`
 	// CSS color for the primary button background on hover.
 	PrimaryButtonHoverBg string `json:"primaryButtonHoverBg" api:"nullable"`
+	// CSS color for the primary button border on hover.
+	PrimaryButtonHoverBorderColor string `json:"primaryButtonHoverBorderColor" api:"nullable"`
 	// CSS color for primary button text on hover.
 	PrimaryButtonHoverColor string `json:"primaryButtonHoverColor" api:"nullable"`
 	// CSS color for primary text in the modal body.
 	PrimaryTextColor string `json:"primaryTextColor" api:"nullable"`
 	// CSS color for the secondary button background.
 	SecondaryButtonBg string `json:"secondaryButtonBg" api:"nullable"`
+	// CSS color for the secondary button border.
+	SecondaryButtonBorderColor string `json:"secondaryButtonBorderColor" api:"nullable"`
 	// CSS color for secondary button text.
 	SecondaryButtonColor string `json:"secondaryButtonColor" api:"nullable"`
 	// CSS color for secondary button background on hover.
 	SecondaryButtonHoverBg string `json:"secondaryButtonHoverBg" api:"nullable"`
+	// CSS color for the secondary button border on hover.
+	SecondaryButtonHoverBorderColor string `json:"secondaryButtonHoverBorderColor" api:"nullable"`
 	// CSS color for secondary button text on hover.
 	SecondaryButtonHoverColor string `json:"secondaryButtonHoverColor" api:"nullable"`
 	// CSS color for secondary text in the modal body.
@@ -7587,28 +7747,33 @@ type ConsentSettingDeleteResponseDefaultGuiOptionsCssVariables struct {
 	ToggleOnBg string `json:"toggleOnBg" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		ButtonBorderRadius         respjson.Field
-		CookieCategoryBlockBg      respjson.Field
-		CookieCategoryBlockHoverBg respjson.Field
-		FooterBg                   respjson.Field
-		FooterColor                respjson.Field
-		FooterLinkColor            respjson.Field
-		FooterLinkHoverColor       respjson.Field
-		ModalBg                    respjson.Field
-		ModalBorderRadius          respjson.Field
-		PrimaryButtonBg            respjson.Field
-		PrimaryButtonColor         respjson.Field
-		PrimaryButtonHoverBg       respjson.Field
-		PrimaryButtonHoverColor    respjson.Field
-		PrimaryTextColor           respjson.Field
-		SecondaryButtonBg          respjson.Field
-		SecondaryButtonColor       respjson.Field
-		SecondaryButtonHoverBg     respjson.Field
-		SecondaryButtonHoverColor  respjson.Field
-		SecondaryTextColor         respjson.Field
-		ToggleOnBg                 respjson.Field
-		ExtraFields                map[string]respjson.Field
-		raw                        string
+		ButtonBorderRadius              respjson.Field
+		ButtonBorderWidth               respjson.Field
+		CookieCategoryBlockBg           respjson.Field
+		CookieCategoryBlockHoverBg      respjson.Field
+		FooterBg                        respjson.Field
+		FooterColor                     respjson.Field
+		FooterLinkColor                 respjson.Field
+		FooterLinkHoverColor            respjson.Field
+		ModalBg                         respjson.Field
+		ModalBorderRadius               respjson.Field
+		PrimaryButtonBg                 respjson.Field
+		PrimaryButtonBorderColor        respjson.Field
+		PrimaryButtonColor              respjson.Field
+		PrimaryButtonHoverBg            respjson.Field
+		PrimaryButtonHoverBorderColor   respjson.Field
+		PrimaryButtonHoverColor         respjson.Field
+		PrimaryTextColor                respjson.Field
+		SecondaryButtonBg               respjson.Field
+		SecondaryButtonBorderColor      respjson.Field
+		SecondaryButtonColor            respjson.Field
+		SecondaryButtonHoverBg          respjson.Field
+		SecondaryButtonHoverBorderColor respjson.Field
+		SecondaryButtonHoverColor       respjson.Field
+		SecondaryTextColor              respjson.Field
+		ToggleOnBg                      respjson.Field
+		ExtraFields                     map[string]respjson.Field
+		raw                             string
 	} `json:"-"`
 }
 
@@ -8160,6 +8325,8 @@ func (r *ConsentSettingDeleteResponseRegionRuleGuiOptionsConsentModal) Unmarshal
 type ConsentSettingDeleteResponseRegionRuleGuiOptionsCssVariables struct {
 	// CSS length, e.g. "4px" or "0.25rem".
 	ButtonBorderRadius string `json:"buttonBorderRadius" api:"nullable"`
+	// CSS length for button borders.
+	ButtonBorderWidth string `json:"buttonBorderWidth" api:"nullable"`
 	// CSS color for the per-category block background in the preferences modal.
 	CookieCategoryBlockBg string `json:"cookieCategoryBlockBg" api:"nullable"`
 	// CSS color for the per-category block background on hover.
@@ -8178,20 +8345,28 @@ type ConsentSettingDeleteResponseRegionRuleGuiOptionsCssVariables struct {
 	ModalBorderRadius string `json:"modalBorderRadius" api:"nullable"`
 	// CSS color for the primary button background.
 	PrimaryButtonBg string `json:"primaryButtonBg" api:"nullable"`
+	// CSS color for the primary button border.
+	PrimaryButtonBorderColor string `json:"primaryButtonBorderColor" api:"nullable"`
 	// CSS color for primary button text.
 	PrimaryButtonColor string `json:"primaryButtonColor" api:"nullable"`
 	// CSS color for the primary button background on hover.
 	PrimaryButtonHoverBg string `json:"primaryButtonHoverBg" api:"nullable"`
+	// CSS color for the primary button border on hover.
+	PrimaryButtonHoverBorderColor string `json:"primaryButtonHoverBorderColor" api:"nullable"`
 	// CSS color for primary button text on hover.
 	PrimaryButtonHoverColor string `json:"primaryButtonHoverColor" api:"nullable"`
 	// CSS color for primary text in the modal body.
 	PrimaryTextColor string `json:"primaryTextColor" api:"nullable"`
 	// CSS color for the secondary button background.
 	SecondaryButtonBg string `json:"secondaryButtonBg" api:"nullable"`
+	// CSS color for the secondary button border.
+	SecondaryButtonBorderColor string `json:"secondaryButtonBorderColor" api:"nullable"`
 	// CSS color for secondary button text.
 	SecondaryButtonColor string `json:"secondaryButtonColor" api:"nullable"`
 	// CSS color for secondary button background on hover.
 	SecondaryButtonHoverBg string `json:"secondaryButtonHoverBg" api:"nullable"`
+	// CSS color for the secondary button border on hover.
+	SecondaryButtonHoverBorderColor string `json:"secondaryButtonHoverBorderColor" api:"nullable"`
 	// CSS color for secondary button text on hover.
 	SecondaryButtonHoverColor string `json:"secondaryButtonHoverColor" api:"nullable"`
 	// CSS color for secondary text in the modal body.
@@ -8200,28 +8375,33 @@ type ConsentSettingDeleteResponseRegionRuleGuiOptionsCssVariables struct {
 	ToggleOnBg string `json:"toggleOnBg" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		ButtonBorderRadius         respjson.Field
-		CookieCategoryBlockBg      respjson.Field
-		CookieCategoryBlockHoverBg respjson.Field
-		FooterBg                   respjson.Field
-		FooterColor                respjson.Field
-		FooterLinkColor            respjson.Field
-		FooterLinkHoverColor       respjson.Field
-		ModalBg                    respjson.Field
-		ModalBorderRadius          respjson.Field
-		PrimaryButtonBg            respjson.Field
-		PrimaryButtonColor         respjson.Field
-		PrimaryButtonHoverBg       respjson.Field
-		PrimaryButtonHoverColor    respjson.Field
-		PrimaryTextColor           respjson.Field
-		SecondaryButtonBg          respjson.Field
-		SecondaryButtonColor       respjson.Field
-		SecondaryButtonHoverBg     respjson.Field
-		SecondaryButtonHoverColor  respjson.Field
-		SecondaryTextColor         respjson.Field
-		ToggleOnBg                 respjson.Field
-		ExtraFields                map[string]respjson.Field
-		raw                        string
+		ButtonBorderRadius              respjson.Field
+		ButtonBorderWidth               respjson.Field
+		CookieCategoryBlockBg           respjson.Field
+		CookieCategoryBlockHoverBg      respjson.Field
+		FooterBg                        respjson.Field
+		FooterColor                     respjson.Field
+		FooterLinkColor                 respjson.Field
+		FooterLinkHoverColor            respjson.Field
+		ModalBg                         respjson.Field
+		ModalBorderRadius               respjson.Field
+		PrimaryButtonBg                 respjson.Field
+		PrimaryButtonBorderColor        respjson.Field
+		PrimaryButtonColor              respjson.Field
+		PrimaryButtonHoverBg            respjson.Field
+		PrimaryButtonHoverBorderColor   respjson.Field
+		PrimaryButtonHoverColor         respjson.Field
+		PrimaryTextColor                respjson.Field
+		SecondaryButtonBg               respjson.Field
+		SecondaryButtonBorderColor      respjson.Field
+		SecondaryButtonColor            respjson.Field
+		SecondaryButtonHoverBg          respjson.Field
+		SecondaryButtonHoverBorderColor respjson.Field
+		SecondaryButtonHoverColor       respjson.Field
+		SecondaryTextColor              respjson.Field
+		ToggleOnBg                      respjson.Field
+		ExtraFields                     map[string]respjson.Field
+		raw                             string
 	} `json:"-"`
 }
 
@@ -9175,6 +9355,8 @@ func init() {
 type ConsentSettingReplaceParamsDefaultGuiOptionsCssVariables struct {
 	// CSS length, e.g. "4px" or "0.25rem".
 	ButtonBorderRadius param.Opt[string] `json:"buttonBorderRadius,omitzero"`
+	// CSS length for button borders.
+	ButtonBorderWidth param.Opt[string] `json:"buttonBorderWidth,omitzero"`
 	// CSS color for the per-category block background in the preferences modal.
 	CookieCategoryBlockBg param.Opt[string] `json:"cookieCategoryBlockBg,omitzero"`
 	// CSS color for the per-category block background on hover.
@@ -9193,20 +9375,28 @@ type ConsentSettingReplaceParamsDefaultGuiOptionsCssVariables struct {
 	ModalBorderRadius param.Opt[string] `json:"modalBorderRadius,omitzero"`
 	// CSS color for the primary button background.
 	PrimaryButtonBg param.Opt[string] `json:"primaryButtonBg,omitzero"`
+	// CSS color for the primary button border.
+	PrimaryButtonBorderColor param.Opt[string] `json:"primaryButtonBorderColor,omitzero"`
 	// CSS color for primary button text.
 	PrimaryButtonColor param.Opt[string] `json:"primaryButtonColor,omitzero"`
 	// CSS color for the primary button background on hover.
 	PrimaryButtonHoverBg param.Opt[string] `json:"primaryButtonHoverBg,omitzero"`
+	// CSS color for the primary button border on hover.
+	PrimaryButtonHoverBorderColor param.Opt[string] `json:"primaryButtonHoverBorderColor,omitzero"`
 	// CSS color for primary button text on hover.
 	PrimaryButtonHoverColor param.Opt[string] `json:"primaryButtonHoverColor,omitzero"`
 	// CSS color for primary text in the modal body.
 	PrimaryTextColor param.Opt[string] `json:"primaryTextColor,omitzero"`
 	// CSS color for the secondary button background.
 	SecondaryButtonBg param.Opt[string] `json:"secondaryButtonBg,omitzero"`
+	// CSS color for the secondary button border.
+	SecondaryButtonBorderColor param.Opt[string] `json:"secondaryButtonBorderColor,omitzero"`
 	// CSS color for secondary button text.
 	SecondaryButtonColor param.Opt[string] `json:"secondaryButtonColor,omitzero"`
 	// CSS color for secondary button background on hover.
 	SecondaryButtonHoverBg param.Opt[string] `json:"secondaryButtonHoverBg,omitzero"`
+	// CSS color for the secondary button border on hover.
+	SecondaryButtonHoverBorderColor param.Opt[string] `json:"secondaryButtonHoverBorderColor,omitzero"`
 	// CSS color for secondary button text on hover.
 	SecondaryButtonHoverColor param.Opt[string] `json:"secondaryButtonHoverColor,omitzero"`
 	// CSS color for secondary text in the modal body.
@@ -9685,6 +9875,8 @@ func init() {
 type ConsentSettingReplaceParamsRegionRuleGuiOptionsCssVariables struct {
 	// CSS length, e.g. "4px" or "0.25rem".
 	ButtonBorderRadius param.Opt[string] `json:"buttonBorderRadius,omitzero"`
+	// CSS length for button borders.
+	ButtonBorderWidth param.Opt[string] `json:"buttonBorderWidth,omitzero"`
 	// CSS color for the per-category block background in the preferences modal.
 	CookieCategoryBlockBg param.Opt[string] `json:"cookieCategoryBlockBg,omitzero"`
 	// CSS color for the per-category block background on hover.
@@ -9703,20 +9895,28 @@ type ConsentSettingReplaceParamsRegionRuleGuiOptionsCssVariables struct {
 	ModalBorderRadius param.Opt[string] `json:"modalBorderRadius,omitzero"`
 	// CSS color for the primary button background.
 	PrimaryButtonBg param.Opt[string] `json:"primaryButtonBg,omitzero"`
+	// CSS color for the primary button border.
+	PrimaryButtonBorderColor param.Opt[string] `json:"primaryButtonBorderColor,omitzero"`
 	// CSS color for primary button text.
 	PrimaryButtonColor param.Opt[string] `json:"primaryButtonColor,omitzero"`
 	// CSS color for the primary button background on hover.
 	PrimaryButtonHoverBg param.Opt[string] `json:"primaryButtonHoverBg,omitzero"`
+	// CSS color for the primary button border on hover.
+	PrimaryButtonHoverBorderColor param.Opt[string] `json:"primaryButtonHoverBorderColor,omitzero"`
 	// CSS color for primary button text on hover.
 	PrimaryButtonHoverColor param.Opt[string] `json:"primaryButtonHoverColor,omitzero"`
 	// CSS color for primary text in the modal body.
 	PrimaryTextColor param.Opt[string] `json:"primaryTextColor,omitzero"`
 	// CSS color for the secondary button background.
 	SecondaryButtonBg param.Opt[string] `json:"secondaryButtonBg,omitzero"`
+	// CSS color for the secondary button border.
+	SecondaryButtonBorderColor param.Opt[string] `json:"secondaryButtonBorderColor,omitzero"`
 	// CSS color for secondary button text.
 	SecondaryButtonColor param.Opt[string] `json:"secondaryButtonColor,omitzero"`
 	// CSS color for secondary button background on hover.
 	SecondaryButtonHoverBg param.Opt[string] `json:"secondaryButtonHoverBg,omitzero"`
+	// CSS color for the secondary button border on hover.
+	SecondaryButtonHoverBorderColor param.Opt[string] `json:"secondaryButtonHoverBorderColor,omitzero"`
 	// CSS color for secondary button text on hover.
 	SecondaryButtonHoverColor param.Opt[string] `json:"secondaryButtonHoverColor,omitzero"`
 	// CSS color for secondary text in the modal body.
@@ -10277,6 +10477,8 @@ func init() {
 type ConsentSettingUpdateParamsDefaultGuiOptionsCssVariables struct {
 	// CSS length, e.g. "4px" or "0.25rem".
 	ButtonBorderRadius param.Opt[string] `json:"buttonBorderRadius,omitzero"`
+	// CSS length for button borders.
+	ButtonBorderWidth param.Opt[string] `json:"buttonBorderWidth,omitzero"`
 	// CSS color for the per-category block background in the preferences modal.
 	CookieCategoryBlockBg param.Opt[string] `json:"cookieCategoryBlockBg,omitzero"`
 	// CSS color for the per-category block background on hover.
@@ -10295,20 +10497,28 @@ type ConsentSettingUpdateParamsDefaultGuiOptionsCssVariables struct {
 	ModalBorderRadius param.Opt[string] `json:"modalBorderRadius,omitzero"`
 	// CSS color for the primary button background.
 	PrimaryButtonBg param.Opt[string] `json:"primaryButtonBg,omitzero"`
+	// CSS color for the primary button border.
+	PrimaryButtonBorderColor param.Opt[string] `json:"primaryButtonBorderColor,omitzero"`
 	// CSS color for primary button text.
 	PrimaryButtonColor param.Opt[string] `json:"primaryButtonColor,omitzero"`
 	// CSS color for the primary button background on hover.
 	PrimaryButtonHoverBg param.Opt[string] `json:"primaryButtonHoverBg,omitzero"`
+	// CSS color for the primary button border on hover.
+	PrimaryButtonHoverBorderColor param.Opt[string] `json:"primaryButtonHoverBorderColor,omitzero"`
 	// CSS color for primary button text on hover.
 	PrimaryButtonHoverColor param.Opt[string] `json:"primaryButtonHoverColor,omitzero"`
 	// CSS color for primary text in the modal body.
 	PrimaryTextColor param.Opt[string] `json:"primaryTextColor,omitzero"`
 	// CSS color for the secondary button background.
 	SecondaryButtonBg param.Opt[string] `json:"secondaryButtonBg,omitzero"`
+	// CSS color for the secondary button border.
+	SecondaryButtonBorderColor param.Opt[string] `json:"secondaryButtonBorderColor,omitzero"`
 	// CSS color for secondary button text.
 	SecondaryButtonColor param.Opt[string] `json:"secondaryButtonColor,omitzero"`
 	// CSS color for secondary button background on hover.
 	SecondaryButtonHoverBg param.Opt[string] `json:"secondaryButtonHoverBg,omitzero"`
+	// CSS color for the secondary button border on hover.
+	SecondaryButtonHoverBorderColor param.Opt[string] `json:"secondaryButtonHoverBorderColor,omitzero"`
 	// CSS color for secondary button text on hover.
 	SecondaryButtonHoverColor param.Opt[string] `json:"secondaryButtonHoverColor,omitzero"`
 	// CSS color for secondary text in the modal body.
@@ -10787,6 +10997,8 @@ func init() {
 type ConsentSettingUpdateParamsRegionRuleGuiOptionsCssVariables struct {
 	// CSS length, e.g. "4px" or "0.25rem".
 	ButtonBorderRadius param.Opt[string] `json:"buttonBorderRadius,omitzero"`
+	// CSS length for button borders.
+	ButtonBorderWidth param.Opt[string] `json:"buttonBorderWidth,omitzero"`
 	// CSS color for the per-category block background in the preferences modal.
 	CookieCategoryBlockBg param.Opt[string] `json:"cookieCategoryBlockBg,omitzero"`
 	// CSS color for the per-category block background on hover.
@@ -10805,20 +11017,28 @@ type ConsentSettingUpdateParamsRegionRuleGuiOptionsCssVariables struct {
 	ModalBorderRadius param.Opt[string] `json:"modalBorderRadius,omitzero"`
 	// CSS color for the primary button background.
 	PrimaryButtonBg param.Opt[string] `json:"primaryButtonBg,omitzero"`
+	// CSS color for the primary button border.
+	PrimaryButtonBorderColor param.Opt[string] `json:"primaryButtonBorderColor,omitzero"`
 	// CSS color for primary button text.
 	PrimaryButtonColor param.Opt[string] `json:"primaryButtonColor,omitzero"`
 	// CSS color for the primary button background on hover.
 	PrimaryButtonHoverBg param.Opt[string] `json:"primaryButtonHoverBg,omitzero"`
+	// CSS color for the primary button border on hover.
+	PrimaryButtonHoverBorderColor param.Opt[string] `json:"primaryButtonHoverBorderColor,omitzero"`
 	// CSS color for primary button text on hover.
 	PrimaryButtonHoverColor param.Opt[string] `json:"primaryButtonHoverColor,omitzero"`
 	// CSS color for primary text in the modal body.
 	PrimaryTextColor param.Opt[string] `json:"primaryTextColor,omitzero"`
 	// CSS color for the secondary button background.
 	SecondaryButtonBg param.Opt[string] `json:"secondaryButtonBg,omitzero"`
+	// CSS color for the secondary button border.
+	SecondaryButtonBorderColor param.Opt[string] `json:"secondaryButtonBorderColor,omitzero"`
 	// CSS color for secondary button text.
 	SecondaryButtonColor param.Opt[string] `json:"secondaryButtonColor,omitzero"`
 	// CSS color for secondary button background on hover.
 	SecondaryButtonHoverBg param.Opt[string] `json:"secondaryButtonHoverBg,omitzero"`
+	// CSS color for the secondary button border on hover.
+	SecondaryButtonHoverBorderColor param.Opt[string] `json:"secondaryButtonHoverBorderColor,omitzero"`
 	// CSS color for secondary button text on hover.
 	SecondaryButtonHoverColor param.Opt[string] `json:"secondaryButtonHoverColor,omitzero"`
 	// CSS color for secondary text in the modal body.
