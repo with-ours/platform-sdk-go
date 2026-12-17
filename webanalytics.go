@@ -915,11 +915,13 @@ func (r WebAnalyticsCurrentVisitorsParams) URLQuery() (v url.Values, err error) 
 }
 
 type WebAnalyticsPathExplorerParams struct {
-	// Inclusive first day of the analysis window as `YYYY-MM-DD`, in UTC.
+	// Inclusive first day of the analysis window as `YYYY-MM-DD`, in the
+	// organization's reporting time zone (UTC unless set).
 	From time.Time `query:"from" api:"required" format:"date" json:"-"`
 	// JSON-encoded query input.
 	Path string `query:"path" api:"required" json:"-"`
-	// Inclusive last day of the analysis window as `YYYY-MM-DD`, in UTC.
+	// Inclusive last day of the analysis window as `YYYY-MM-DD`, in the organization's
+	// reporting time zone (UTC unless set).
 	To time.Time `query:"to" api:"required" format:"date" json:"-"`
 	// Exclude detected bot sessions. Defaults to true.
 	ExcludeBots param.Opt[bool] `query:"excludeBots,omitzero" json:"-"`

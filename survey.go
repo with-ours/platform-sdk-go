@@ -122,10 +122,10 @@ func (r *SurveyService) Update(ctx context.Context, id string, body SurveyUpdate
 	return res, err
 }
 
-// Delete a survey. A live survey stays on your sites until the next version
-// publish (`POST /rest/v1/versions`). Its results are no longer available through
-// the survey endpoints; responses already recorded stay in your events. Requires
-// API-key scope or current OAuth user permission: survey:delete
+// Delete a survey. A live survey stops loading on your sites without a version
+// publish. Its results are no longer available through the survey endpoints;
+// responses already recorded stay in your events. Requires API-key scope or
+// current OAuth user permission: survey:delete
 func (r *SurveyService) Delete(ctx context.Context, id string, opts ...option.RequestOption) (res *SurveyDeleteResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {
@@ -161,7 +161,7 @@ func (r *SurveyService) Duplicate(ctx context.Context, id string, opts ...option
 
 // Set a draft or closed survey live. Your sites show it once a new version is
 // published; by default this call publishes one right away (`publishAfter: true`),
-// together with any other unpublished changes. The request body is optional.
+// carrying only this survey and its web source. The request body is optional.
 // Install it with the `shortId`, for example
 // `<div data-ours-survey-inline="SHORT_ID"></div>` plus the survey script.
 // Requires API-key scope or current OAuth user permission: survey:publish
@@ -697,7 +697,8 @@ type SurveyPublishResponse struct {
 	PublishStatus SurveyPublishResponsePublishStatus `json:"publishStatus" api:"required"`
 	Survey        SurveyPublishResponseSurvey        `json:"survey" api:"required"`
 	// Unpublished version changes found when the change was made, including this one.
-	// Null when no publish was requested or the changes could not be counted.
+	// The others stay in draft, unless the account had never published a version. Null
+	// when no publish was requested or the changes could not be counted.
 	ConcurrentVersionChanges float64 `json:"concurrentVersionChanges" api:"nullable"`
 	// Why the change waits, when `publishStatus` is `pending_publish`: `not_requested`
 	// (`publishAfter: false`), `impersonation` (a support session never publishes),
@@ -841,7 +842,8 @@ type SurveyCloseResponse struct {
 	PublishStatus SurveyCloseResponsePublishStatus `json:"publishStatus" api:"required"`
 	Survey        SurveyCloseResponseSurvey        `json:"survey" api:"required"`
 	// Unpublished version changes found when the change was made, including this one.
-	// Null when no publish was requested or the changes could not be counted.
+	// The others stay in draft, unless the account had never published a version. Null
+	// when no publish was requested or the changes could not be counted.
 	ConcurrentVersionChanges float64 `json:"concurrentVersionChanges" api:"nullable"`
 	// Why the change waits, when `publishStatus` is `pending_publish`: `not_requested`
 	// (`publishAfter: false`), `impersonation` (a support session never publishes),
@@ -985,6 +987,9 @@ type SurveySummaryResponse struct {
 	PreviousRange SurveySummaryResponsePreviousRange `json:"previousRange" api:"required"`
 	Range         SurveySummaryResponseRange         `json:"range" api:"required"`
 	SurveyID      string                             `json:"surveyId" api:"required"`
+	// The organization's reporting time zone the days were counted in (UTC unless
+	// set).
+	TimeZone string `json:"timeZone" api:"required"`
 	// Question the NPS score is computed from, if the survey has one.
 	NpsElementID string `json:"npsElementId" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -994,6 +999,7 @@ type SurveySummaryResponse struct {
 		PreviousRange respjson.Field
 		Range         respjson.Field
 		SurveyID      respjson.Field
+		TimeZone      respjson.Field
 		NpsElementID  respjson.Field
 		ExtraFields   map[string]respjson.Field
 		raw           string
@@ -1368,7 +1374,8 @@ type SurveyPublishParams struct {
 	// Publish a new version right away so your sites pick up the change. Defaults to
 	// true. Needs version publish access; without it, or when `false`, the change
 	// waits for the next version publish, `publishStatus` is `pending_publish`, and
-	// `pendingReason` says why. Other unpublished changes go out in the same version.
+	// `pendingReason` says why. That version carries only this survey and, when going
+	// live, its web source; other unpublished changes stay drafts.
 	PublishAfter param.Opt[bool] `json:"publishAfter,omitzero"`
 	paramObj
 }
@@ -1385,7 +1392,8 @@ type SurveyCloseParams struct {
 	// Publish a new version right away so your sites pick up the change. Defaults to
 	// true. Needs version publish access; without it, or when `false`, the change
 	// waits for the next version publish, `publishStatus` is `pending_publish`, and
-	// `pendingReason` says why. Other unpublished changes go out in the same version.
+	// `pendingReason` says why. That version carries only this survey and, when going
+	// live, its web source; other unpublished changes stay drafts.
 	PublishAfter param.Opt[bool] `json:"publishAfter,omitzero"`
 	paramObj
 }
@@ -1399,11 +1407,13 @@ func (r *SurveyCloseParams) UnmarshalJSON(data []byte) error {
 }
 
 type SurveySummaryParams struct {
-	// Inclusive start of the reporting window, a UTC calendar day in `YYYY-MM-DD`
-	// format. The window spans at most 93 days.
+	// Inclusive start of the reporting window, a calendar day in the organization
+	// reporting time zone (UTC unless set), in `YYYY-MM-DD` format. The window spans
+	// at most 93 days.
 	From string `query:"from" api:"required" json:"-"`
-	// Inclusive end of the reporting window, a UTC calendar day in `YYYY-MM-DD`
-	// format. Must be on or after `from`.
+	// Inclusive end of the reporting window, a calendar day in the organization
+	// reporting time zone (UTC unless set), in `YYYY-MM-DD` format. Must be on or
+	// after `from`.
 	To string `query:"to" api:"required" json:"-"`
 	// Limit answer analysis, including the NPS score, to completed responses. Shown
 	// and started counts always include every response.
@@ -1425,11 +1435,13 @@ func (r SurveySummaryParams) URLQuery() (v url.Values, err error) {
 }
 
 type SurveyResultsParams struct {
-	// Inclusive start of the reporting window, a UTC calendar day in `YYYY-MM-DD`
-	// format. The window spans at most 93 days.
+	// Inclusive start of the reporting window, a calendar day in the organization
+	// reporting time zone (UTC unless set), in `YYYY-MM-DD` format. The window spans
+	// at most 93 days.
 	From string `query:"from" api:"required" json:"-"`
-	// Inclusive end of the reporting window, a UTC calendar day in `YYYY-MM-DD`
-	// format. Must be on or after `from`.
+	// Inclusive end of the reporting window, a calendar day in the organization
+	// reporting time zone (UTC unless set), in `YYYY-MM-DD` format. Must be on or
+	// after `from`.
 	To string `query:"to" api:"required" json:"-"`
 	// Limit answer analysis, including the NPS score, to completed responses. Shown
 	// and started counts always include every response.
