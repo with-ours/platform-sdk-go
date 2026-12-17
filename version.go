@@ -9300,7 +9300,7 @@ type VersionStatusResponse struct {
 	// Any of "destinations", "sources", "allowedEvents", "externalAllowedEventData",
 	// "mappings", "consentSettings", "globalDispatchCenters", "replaySettings",
 	// "tagManagers", "tagManagerTags", "tagManagerTriggers", "tagManagerVariables",
-	// "dataGovernanceRules", "dataGovernanceEvents", "experimentSettings".
+	// "dataGovernanceRules", "dataGovernanceEvents", "experimentSettings", "surveys".
 	Collection VersionStatusResponseCollection `json:"collection" api:"required"`
 	// How the entity differs from the latest published version: `added` exists only in
 	// the draft, `modified` exists in both with unpublished edits, `removed` exists
@@ -9346,6 +9346,7 @@ const (
 	VersionStatusResponseCollectionDataGovernanceRules      VersionStatusResponseCollection = "dataGovernanceRules"
 	VersionStatusResponseCollectionDataGovernanceEvents     VersionStatusResponseCollection = "dataGovernanceEvents"
 	VersionStatusResponseCollectionExperimentSettings       VersionStatusResponseCollection = "experimentSettings"
+	VersionStatusResponseCollectionSurveys                  VersionStatusResponseCollection = "surveys"
 )
 
 // How the entity differs from the latest published version: `added` exists only in
@@ -9610,7 +9611,7 @@ type VersionStatusParams struct {
 	// Any of "destinations", "sources", "allowedEvents", "externalAllowedEventData",
 	// "mappings", "consentSettings", "globalDispatchCenters", "replaySettings",
 	// "tagManagers", "tagManagerTags", "tagManagerTriggers", "tagManagerVariables",
-	// "dataGovernanceRules", "dataGovernanceEvents", "experimentSettings".
+	// "dataGovernanceRules", "dataGovernanceEvents", "experimentSettings", "surveys".
 	Collection VersionStatusParamsCollection `query:"collection,omitzero" api:"required" json:"-"`
 	// Id of the entity to check. Most collections use UUIDs; `allowedEvents`,
 	// `externalAllowedEventData`, `mappings`, `consentSettings`,
@@ -9654,6 +9655,7 @@ const (
 	VersionStatusParamsCollectionDataGovernanceRules      VersionStatusParamsCollection = "dataGovernanceRules"
 	VersionStatusParamsCollectionDataGovernanceEvents     VersionStatusParamsCollection = "dataGovernanceEvents"
 	VersionStatusParamsCollectionExperimentSettings       VersionStatusParamsCollection = "experimentSettings"
+	VersionStatusParamsCollectionSurveys                  VersionStatusParamsCollection = "surveys"
 )
 
 type VersionRevertParams struct {
@@ -9690,7 +9692,7 @@ type VersionRevertParamsEntity struct {
 	// Any of "allowedEvents", "consentSettings", "dataGovernanceEvents",
 	// "dataGovernanceRules", "destinations", "experimentSettings",
 	// "externalAllowedEventData", "globalDispatchCenters", "mappings",
-	// "replaySettings", "sources", "tagManagerTags", "tagManagerTriggers",
+	// "replaySettings", "sources", "surveys", "tagManagerTags", "tagManagerTriggers",
 	// "tagManagerVariables", "tagManagers".
 	Collection string `json:"collection,omitzero" api:"required"`
 	paramObj
@@ -9706,7 +9708,7 @@ func (r *VersionRevertParamsEntity) UnmarshalJSON(data []byte) error {
 
 func init() {
 	apijson.RegisterFieldValidator[VersionRevertParamsEntity](
-		"collection", "allowedEvents", "consentSettings", "dataGovernanceEvents", "dataGovernanceRules", "destinations", "experimentSettings", "externalAllowedEventData", "globalDispatchCenters", "mappings", "replaySettings", "sources", "tagManagerTags", "tagManagerTriggers", "tagManagerVariables", "tagManagers",
+		"collection", "allowedEvents", "consentSettings", "dataGovernanceEvents", "dataGovernanceRules", "destinations", "experimentSettings", "externalAllowedEventData", "globalDispatchCenters", "mappings", "replaySettings", "sources", "surveys", "tagManagerTags", "tagManagerTriggers", "tagManagerVariables", "tagManagers",
 	)
 }
 
