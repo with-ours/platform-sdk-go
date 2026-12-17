@@ -224,7 +224,7 @@ type AttributionReportListResponse struct {
 	// Display name for the saved attribution report.
 	Name string `json:"name" api:"required"`
 	// Default UTC date range: a preset or inclusive from/to calendar dates. Replaces
-	// the saved context on PATCH. Results cover at most 92 inclusive days.
+	// the saved context on PATCH. Results cover at most 366 inclusive days.
 	ReportContext   AttributionReportListResponseReportContext `json:"reportContext" api:"required"`
 	Revision        string                                     `json:"revision" api:"required" format:"uuid"`
 	UpdatedAt       time.Time                                  `json:"updatedAt" api:"required" format:"date-time"`
@@ -867,7 +867,7 @@ func (r *AttributionReportListResponseDefinitionFilterFilterObject3ValueArrayIte
 }
 
 // Default UTC date range: a preset or inclusive from/to calendar dates. Replaces
-// the saved context on PATCH. Results cover at most 92 inclusive days.
+// the saved context on PATCH. Results cover at most 366 inclusive days.
 type AttributionReportListResponseReportContext struct {
 	DateRange AttributionReportListResponseReportContextDateRangeUnion `json:"dateRange" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -988,7 +988,7 @@ type AttributionReportNewResponse struct {
 	// Display name for the saved attribution report.
 	Name string `json:"name" api:"required"`
 	// Default UTC date range: a preset or inclusive from/to calendar dates. Replaces
-	// the saved context on PATCH. Results cover at most 92 inclusive days.
+	// the saved context on PATCH. Results cover at most 366 inclusive days.
 	ReportContext   AttributionReportNewResponseReportContext `json:"reportContext" api:"required"`
 	Revision        string                                    `json:"revision" api:"required" format:"uuid"`
 	UpdatedAt       time.Time                                 `json:"updatedAt" api:"required" format:"date-time"`
@@ -1629,7 +1629,7 @@ func (r *AttributionReportNewResponseDefinitionFilterFilterObject3ValueArrayItem
 }
 
 // Default UTC date range: a preset or inclusive from/to calendar dates. Replaces
-// the saved context on PATCH. Results cover at most 92 inclusive days.
+// the saved context on PATCH. Results cover at most 366 inclusive days.
 type AttributionReportNewResponseReportContext struct {
 	DateRange AttributionReportNewResponseReportContextDateRangeUnion `json:"dateRange" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -1748,7 +1748,7 @@ type AttributionReportGetResponse struct {
 	// Display name for the saved attribution report.
 	Name string `json:"name" api:"required"`
 	// Default UTC date range: a preset or inclusive from/to calendar dates. Replaces
-	// the saved context on PATCH. Results cover at most 92 inclusive days.
+	// the saved context on PATCH. Results cover at most 366 inclusive days.
 	ReportContext   AttributionReportGetResponseReportContext `json:"reportContext" api:"required"`
 	Revision        string                                    `json:"revision" api:"required" format:"uuid"`
 	UpdatedAt       time.Time                                 `json:"updatedAt" api:"required" format:"date-time"`
@@ -2389,7 +2389,7 @@ func (r *AttributionReportGetResponseDefinitionFilterFilterObject3ValueArrayItem
 }
 
 // Default UTC date range: a preset or inclusive from/to calendar dates. Replaces
-// the saved context on PATCH. Results cover at most 92 inclusive days.
+// the saved context on PATCH. Results cover at most 366 inclusive days.
 type AttributionReportGetResponseReportContext struct {
 	DateRange AttributionReportGetResponseReportContextDateRangeUnion `json:"dateRange" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -2508,7 +2508,7 @@ type AttributionReportUpdateResponse struct {
 	// Display name for the saved attribution report.
 	Name string `json:"name" api:"required"`
 	// Default UTC date range: a preset or inclusive from/to calendar dates. Replaces
-	// the saved context on PATCH. Results cover at most 92 inclusive days.
+	// the saved context on PATCH. Results cover at most 366 inclusive days.
 	ReportContext   AttributionReportUpdateResponseReportContext `json:"reportContext" api:"required"`
 	Revision        string                                       `json:"revision" api:"required" format:"uuid"`
 	UpdatedAt       time.Time                                    `json:"updatedAt" api:"required" format:"date-time"`
@@ -3153,7 +3153,7 @@ func (r *AttributionReportUpdateResponseDefinitionFilterFilterObject3ValueArrayI
 }
 
 // Default UTC date range: a preset or inclusive from/to calendar dates. Replaces
-// the saved context on PATCH. Results cover at most 92 inclusive days.
+// the saved context on PATCH. Results cover at most 366 inclusive days.
 type AttributionReportUpdateResponseReportContext struct {
 	DateRange AttributionReportUpdateResponseReportContextDateRangeUnion `json:"dateRange" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -3297,7 +3297,7 @@ type AttributionReportDuplicateResponse struct {
 	// Display name for the saved attribution report.
 	Name string `json:"name" api:"required"`
 	// Default UTC date range: a preset or inclusive from/to calendar dates. Replaces
-	// the saved context on PATCH. Results cover at most 92 inclusive days.
+	// the saved context on PATCH. Results cover at most 366 inclusive days.
 	ReportContext   AttributionReportDuplicateResponseReportContext `json:"reportContext" api:"required"`
 	Revision        string                                          `json:"revision" api:"required" format:"uuid"`
 	UpdatedAt       time.Time                                       `json:"updatedAt" api:"required" format:"date-time"`
@@ -3944,7 +3944,7 @@ func (r *AttributionReportDuplicateResponseDefinitionFilterFilterObject3ValueArr
 }
 
 // Default UTC date range: a preset or inclusive from/to calendar dates. Replaces
-// the saved context on PATCH. Results cover at most 92 inclusive days.
+// the saved context on PATCH. Results cover at most 366 inclusive days.
 type AttributionReportDuplicateResponseReportContext struct {
 	DateRange AttributionReportDuplicateResponseReportContextDateRangeUnion `json:"dateRange" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -4060,8 +4060,12 @@ type AttributionReportPreviewResponse struct {
 	ComputedAt          time.Time                                       `json:"computedAt" api:"required" format:"date-time"`
 	// Any of "unique", "totals", "sessions".
 	Counting AttributionReportPreviewResponseCounting `json:"counting" api:"required"`
-	From     string                                   `json:"from" api:"required"`
-	// Any of "day", "week".
+	// First day with any recorded event, looking back to 31 days before the earliest
+	// requested date. Points and comparison numbers before it mean no data, not zero;
+	// null when no events were recorded.
+	DataFrom string `json:"dataFrom" api:"required"`
+	From     string `json:"from" api:"required"`
+	// Any of "day", "week", "month".
 	Interval AttributionReportPreviewResponseInterval `json:"interval" api:"required"`
 	// True when more breakdown rows matched than the response returns; the total row
 	// is always complete.
@@ -4083,6 +4087,7 @@ type AttributionReportPreviewResponse struct {
 		ChannelRulesVersion respjson.Field
 		ComputedAt          respjson.Field
 		Counting            respjson.Field
+		DataFrom            respjson.Field
 		From                respjson.Field
 		Interval            respjson.Field
 		IsTruncated         respjson.Field
@@ -4135,8 +4140,9 @@ const (
 type AttributionReportPreviewResponseInterval string
 
 const (
-	AttributionReportPreviewResponseIntervalDay  AttributionReportPreviewResponseInterval = "day"
-	AttributionReportPreviewResponseIntervalWeek AttributionReportPreviewResponseInterval = "week"
+	AttributionReportPreviewResponseIntervalDay   AttributionReportPreviewResponseInterval = "day"
+	AttributionReportPreviewResponseIntervalWeek  AttributionReportPreviewResponseInterval = "week"
+	AttributionReportPreviewResponseIntervalMonth AttributionReportPreviewResponseInterval = "month"
 )
 
 type AttributionReportPreviewResponsePoint struct {
@@ -4782,7 +4788,7 @@ type AttributionReportNewParams struct {
 	// Display name for the saved attribution report.
 	Name string `json:"name" api:"required"`
 	// Default UTC date range: a preset or inclusive from/to calendar dates. Replaces
-	// the saved context on PATCH. Results cover at most 92 inclusive days.
+	// the saved context on PATCH. Results cover at most 366 inclusive days.
 	ReportContext AttributionReportNewParamsReportContext `json:"reportContext,omitzero" api:"required"`
 	// Optional description; null clears it.
 	Description param.Opt[string] `json:"description,omitzero"`
@@ -5184,7 +5190,7 @@ func (u *AttributionReportNewParamsDefinitionFilterFilterObject3ValueArrayItemUn
 }
 
 // Default UTC date range: a preset or inclusive from/to calendar dates. Replaces
-// the saved context on PATCH. Results cover at most 92 inclusive days.
+// the saved context on PATCH. Results cover at most 366 inclusive days.
 //
 // The property DateRange is required.
 type AttributionReportNewParamsReportContext struct {
@@ -5283,7 +5289,7 @@ type AttributionReportUpdateParams struct {
 	// definition on PATCH.
 	Definition AttributionReportUpdateParamsDefinition `json:"definition,omitzero"`
 	// Default UTC date range: a preset or inclusive from/to calendar dates. Replaces
-	// the saved context on PATCH. Results cover at most 92 inclusive days.
+	// the saved context on PATCH. Results cover at most 366 inclusive days.
 	ReportContext AttributionReportUpdateParamsReportContext `json:"reportContext,omitzero"`
 	paramObj
 }
@@ -5683,7 +5689,7 @@ func (u *AttributionReportUpdateParamsDefinitionFilterFilterObject3ValueArrayIte
 }
 
 // Default UTC date range: a preset or inclusive from/to calendar dates. Replaces
-// the saved context on PATCH. Results cover at most 92 inclusive days.
+// the saved context on PATCH. Results cover at most 366 inclusive days.
 //
 // The property DateRange is required.
 type AttributionReportUpdateParamsReportContext struct {

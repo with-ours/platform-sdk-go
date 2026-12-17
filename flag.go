@@ -275,6 +275,9 @@ type FlagListResponse struct {
 	// Organization folder this flag is filed in, or `null` when unassigned. Filter the
 	// list by it with `folder`.
 	FolderID string `json:"folderId" api:"nullable"`
+	// True while visitors still get the version before the latest change, because that
+	// change is saved but not published. Null when this could not be checked.
+	IsPendingPublish bool `json:"isPendingPublish" api:"nullable"`
 	// When set, every eligible visitor receives this variant regardless of the
 	// rollout. Set it with `POST /flags/{id}/rollout`; clear it with
 	// `POST /flags/{id}/end-rollout`.
@@ -296,6 +299,7 @@ type FlagListResponse struct {
 		Variants          respjson.Field
 		Description       respjson.Field
 		FolderID          respjson.Field
+		IsPendingPublish  respjson.Field
 		ReleasedVariantID respjson.Field
 		TargetingRules    respjson.Field
 		UpdatedAt         respjson.Field
@@ -619,6 +623,9 @@ type FlagNewResponse struct {
 	// Organization folder this flag is filed in, or `null` when unassigned. Filter the
 	// list by it with `folder`.
 	FolderID string `json:"folderId" api:"nullable"`
+	// True while visitors still get the version before the latest change, because that
+	// change is saved but not published. Null when this could not be checked.
+	IsPendingPublish bool `json:"isPendingPublish" api:"nullable"`
 	// When set, every eligible visitor receives this variant regardless of the
 	// rollout. Set it with `POST /flags/{id}/rollout`; clear it with
 	// `POST /flags/{id}/end-rollout`.
@@ -640,6 +647,7 @@ type FlagNewResponse struct {
 		Variants          respjson.Field
 		Description       respjson.Field
 		FolderID          respjson.Field
+		IsPendingPublish  respjson.Field
 		ReleasedVariantID respjson.Field
 		TargetingRules    respjson.Field
 		UpdatedAt         respjson.Field
@@ -963,6 +971,9 @@ type FlagGetResponse struct {
 	// Organization folder this flag is filed in, or `null` when unassigned. Filter the
 	// list by it with `folder`.
 	FolderID string `json:"folderId" api:"nullable"`
+	// True while visitors still get the version before the latest change, because that
+	// change is saved but not published. Null when this could not be checked.
+	IsPendingPublish bool `json:"isPendingPublish" api:"nullable"`
 	// When set, every eligible visitor receives this variant regardless of the
 	// rollout. Set it with `POST /flags/{id}/rollout`; clear it with
 	// `POST /flags/{id}/end-rollout`.
@@ -984,6 +995,7 @@ type FlagGetResponse struct {
 		Variants          respjson.Field
 		Description       respjson.Field
 		FolderID          respjson.Field
+		IsPendingPublish  respjson.Field
 		ReleasedVariantID respjson.Field
 		TargetingRules    respjson.Field
 		UpdatedAt         respjson.Field
@@ -1337,6 +1349,9 @@ type FlagUpdateResponseFlag struct {
 	// Organization folder this flag is filed in, or `null` when unassigned. Filter the
 	// list by it with `folder`.
 	FolderID string `json:"folderId" api:"nullable"`
+	// True while visitors still get the version before the latest change, because that
+	// change is saved but not published. Null when this could not be checked.
+	IsPendingPublish bool `json:"isPendingPublish" api:"nullable"`
 	// When set, every eligible visitor receives this variant regardless of the
 	// rollout. Set it with `POST /flags/{id}/rollout`; clear it with
 	// `POST /flags/{id}/end-rollout`.
@@ -1358,6 +1373,7 @@ type FlagUpdateResponseFlag struct {
 		Variants          respjson.Field
 		Description       respjson.Field
 		FolderID          respjson.Field
+		IsPendingPublish  respjson.Field
 		ReleasedVariantID respjson.Field
 		TargetingRules    respjson.Field
 		UpdatedAt         respjson.Field
@@ -1701,6 +1717,9 @@ type FlagStartResponseFlag struct {
 	// Organization folder this flag is filed in, or `null` when unassigned. Filter the
 	// list by it with `folder`.
 	FolderID string `json:"folderId" api:"nullable"`
+	// True while visitors still get the version before the latest change, because that
+	// change is saved but not published. Null when this could not be checked.
+	IsPendingPublish bool `json:"isPendingPublish" api:"nullable"`
 	// When set, every eligible visitor receives this variant regardless of the
 	// rollout. Set it with `POST /flags/{id}/rollout`; clear it with
 	// `POST /flags/{id}/end-rollout`.
@@ -1722,6 +1741,7 @@ type FlagStartResponseFlag struct {
 		Variants          respjson.Field
 		Description       respjson.Field
 		FolderID          respjson.Field
+		IsPendingPublish  respjson.Field
 		ReleasedVariantID respjson.Field
 		TargetingRules    respjson.Field
 		UpdatedAt         respjson.Field
@@ -2064,6 +2084,9 @@ type FlagStopResponseFlag struct {
 	// Organization folder this flag is filed in, or `null` when unassigned. Filter the
 	// list by it with `folder`.
 	FolderID string `json:"folderId" api:"nullable"`
+	// True while visitors still get the version before the latest change, because that
+	// change is saved but not published. Null when this could not be checked.
+	IsPendingPublish bool `json:"isPendingPublish" api:"nullable"`
 	// When set, every eligible visitor receives this variant regardless of the
 	// rollout. Set it with `POST /flags/{id}/rollout`; clear it with
 	// `POST /flags/{id}/end-rollout`.
@@ -2085,6 +2108,7 @@ type FlagStopResponseFlag struct {
 		Variants          respjson.Field
 		Description       respjson.Field
 		FolderID          respjson.Field
+		IsPendingPublish  respjson.Field
 		ReleasedVariantID respjson.Field
 		TargetingRules    respjson.Field
 		UpdatedAt         respjson.Field
@@ -2427,6 +2451,9 @@ type FlagArchiveResponseFlag struct {
 	// Organization folder this flag is filed in, or `null` when unassigned. Filter the
 	// list by it with `folder`.
 	FolderID string `json:"folderId" api:"nullable"`
+	// True while visitors still get the version before the latest change, because that
+	// change is saved but not published. Null when this could not be checked.
+	IsPendingPublish bool `json:"isPendingPublish" api:"nullable"`
 	// When set, every eligible visitor receives this variant regardless of the
 	// rollout. Set it with `POST /flags/{id}/rollout`; clear it with
 	// `POST /flags/{id}/end-rollout`.
@@ -2448,6 +2475,7 @@ type FlagArchiveResponseFlag struct {
 		Variants          respjson.Field
 		Description       respjson.Field
 		FolderID          respjson.Field
+		IsPendingPublish  respjson.Field
 		ReleasedVariantID respjson.Field
 		TargetingRules    respjson.Field
 		UpdatedAt         respjson.Field
@@ -2792,6 +2820,9 @@ type FlagRolloutResponseFlag struct {
 	// Organization folder this flag is filed in, or `null` when unassigned. Filter the
 	// list by it with `folder`.
 	FolderID string `json:"folderId" api:"nullable"`
+	// True while visitors still get the version before the latest change, because that
+	// change is saved but not published. Null when this could not be checked.
+	IsPendingPublish bool `json:"isPendingPublish" api:"nullable"`
 	// When set, every eligible visitor receives this variant regardless of the
 	// rollout. Set it with `POST /flags/{id}/rollout`; clear it with
 	// `POST /flags/{id}/end-rollout`.
@@ -2813,6 +2844,7 @@ type FlagRolloutResponseFlag struct {
 		Variants          respjson.Field
 		Description       respjson.Field
 		FolderID          respjson.Field
+		IsPendingPublish  respjson.Field
 		ReleasedVariantID respjson.Field
 		TargetingRules    respjson.Field
 		UpdatedAt         respjson.Field
@@ -3157,6 +3189,9 @@ type FlagEndRolloutResponseFlag struct {
 	// Organization folder this flag is filed in, or `null` when unassigned. Filter the
 	// list by it with `folder`.
 	FolderID string `json:"folderId" api:"nullable"`
+	// True while visitors still get the version before the latest change, because that
+	// change is saved but not published. Null when this could not be checked.
+	IsPendingPublish bool `json:"isPendingPublish" api:"nullable"`
 	// When set, every eligible visitor receives this variant regardless of the
 	// rollout. Set it with `POST /flags/{id}/rollout`; clear it with
 	// `POST /flags/{id}/end-rollout`.
@@ -3178,6 +3213,7 @@ type FlagEndRolloutResponseFlag struct {
 		Variants          respjson.Field
 		Description       respjson.Field
 		FolderID          respjson.Field
+		IsPendingPublish  respjson.Field
 		ReleasedVariantID respjson.Field
 		TargetingRules    respjson.Field
 		UpdatedAt         respjson.Field
@@ -3471,6 +3507,13 @@ type FlagListParams struct {
 	// Optional folder filter: a folder ID lists only the flags in that folder, and
 	// `__unassigned` lists the flags in no folder. Empty values apply no filter.
 	Folder FlagListParamsFolder `query:"folder,omitzero" json:"-"`
+	// Order of the whole list. Names ignore case and accents and read digits as
+	// numbers. Empty or omitted sorts by most recently changed. Keep it the same while
+	// paging.
+	//
+	// Any of "CREATED_ASC", "CREATED_DESC", "NAME_ASC", "NAME_DESC", "UPDATED_ASC",
+	// "UPDATED_DESC", "".
+	Sort FlagListParamsSort `query:"sort,omitzero" json:"-"`
 	// Only flags in this status. Empty values apply no filter.
 	//
 	// Any of "archived", "draft", "off", "on", "".
@@ -3493,6 +3536,21 @@ type FlagListParamsFolder string
 const (
 	FlagListParamsFolder_Unassigned FlagListParamsFolder = "__unassigned"
 	FlagListParamsFolderEmpty       FlagListParamsFolder = ""
+)
+
+// Order of the whole list. Names ignore case and accents and read digits as
+// numbers. Empty or omitted sorts by most recently changed. Keep it the same while
+// paging.
+type FlagListParamsSort string
+
+const (
+	FlagListParamsSortCreatedAsc  FlagListParamsSort = "CREATED_ASC"
+	FlagListParamsSortCreatedDesc FlagListParamsSort = "CREATED_DESC"
+	FlagListParamsSortNameAsc     FlagListParamsSort = "NAME_ASC"
+	FlagListParamsSortNameDesc    FlagListParamsSort = "NAME_DESC"
+	FlagListParamsSortUpdatedAsc  FlagListParamsSort = "UPDATED_ASC"
+	FlagListParamsSortUpdatedDesc FlagListParamsSort = "UPDATED_DESC"
+	FlagListParamsSortEmpty       FlagListParamsSort = ""
 )
 
 // Only flags in this status. Empty values apply no filter.

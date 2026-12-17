@@ -30,6 +30,7 @@ func TestFlagListWithOptionalParams(t *testing.T) {
 		Folder: oursprivacy.FlagListParamsFolder_Unassigned,
 		Limit:  oursprivacy.Int(25),
 		Search: oursprivacy.String("checkout"),
+		Sort:   oursprivacy.FlagListParamsSortNameAsc,
 		Status: oursprivacy.FlagListParamsStatusArchived,
 	})
 	if err != nil {
