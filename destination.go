@@ -372,8 +372,8 @@ type DestinationListResponseResolvedValues struct {
 	// it, or `null` to clear it.
 	ConfiguredSecretKeys []string `json:"configuredSecretKeys" api:"required"`
 	// Last-four previews for configured secrets with at least 12 printable ASCII
-	// characters. Encrypted values and values with whitespace have no hint; use
-	// `configuredSecretKeys` for state.
+	// characters. An encrypted secret saved before hints were recorded has none, nor
+	// does a value with whitespace; use `configuredSecretKeys` for state.
 	SecretHints []DestinationListResponseResolvedValuesSecretHint `json:"secretHints" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -662,8 +662,8 @@ type DestinationNewResponseResolvedValues struct {
 	// it, or `null` to clear it.
 	ConfiguredSecretKeys []string `json:"configuredSecretKeys" api:"required"`
 	// Last-four previews for configured secrets with at least 12 printable ASCII
-	// characters. Encrypted values and values with whitespace have no hint; use
-	// `configuredSecretKeys` for state.
+	// characters. An encrypted secret saved before hints were recorded has none, nor
+	// does a value with whitespace; use `configuredSecretKeys` for state.
 	SecretHints []DestinationNewResponseResolvedValuesSecretHint `json:"secretHints" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -952,8 +952,8 @@ type DestinationGetResponseResolvedValues struct {
 	// it, or `null` to clear it.
 	ConfiguredSecretKeys []string `json:"configuredSecretKeys" api:"required"`
 	// Last-four previews for configured secrets with at least 12 printable ASCII
-	// characters. Encrypted values and values with whitespace have no hint; use
-	// `configuredSecretKeys` for state.
+	// characters. An encrypted secret saved before hints were recorded has none, nor
+	// does a value with whitespace; use `configuredSecretKeys` for state.
 	SecretHints []DestinationGetResponseResolvedValuesSecretHint `json:"secretHints" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -1242,8 +1242,8 @@ type DestinationUpdateResponseResolvedValues struct {
 	// it, or `null` to clear it.
 	ConfiguredSecretKeys []string `json:"configuredSecretKeys" api:"required"`
 	// Last-four previews for configured secrets with at least 12 printable ASCII
-	// characters. Encrypted values and values with whitespace have no hint; use
-	// `configuredSecretKeys` for state.
+	// characters. An encrypted secret saved before hints were recorded has none, nor
+	// does a value with whitespace; use `configuredSecretKeys` for state.
 	SecretHints []DestinationUpdateResponseResolvedValuesSecretHint `json:"secretHints" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -1532,8 +1532,8 @@ type DestinationCloneResponseResolvedValues struct {
 	// it, or `null` to clear it.
 	ConfiguredSecretKeys []string `json:"configuredSecretKeys" api:"required"`
 	// Last-four previews for configured secrets with at least 12 printable ASCII
-	// characters. Encrypted values and values with whitespace have no hint; use
-	// `configuredSecretKeys` for state.
+	// characters. An encrypted secret saved before hints were recorded has none, nor
+	// does a value with whitespace; use `configuredSecretKeys` for state.
 	SecretHints []DestinationCloneResponseResolvedValuesSecretHint `json:"secretHints" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
