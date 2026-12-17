@@ -4399,12 +4399,12 @@ type AttributionReportVisitorsResponseEntity struct {
 	// Credit this visitor gives the selected row under the definition's model.
 	Credit float64 `json:"credit" api:"required"`
 	// The credited first touch of the latest matching conversion; null when it had no
-	// eligible touch. With no session in the lookback window, the conversion's own
-	// UTMs are the touch: at is the conversion time and sessionId is empty.
+	// eligible touch. When the touch is the conversion's own UTMs, at is the
+	// conversion time and sessionId is empty.
 	FirstTouch AttributionReportVisitorsResponseEntityFirstTouch `json:"firstTouch" api:"required"`
 	// The credited last touch of the latest matching conversion; null when it had no
-	// eligible touch. With no session in the lookback window, the conversion's own
-	// UTMs are the touch: at is the conversion time and sessionId is empty.
+	// eligible touch. When the touch is the conversion's own UTMs, at is the
+	// conversion time and sessionId is empty.
 	LastTouch AttributionReportVisitorsResponseEntityLastTouch `json:"lastTouch" api:"required"`
 	// Up to three recorded sessions from the matching lookback windows, newest first,
 	// within session replay retention.
@@ -4441,8 +4441,8 @@ func (r *AttributionReportVisitorsResponseEntity) UnmarshalJSON(data []byte) err
 }
 
 // The credited first touch of the latest matching conversion; null when it had no
-// eligible touch. With no session in the lookback window, the conversion's own
-// UTMs are the touch: at is the conversion time and sessionId is empty.
+// eligible touch. When the touch is the conversion's own UTMs, at is the
+// conversion time and sessionId is empty.
 type AttributionReportVisitorsResponseEntityFirstTouch struct {
 	At           time.Time `json:"at" api:"required" format:"date-time"`
 	Campaign     string    `json:"campaign" api:"required"`
@@ -4470,8 +4470,8 @@ func (r *AttributionReportVisitorsResponseEntityFirstTouch) UnmarshalJSON(data [
 }
 
 // The credited last touch of the latest matching conversion; null when it had no
-// eligible touch. With no session in the lookback window, the conversion's own
-// UTMs are the touch: at is the conversion time and sessionId is empty.
+// eligible touch. When the touch is the conversion's own UTMs, at is the
+// conversion time and sessionId is empty.
 type AttributionReportVisitorsResponseEntityLastTouch struct {
 	At           time.Time `json:"at" api:"required" format:"date-time"`
 	Campaign     string    `json:"campaign" api:"required"`

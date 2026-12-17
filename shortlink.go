@@ -43,8 +43,8 @@ func NewShortLinkService(opts ...option.RequestOption) (r ShortLinkService) {
 // Redirect Tracking sources and legacy links without a saved short-link design are
 // excluded. Supports cursor pagination and optional `status`, `nameContains`, and
 // `search` filters. Search matches names, destinations, and codes. Each entity
-// bundles the destination URL, immutable code, path format, and QR/campaign
-// design. Requires API-key scope or current OAuth user permission: source:list
+// bundles the destination URL, code, path format, and QR/campaign design. Requires
+// API-key scope or current OAuth user permission: source:list
 func (r *ShortLinkService) List(ctx context.Context, query ShortLinkListParams, opts ...option.RequestOption) (res *pagination.Cursor[ShortLinkListResponse], err error) {
 	var raw *http.Response
 	opts = slices.Concat(r.Options, opts)
@@ -66,19 +66,20 @@ func (r *ShortLinkService) List(ctx context.Context, query ShortLinkListParams, 
 // Redirect Tracking sources and legacy links without a saved short-link design are
 // excluded. Supports cursor pagination and optional `status`, `nameContains`, and
 // `search` filters. Search matches names, destinations, and codes. Each entity
-// bundles the destination URL, immutable code, path format, and QR/campaign
-// design. Requires API-key scope or current OAuth user permission: source:list
+// bundles the destination URL, code, path format, and QR/campaign design. Requires
+// API-key scope or current OAuth user permission: source:list
 func (r *ShortLinkService) ListAutoPaging(ctx context.Context, query ShortLinkListParams, opts ...option.RequestOption) *pagination.CursorAutoPager[ShortLinkListResponse] {
 	return pagination.NewCursorAutoPager(r.List(ctx, query, opts...))
 }
 
 // Create a short link (QR code / redirect) with its destination, campaign tags,
-// and QR styling in a single call. The server atomically reserves an immutable
-// compact code; `shortUrl` resolves as `/r/{pixel}` without tracking query
-// parameters. All body fields are optional: send `{}` to create an unconfigured
-// link and fill it in later with PATCH. A newly created short link only resolves
-// at the edge once a version is published. Requires API-key scope or current OAuth
-// user permission: source:create
+// and QR styling in a single call. Send `code` to choose the public code, or omit
+// it to get a generated one. All body fields are optional: send `{}` to create an
+// unconfigured link and fill it in later with PATCH. A new short link redirects
+// once it is published: send its id in `includeSources` to
+// `POST /rest/v1/versions`, which publishes only that link and leaves other drafts
+// alone. To create many links, use `POST /rest/v1/short-links/batch`. Requires
+// API-key scope or current OAuth user permission: source:create
 func (r *ShortLinkService) New(ctx context.Context, body ShortLinkNewParams, opts ...option.RequestOption) (res *ShortLinkNewResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	path := "rest/v1/short-links"
@@ -86,10 +87,10 @@ func (r *ShortLinkService) New(ctx context.Context, body ShortLinkNewParams, opt
 	return res, err
 }
 
-// Fetch a single short link by id, including its destination, immutable code,
-// composed `shortUrl`, and QR/campaign design. Returns 404 when no short link
-// matches the id or it belongs to a different account. Requires API-key scope or
-// current OAuth user permission: source:view
+// Fetch a single short link by id, including its destination, code, composed
+// `shortUrl`, and QR/campaign design. Returns 404 when no short link matches the
+// id or it belongs to a different account. Requires API-key scope or current OAuth
+// user permission: source:view
 func (r *ShortLinkService) Get(ctx context.Context, id string, opts ...option.RequestOption) (res *ShortLinkGetResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {
@@ -106,10 +107,12 @@ func (r *ShortLinkService) Get(ctx context.Context, id string, opts ...option.Re
 }
 
 // Partially update a short link. Only the fields you send are changed; omitted
-// fields are unchanged. Send explicit `null` to clear `redirectUrl`. The `utm` and
-// `qr` objects are replaced wholesale when sent. Returns the full short link
-// entity after the update. Requires API-key scope or current OAuth user
-// permission: source:update
+// fields are unchanged. Send explicit `null` to clear `redirectUrl` or
+// `expiresAt`. The `utm` and `qr` objects are replaced wholesale when sent. `code`
+// can change only until the link is first published. Changes take effect after
+// publishing: send the link id in `includeSources` to `POST /rest/v1/versions`.
+// Returns the full short link entity after the update. Requires API-key scope or
+// current OAuth user permission: source:update
 func (r *ShortLinkService) Update(ctx context.Context, id string, body ShortLinkUpdateParams, opts ...option.RequestOption) (res *ShortLinkUpdateResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {
@@ -143,9 +146,26 @@ func (r *ShortLinkService) Delete(ctx context.Context, id string, opts ...option
 	return res, err
 }
 
+// Create up to 200 short links in one call. Each link succeeds or fails on its
+// own, so a 200 response can include failures: check `failedCount`, then read
+// `error` on each result. A malformed link returns 400 and creates nothing. Give
+// each link its own `code` if you may retry: a link that already exists then fails
+// with `SHORT_LINK_CODE_TAKEN` instead of being created twice. New links redirect
+// once published: send the created ids in `includeSources` to
+// `POST /rest/v1/versions`, which publishes only those links and leaves other
+// drafts alone. Requires API-key scope or current OAuth user permission:
+// source:create
+func (r *ShortLinkService) Batch(ctx context.Context, body ShortLinkBatchParams, opts ...option.RequestOption) (res *ShortLinkBatchResponse, err error) {
+	opts = slices.Concat(r.Options, opts)
+	path := "rest/v1/short-links/batch"
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
+	return res, err
+}
+
 // Duplicate a short link with its campaign tags and QR styling. The copy starts
 // disabled with a new code. Requires permission to view the original and create a
-// source. Requires API-key scope or current OAuth user permission: source:create
+// source. Requires API-key scope or current OAuth user permission: source:create,
+// source:view
 func (r *ShortLinkService) Clone(ctx context.Context, id string, opts ...option.RequestOption) (res *ShortLinkCloneResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {
@@ -158,6 +178,18 @@ func (r *ShortLinkService) Clone(ctx context.Context, id string, opts ...option.
 		return nil, err
 	}
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, nil, &res, opts...)
+	return res, err
+}
+
+// Aggregate click analytics across every short link that shares a campaign tag
+// (`utm.campaign`), in the same shape as `GET /rest/v1/short-links/{id}/results`.
+// A campaign with no clicks in the window returns zeros. Requires the
+// `shortlink:reporting` scope. Requires API-key scope or current OAuth user
+// permission: shortlink:reporting
+func (r *ShortLinkService) CampaignResults(ctx context.Context, query ShortLinkCampaignResultsParams, opts ...option.RequestOption) (res *ShortLinkCampaignResultsResponse, err error) {
+	opts = slices.Concat(r.Options, opts)
+	path := "rest/v1/short-links/campaign-results"
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, query, &res, opts...)
 	return res, err
 }
 
@@ -192,30 +224,31 @@ type ShortLinkListResponse struct {
 	// enabled. Existing destination UTMs stay unchanged. Defaults to true for new
 	// short links and false for existing links without a stored setting.
 	ForwardUtmToDestination bool `json:"forwardUtmToDestination" api:"required"`
+	// Short link status. A disabled link does not redirect.
+	//
 	// Any of "Disabled", "Enabled".
 	Status ShortLinkListResponseStatus `json:"status" api:"required"`
-	// Optional RFC-3339 expiry instant. Expiry changes take effect after the source is
-	// published.
+	// When the link stops redirecting, as an RFC 3339 timestamp. Changes take effect
+	// after publishing.
 	ExpiresAt time.Time `json:"expiresAt" api:"nullable" format:"date-time"`
-	// Whether a user selected this code instead of using a generated code.
+	// Whether the code was chosen by a caller instead of generated.
 	HasCustomShortLinkCode bool `json:"hasCustomShortLinkCode" api:"nullable"`
 	// Whether this short link exists in the currently published version. An
-	// unpublished short link does not resolve at the edge.
+	// unpublished short link does not redirect.
 	IsPublished bool   `json:"isPublished" api:"nullable"`
 	Name        string `json:"name" api:"nullable"`
-	// The immutable short code embedded in the public URL (`/r/{pixel}` for new
-	// links). Server-assigned.
+	// The short code in the public URL (`/r/{pixel}` for new links).
 	Pixel string `json:"pixel" api:"nullable"`
 	// The destination URL this short link redirects to.
 	RedirectURL string `json:"redirectUrl" api:"nullable"`
 	// The public code embedded in the short-link URL.
 	ShortLinkCode string `json:"shortLinkCode" api:"nullable"`
-	// QR styling + campaign tags. New links include an empty design; legacy redirects
-	// may return null.
+	// QR styling and campaign tags. New links include an empty design; legacy
+	// redirects may return null.
 	ShortLinkDesign ShortLinkListResponseShortLinkDesign `json:"shortLinkDesign" api:"nullable"`
 	// The public short-link URL that the QR encodes and callers share. New links use
-	// `/r/{pixel}`; tracked event and campaign defaults are stored server-side. Also
-	// resolves on branded custom domains configured for the account.
+	// `/r/{pixel}`. Also resolves on branded custom domains configured for the
+	// account.
 	ShortURL string `json:"shortUrl" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -244,6 +277,7 @@ func (r *ShortLinkListResponse) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// Short link status. A disabled link does not redirect.
 type ShortLinkListResponseStatus string
 
 const (
@@ -251,8 +285,8 @@ const (
 	ShortLinkListResponseStatusEnabled  ShortLinkListResponseStatus = "Enabled"
 )
 
-// QR styling + campaign tags. New links include an empty design; legacy redirects
-// may return null.
+// QR styling and campaign tags. New links include an empty design; legacy
+// redirects may return null.
 type ShortLinkListResponseShortLinkDesign struct {
 	Qr  ShortLinkListResponseShortLinkDesignQr  `json:"qr" api:"nullable"`
 	Utm ShortLinkListResponseShortLinkDesignUtm `json:"utm" api:"nullable"`
@@ -274,24 +308,23 @@ func (r *ShortLinkListResponseShortLinkDesign) UnmarshalJSON(data []byte) error 
 type ShortLinkListResponseShortLinkDesignQr struct {
 	// Background color.
 	BgColor string `json:"bgColor" api:"nullable"`
-	// Finder (corner) dot shape: `square` or `dot`.
+	// Finder (corner) dot shape.
 	CornerDotStyle string `json:"cornerDotStyle" api:"nullable"`
-	// Finder (corner) square shape: `square`, `dot`, or `extra-rounded`.
+	// Finder (corner) square shape.
 	CornerSquareStyle string `json:"cornerSquareStyle" api:"nullable"`
-	// Module shape: `square`, `rounded`, `dots`, `classy`, `classy-rounded`, or
-	// `extra-rounded`.
+	// Module shape.
 	DotStyle string `json:"dotStyle" api:"nullable"`
 	// Foreground (module) color.
 	FgColor string `json:"fgColor" api:"nullable"`
-	// Download frame: `square`, `rounded`, or `circle`.
+	// Download frame.
 	FrameShape string `json:"frameShape" api:"nullable"`
 	// A two-stop gradient fill for the QR modules.
 	Gradient ShortLinkListResponseShortLinkDesignQrGradient `json:"gradient" api:"nullable"`
 	// Base64 data URL of a centered logo overlay.
 	Logo string `json:"logo" api:"nullable"`
-	// Logo size as a fraction of the QR (0–0.4).
+	// Logo size as a fraction of the QR (0 to 0.4).
 	LogoSizeRatio float64 `json:"logoSizeRatio" api:"nullable"`
-	// The selected preset theme id, for re-highlighting it in a UI.
+	// The selected preset theme id.
 	Theme string `json:"theme" api:"nullable"`
 	// When true, the background is exported transparent.
 	TransparentBackground bool `json:"transparentBackground" api:"nullable"`
@@ -347,7 +380,7 @@ func (r *ShortLinkListResponseShortLinkDesignQrGradient) UnmarshalJSON(data []by
 }
 
 type ShortLinkListResponseShortLinkDesignUtm struct {
-	// The `utm_campaign` value appended to the tracked short-link URL.
+	// The `utm_campaign` value recorded for the link.
 	Campaign string `json:"campaign" api:"nullable"`
 	// The `utm_content` value.
 	Content string `json:"content" api:"nullable"`
@@ -384,30 +417,31 @@ type ShortLinkNewResponse struct {
 	// enabled. Existing destination UTMs stay unchanged. Defaults to true for new
 	// short links and false for existing links without a stored setting.
 	ForwardUtmToDestination bool `json:"forwardUtmToDestination" api:"required"`
+	// Short link status. A disabled link does not redirect.
+	//
 	// Any of "Disabled", "Enabled".
 	Status ShortLinkNewResponseStatus `json:"status" api:"required"`
-	// Optional RFC-3339 expiry instant. Expiry changes take effect after the source is
-	// published.
+	// When the link stops redirecting, as an RFC 3339 timestamp. Changes take effect
+	// after publishing.
 	ExpiresAt time.Time `json:"expiresAt" api:"nullable" format:"date-time"`
-	// Whether a user selected this code instead of using a generated code.
+	// Whether the code was chosen by a caller instead of generated.
 	HasCustomShortLinkCode bool `json:"hasCustomShortLinkCode" api:"nullable"`
 	// Whether this short link exists in the currently published version. An
-	// unpublished short link does not resolve at the edge.
+	// unpublished short link does not redirect.
 	IsPublished bool   `json:"isPublished" api:"nullable"`
 	Name        string `json:"name" api:"nullable"`
-	// The immutable short code embedded in the public URL (`/r/{pixel}` for new
-	// links). Server-assigned.
+	// The short code in the public URL (`/r/{pixel}` for new links).
 	Pixel string `json:"pixel" api:"nullable"`
 	// The destination URL this short link redirects to.
 	RedirectURL string `json:"redirectUrl" api:"nullable"`
 	// The public code embedded in the short-link URL.
 	ShortLinkCode string `json:"shortLinkCode" api:"nullable"`
-	// QR styling + campaign tags. New links include an empty design; legacy redirects
-	// may return null.
+	// QR styling and campaign tags. New links include an empty design; legacy
+	// redirects may return null.
 	ShortLinkDesign ShortLinkNewResponseShortLinkDesign `json:"shortLinkDesign" api:"nullable"`
 	// The public short-link URL that the QR encodes and callers share. New links use
-	// `/r/{pixel}`; tracked event and campaign defaults are stored server-side. Also
-	// resolves on branded custom domains configured for the account.
+	// `/r/{pixel}`. Also resolves on branded custom domains configured for the
+	// account.
 	ShortURL string `json:"shortUrl" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -436,6 +470,7 @@ func (r *ShortLinkNewResponse) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// Short link status. A disabled link does not redirect.
 type ShortLinkNewResponseStatus string
 
 const (
@@ -443,8 +478,8 @@ const (
 	ShortLinkNewResponseStatusEnabled  ShortLinkNewResponseStatus = "Enabled"
 )
 
-// QR styling + campaign tags. New links include an empty design; legacy redirects
-// may return null.
+// QR styling and campaign tags. New links include an empty design; legacy
+// redirects may return null.
 type ShortLinkNewResponseShortLinkDesign struct {
 	Qr  ShortLinkNewResponseShortLinkDesignQr  `json:"qr" api:"nullable"`
 	Utm ShortLinkNewResponseShortLinkDesignUtm `json:"utm" api:"nullable"`
@@ -466,24 +501,23 @@ func (r *ShortLinkNewResponseShortLinkDesign) UnmarshalJSON(data []byte) error {
 type ShortLinkNewResponseShortLinkDesignQr struct {
 	// Background color.
 	BgColor string `json:"bgColor" api:"nullable"`
-	// Finder (corner) dot shape: `square` or `dot`.
+	// Finder (corner) dot shape.
 	CornerDotStyle string `json:"cornerDotStyle" api:"nullable"`
-	// Finder (corner) square shape: `square`, `dot`, or `extra-rounded`.
+	// Finder (corner) square shape.
 	CornerSquareStyle string `json:"cornerSquareStyle" api:"nullable"`
-	// Module shape: `square`, `rounded`, `dots`, `classy`, `classy-rounded`, or
-	// `extra-rounded`.
+	// Module shape.
 	DotStyle string `json:"dotStyle" api:"nullable"`
 	// Foreground (module) color.
 	FgColor string `json:"fgColor" api:"nullable"`
-	// Download frame: `square`, `rounded`, or `circle`.
+	// Download frame.
 	FrameShape string `json:"frameShape" api:"nullable"`
 	// A two-stop gradient fill for the QR modules.
 	Gradient ShortLinkNewResponseShortLinkDesignQrGradient `json:"gradient" api:"nullable"`
 	// Base64 data URL of a centered logo overlay.
 	Logo string `json:"logo" api:"nullable"`
-	// Logo size as a fraction of the QR (0–0.4).
+	// Logo size as a fraction of the QR (0 to 0.4).
 	LogoSizeRatio float64 `json:"logoSizeRatio" api:"nullable"`
-	// The selected preset theme id, for re-highlighting it in a UI.
+	// The selected preset theme id.
 	Theme string `json:"theme" api:"nullable"`
 	// When true, the background is exported transparent.
 	TransparentBackground bool `json:"transparentBackground" api:"nullable"`
@@ -539,7 +573,7 @@ func (r *ShortLinkNewResponseShortLinkDesignQrGradient) UnmarshalJSON(data []byt
 }
 
 type ShortLinkNewResponseShortLinkDesignUtm struct {
-	// The `utm_campaign` value appended to the tracked short-link URL.
+	// The `utm_campaign` value recorded for the link.
 	Campaign string `json:"campaign" api:"nullable"`
 	// The `utm_content` value.
 	Content string `json:"content" api:"nullable"`
@@ -576,30 +610,31 @@ type ShortLinkGetResponse struct {
 	// enabled. Existing destination UTMs stay unchanged. Defaults to true for new
 	// short links and false for existing links without a stored setting.
 	ForwardUtmToDestination bool `json:"forwardUtmToDestination" api:"required"`
+	// Short link status. A disabled link does not redirect.
+	//
 	// Any of "Disabled", "Enabled".
 	Status ShortLinkGetResponseStatus `json:"status" api:"required"`
-	// Optional RFC-3339 expiry instant. Expiry changes take effect after the source is
-	// published.
+	// When the link stops redirecting, as an RFC 3339 timestamp. Changes take effect
+	// after publishing.
 	ExpiresAt time.Time `json:"expiresAt" api:"nullable" format:"date-time"`
-	// Whether a user selected this code instead of using a generated code.
+	// Whether the code was chosen by a caller instead of generated.
 	HasCustomShortLinkCode bool `json:"hasCustomShortLinkCode" api:"nullable"`
 	// Whether this short link exists in the currently published version. An
-	// unpublished short link does not resolve at the edge.
+	// unpublished short link does not redirect.
 	IsPublished bool   `json:"isPublished" api:"nullable"`
 	Name        string `json:"name" api:"nullable"`
-	// The immutable short code embedded in the public URL (`/r/{pixel}` for new
-	// links). Server-assigned.
+	// The short code in the public URL (`/r/{pixel}` for new links).
 	Pixel string `json:"pixel" api:"nullable"`
 	// The destination URL this short link redirects to.
 	RedirectURL string `json:"redirectUrl" api:"nullable"`
 	// The public code embedded in the short-link URL.
 	ShortLinkCode string `json:"shortLinkCode" api:"nullable"`
-	// QR styling + campaign tags. New links include an empty design; legacy redirects
-	// may return null.
+	// QR styling and campaign tags. New links include an empty design; legacy
+	// redirects may return null.
 	ShortLinkDesign ShortLinkGetResponseShortLinkDesign `json:"shortLinkDesign" api:"nullable"`
 	// The public short-link URL that the QR encodes and callers share. New links use
-	// `/r/{pixel}`; tracked event and campaign defaults are stored server-side. Also
-	// resolves on branded custom domains configured for the account.
+	// `/r/{pixel}`. Also resolves on branded custom domains configured for the
+	// account.
 	ShortURL string `json:"shortUrl" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -628,6 +663,7 @@ func (r *ShortLinkGetResponse) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// Short link status. A disabled link does not redirect.
 type ShortLinkGetResponseStatus string
 
 const (
@@ -635,8 +671,8 @@ const (
 	ShortLinkGetResponseStatusEnabled  ShortLinkGetResponseStatus = "Enabled"
 )
 
-// QR styling + campaign tags. New links include an empty design; legacy redirects
-// may return null.
+// QR styling and campaign tags. New links include an empty design; legacy
+// redirects may return null.
 type ShortLinkGetResponseShortLinkDesign struct {
 	Qr  ShortLinkGetResponseShortLinkDesignQr  `json:"qr" api:"nullable"`
 	Utm ShortLinkGetResponseShortLinkDesignUtm `json:"utm" api:"nullable"`
@@ -658,24 +694,23 @@ func (r *ShortLinkGetResponseShortLinkDesign) UnmarshalJSON(data []byte) error {
 type ShortLinkGetResponseShortLinkDesignQr struct {
 	// Background color.
 	BgColor string `json:"bgColor" api:"nullable"`
-	// Finder (corner) dot shape: `square` or `dot`.
+	// Finder (corner) dot shape.
 	CornerDotStyle string `json:"cornerDotStyle" api:"nullable"`
-	// Finder (corner) square shape: `square`, `dot`, or `extra-rounded`.
+	// Finder (corner) square shape.
 	CornerSquareStyle string `json:"cornerSquareStyle" api:"nullable"`
-	// Module shape: `square`, `rounded`, `dots`, `classy`, `classy-rounded`, or
-	// `extra-rounded`.
+	// Module shape.
 	DotStyle string `json:"dotStyle" api:"nullable"`
 	// Foreground (module) color.
 	FgColor string `json:"fgColor" api:"nullable"`
-	// Download frame: `square`, `rounded`, or `circle`.
+	// Download frame.
 	FrameShape string `json:"frameShape" api:"nullable"`
 	// A two-stop gradient fill for the QR modules.
 	Gradient ShortLinkGetResponseShortLinkDesignQrGradient `json:"gradient" api:"nullable"`
 	// Base64 data URL of a centered logo overlay.
 	Logo string `json:"logo" api:"nullable"`
-	// Logo size as a fraction of the QR (0–0.4).
+	// Logo size as a fraction of the QR (0 to 0.4).
 	LogoSizeRatio float64 `json:"logoSizeRatio" api:"nullable"`
-	// The selected preset theme id, for re-highlighting it in a UI.
+	// The selected preset theme id.
 	Theme string `json:"theme" api:"nullable"`
 	// When true, the background is exported transparent.
 	TransparentBackground bool `json:"transparentBackground" api:"nullable"`
@@ -731,7 +766,7 @@ func (r *ShortLinkGetResponseShortLinkDesignQrGradient) UnmarshalJSON(data []byt
 }
 
 type ShortLinkGetResponseShortLinkDesignUtm struct {
-	// The `utm_campaign` value appended to the tracked short-link URL.
+	// The `utm_campaign` value recorded for the link.
 	Campaign string `json:"campaign" api:"nullable"`
 	// The `utm_content` value.
 	Content string `json:"content" api:"nullable"`
@@ -768,30 +803,31 @@ type ShortLinkUpdateResponse struct {
 	// enabled. Existing destination UTMs stay unchanged. Defaults to true for new
 	// short links and false for existing links without a stored setting.
 	ForwardUtmToDestination bool `json:"forwardUtmToDestination" api:"required"`
+	// Short link status. A disabled link does not redirect.
+	//
 	// Any of "Disabled", "Enabled".
 	Status ShortLinkUpdateResponseStatus `json:"status" api:"required"`
-	// Optional RFC-3339 expiry instant. Expiry changes take effect after the source is
-	// published.
+	// When the link stops redirecting, as an RFC 3339 timestamp. Changes take effect
+	// after publishing.
 	ExpiresAt time.Time `json:"expiresAt" api:"nullable" format:"date-time"`
-	// Whether a user selected this code instead of using a generated code.
+	// Whether the code was chosen by a caller instead of generated.
 	HasCustomShortLinkCode bool `json:"hasCustomShortLinkCode" api:"nullable"`
 	// Whether this short link exists in the currently published version. An
-	// unpublished short link does not resolve at the edge.
+	// unpublished short link does not redirect.
 	IsPublished bool   `json:"isPublished" api:"nullable"`
 	Name        string `json:"name" api:"nullable"`
-	// The immutable short code embedded in the public URL (`/r/{pixel}` for new
-	// links). Server-assigned.
+	// The short code in the public URL (`/r/{pixel}` for new links).
 	Pixel string `json:"pixel" api:"nullable"`
 	// The destination URL this short link redirects to.
 	RedirectURL string `json:"redirectUrl" api:"nullable"`
 	// The public code embedded in the short-link URL.
 	ShortLinkCode string `json:"shortLinkCode" api:"nullable"`
-	// QR styling + campaign tags. New links include an empty design; legacy redirects
-	// may return null.
+	// QR styling and campaign tags. New links include an empty design; legacy
+	// redirects may return null.
 	ShortLinkDesign ShortLinkUpdateResponseShortLinkDesign `json:"shortLinkDesign" api:"nullable"`
 	// The public short-link URL that the QR encodes and callers share. New links use
-	// `/r/{pixel}`; tracked event and campaign defaults are stored server-side. Also
-	// resolves on branded custom domains configured for the account.
+	// `/r/{pixel}`. Also resolves on branded custom domains configured for the
+	// account.
 	ShortURL string `json:"shortUrl" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -820,6 +856,7 @@ func (r *ShortLinkUpdateResponse) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// Short link status. A disabled link does not redirect.
 type ShortLinkUpdateResponseStatus string
 
 const (
@@ -827,8 +864,8 @@ const (
 	ShortLinkUpdateResponseStatusEnabled  ShortLinkUpdateResponseStatus = "Enabled"
 )
 
-// QR styling + campaign tags. New links include an empty design; legacy redirects
-// may return null.
+// QR styling and campaign tags. New links include an empty design; legacy
+// redirects may return null.
 type ShortLinkUpdateResponseShortLinkDesign struct {
 	Qr  ShortLinkUpdateResponseShortLinkDesignQr  `json:"qr" api:"nullable"`
 	Utm ShortLinkUpdateResponseShortLinkDesignUtm `json:"utm" api:"nullable"`
@@ -850,24 +887,23 @@ func (r *ShortLinkUpdateResponseShortLinkDesign) UnmarshalJSON(data []byte) erro
 type ShortLinkUpdateResponseShortLinkDesignQr struct {
 	// Background color.
 	BgColor string `json:"bgColor" api:"nullable"`
-	// Finder (corner) dot shape: `square` or `dot`.
+	// Finder (corner) dot shape.
 	CornerDotStyle string `json:"cornerDotStyle" api:"nullable"`
-	// Finder (corner) square shape: `square`, `dot`, or `extra-rounded`.
+	// Finder (corner) square shape.
 	CornerSquareStyle string `json:"cornerSquareStyle" api:"nullable"`
-	// Module shape: `square`, `rounded`, `dots`, `classy`, `classy-rounded`, or
-	// `extra-rounded`.
+	// Module shape.
 	DotStyle string `json:"dotStyle" api:"nullable"`
 	// Foreground (module) color.
 	FgColor string `json:"fgColor" api:"nullable"`
-	// Download frame: `square`, `rounded`, or `circle`.
+	// Download frame.
 	FrameShape string `json:"frameShape" api:"nullable"`
 	// A two-stop gradient fill for the QR modules.
 	Gradient ShortLinkUpdateResponseShortLinkDesignQrGradient `json:"gradient" api:"nullable"`
 	// Base64 data URL of a centered logo overlay.
 	Logo string `json:"logo" api:"nullable"`
-	// Logo size as a fraction of the QR (0–0.4).
+	// Logo size as a fraction of the QR (0 to 0.4).
 	LogoSizeRatio float64 `json:"logoSizeRatio" api:"nullable"`
-	// The selected preset theme id, for re-highlighting it in a UI.
+	// The selected preset theme id.
 	Theme string `json:"theme" api:"nullable"`
 	// When true, the background is exported transparent.
 	TransparentBackground bool `json:"transparentBackground" api:"nullable"`
@@ -923,7 +959,7 @@ func (r *ShortLinkUpdateResponseShortLinkDesignQrGradient) UnmarshalJSON(data []
 }
 
 type ShortLinkUpdateResponseShortLinkDesignUtm struct {
-	// The `utm_campaign` value appended to the tracked short-link URL.
+	// The `utm_campaign` value recorded for the link.
 	Campaign string `json:"campaign" api:"nullable"`
 	// The `utm_content` value.
 	Content string `json:"content" api:"nullable"`
@@ -968,6 +1004,102 @@ func (r *ShortLinkDeleteResponse) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+type ShortLinkBatchResponse struct {
+	// How many links were created.
+	CreatedCount float64 `json:"createdCount" api:"required"`
+	// How many links were not created.
+	FailedCount float64 `json:"failedCount" api:"required"`
+	// One result per submitted link, in the order sent.
+	Results []ShortLinkBatchResponseResult `json:"results" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		CreatedCount respjson.Field
+		FailedCount  respjson.Field
+		Results      respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ShortLinkBatchResponse) RawJSON() string { return r.JSON.raw }
+func (r *ShortLinkBatchResponse) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ShortLinkBatchResponseResult struct {
+	// Why the link was not created, or null.
+	Error ShortLinkBatchResponseResultError `json:"error" api:"required"`
+	// Position of this link in the submitted `links`, from 0.
+	Index float64 `json:"index" api:"required"`
+	// The created link, or null when it was not created.
+	Link ShortLinkBatchResponseResultLink `json:"link" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Error       respjson.Field
+		Index       respjson.Field
+		Link        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ShortLinkBatchResponseResult) RawJSON() string { return r.JSON.raw }
+func (r *ShortLinkBatchResponseResult) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Why the link was not created, or null.
+type ShortLinkBatchResponseResultError struct {
+	// Stable reason such as `SHORT_LINK_CODE_TAKEN`, or null.
+	Code    string `json:"code" api:"required"`
+	Message string `json:"message" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Code        respjson.Field
+		Message     respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ShortLinkBatchResponseResultError) RawJSON() string { return r.JSON.raw }
+func (r *ShortLinkBatchResponseResultError) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The created link, or null when it was not created.
+type ShortLinkBatchResponseResultLink struct {
+	ID   string `json:"id" api:"required"`
+	Name string `json:"name" api:"nullable"`
+	// The destination URL this short link redirects to.
+	RedirectURL string `json:"redirectUrl" api:"nullable"`
+	// The public code embedded in the short-link URL.
+	ShortLinkCode string `json:"shortLinkCode" api:"nullable"`
+	// The public short-link URL that the QR encodes and callers share. New links use
+	// `/r/{pixel}`. Also resolves on branded custom domains configured for the
+	// account.
+	ShortURL string `json:"shortUrl" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID            respjson.Field
+		Name          respjson.Field
+		RedirectURL   respjson.Field
+		ShortLinkCode respjson.Field
+		ShortURL      respjson.Field
+		ExtraFields   map[string]respjson.Field
+		raw           string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ShortLinkBatchResponseResultLink) RawJSON() string { return r.JSON.raw }
+func (r *ShortLinkBatchResponseResultLink) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 type ShortLinkCloneResponse struct {
 	ID string `json:"id" api:"required"`
 	// Organization id that owns this short link.
@@ -977,30 +1109,31 @@ type ShortLinkCloneResponse struct {
 	// enabled. Existing destination UTMs stay unchanged. Defaults to true for new
 	// short links and false for existing links without a stored setting.
 	ForwardUtmToDestination bool `json:"forwardUtmToDestination" api:"required"`
+	// Short link status. A disabled link does not redirect.
+	//
 	// Any of "Disabled", "Enabled".
 	Status ShortLinkCloneResponseStatus `json:"status" api:"required"`
-	// Optional RFC-3339 expiry instant. Expiry changes take effect after the source is
-	// published.
+	// When the link stops redirecting, as an RFC 3339 timestamp. Changes take effect
+	// after publishing.
 	ExpiresAt time.Time `json:"expiresAt" api:"nullable" format:"date-time"`
-	// Whether a user selected this code instead of using a generated code.
+	// Whether the code was chosen by a caller instead of generated.
 	HasCustomShortLinkCode bool `json:"hasCustomShortLinkCode" api:"nullable"`
 	// Whether this short link exists in the currently published version. An
-	// unpublished short link does not resolve at the edge.
+	// unpublished short link does not redirect.
 	IsPublished bool   `json:"isPublished" api:"nullable"`
 	Name        string `json:"name" api:"nullable"`
-	// The immutable short code embedded in the public URL (`/r/{pixel}` for new
-	// links). Server-assigned.
+	// The short code in the public URL (`/r/{pixel}` for new links).
 	Pixel string `json:"pixel" api:"nullable"`
 	// The destination URL this short link redirects to.
 	RedirectURL string `json:"redirectUrl" api:"nullable"`
 	// The public code embedded in the short-link URL.
 	ShortLinkCode string `json:"shortLinkCode" api:"nullable"`
-	// QR styling + campaign tags. New links include an empty design; legacy redirects
-	// may return null.
+	// QR styling and campaign tags. New links include an empty design; legacy
+	// redirects may return null.
 	ShortLinkDesign ShortLinkCloneResponseShortLinkDesign `json:"shortLinkDesign" api:"nullable"`
 	// The public short-link URL that the QR encodes and callers share. New links use
-	// `/r/{pixel}`; tracked event and campaign defaults are stored server-side. Also
-	// resolves on branded custom domains configured for the account.
+	// `/r/{pixel}`. Also resolves on branded custom domains configured for the
+	// account.
 	ShortURL string `json:"shortUrl" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -1029,6 +1162,7 @@ func (r *ShortLinkCloneResponse) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// Short link status. A disabled link does not redirect.
 type ShortLinkCloneResponseStatus string
 
 const (
@@ -1036,8 +1170,8 @@ const (
 	ShortLinkCloneResponseStatusEnabled  ShortLinkCloneResponseStatus = "Enabled"
 )
 
-// QR styling + campaign tags. New links include an empty design; legacy redirects
-// may return null.
+// QR styling and campaign tags. New links include an empty design; legacy
+// redirects may return null.
 type ShortLinkCloneResponseShortLinkDesign struct {
 	Qr  ShortLinkCloneResponseShortLinkDesignQr  `json:"qr" api:"nullable"`
 	Utm ShortLinkCloneResponseShortLinkDesignUtm `json:"utm" api:"nullable"`
@@ -1059,24 +1193,23 @@ func (r *ShortLinkCloneResponseShortLinkDesign) UnmarshalJSON(data []byte) error
 type ShortLinkCloneResponseShortLinkDesignQr struct {
 	// Background color.
 	BgColor string `json:"bgColor" api:"nullable"`
-	// Finder (corner) dot shape: `square` or `dot`.
+	// Finder (corner) dot shape.
 	CornerDotStyle string `json:"cornerDotStyle" api:"nullable"`
-	// Finder (corner) square shape: `square`, `dot`, or `extra-rounded`.
+	// Finder (corner) square shape.
 	CornerSquareStyle string `json:"cornerSquareStyle" api:"nullable"`
-	// Module shape: `square`, `rounded`, `dots`, `classy`, `classy-rounded`, or
-	// `extra-rounded`.
+	// Module shape.
 	DotStyle string `json:"dotStyle" api:"nullable"`
 	// Foreground (module) color.
 	FgColor string `json:"fgColor" api:"nullable"`
-	// Download frame: `square`, `rounded`, or `circle`.
+	// Download frame.
 	FrameShape string `json:"frameShape" api:"nullable"`
 	// A two-stop gradient fill for the QR modules.
 	Gradient ShortLinkCloneResponseShortLinkDesignQrGradient `json:"gradient" api:"nullable"`
 	// Base64 data URL of a centered logo overlay.
 	Logo string `json:"logo" api:"nullable"`
-	// Logo size as a fraction of the QR (0–0.4).
+	// Logo size as a fraction of the QR (0 to 0.4).
 	LogoSizeRatio float64 `json:"logoSizeRatio" api:"nullable"`
-	// The selected preset theme id, for re-highlighting it in a UI.
+	// The selected preset theme id.
 	Theme string `json:"theme" api:"nullable"`
 	// When true, the background is exported transparent.
 	TransparentBackground bool `json:"transparentBackground" api:"nullable"`
@@ -1132,7 +1265,7 @@ func (r *ShortLinkCloneResponseShortLinkDesignQrGradient) UnmarshalJSON(data []b
 }
 
 type ShortLinkCloneResponseShortLinkDesignUtm struct {
-	// The `utm_campaign` value appended to the tracked short-link URL.
+	// The `utm_campaign` value recorded for the link.
 	Campaign string `json:"campaign" api:"nullable"`
 	// The `utm_content` value.
 	Content string `json:"content" api:"nullable"`
@@ -1157,6 +1290,112 @@ type ShortLinkCloneResponseShortLinkDesignUtm struct {
 // Returns the unmodified JSON received from the API
 func (r ShortLinkCloneResponseShortLinkDesignUtm) RawJSON() string { return r.JSON.raw }
 func (r *ShortLinkCloneResponseShortLinkDesignUtm) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ShortLinkCampaignResultsResponse struct {
+	Devices      []ShortLinkCampaignResultsResponseDevice       `json:"devices" api:"required"`
+	GeoByCity    []ShortLinkCampaignResultsResponseGeoByCity    `json:"geoByCity" api:"required"`
+	GeoByCountry []ShortLinkCampaignResultsResponseGeoByCountry `json:"geoByCountry" api:"required"`
+	TimeSeries   []ShortLinkCampaignResultsResponseTimeSeries   `json:"timeSeries" api:"required"`
+	TotalClicks  float64                                        `json:"totalClicks" api:"required"`
+	UniqueClicks float64                                        `json:"uniqueClicks" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Devices      respjson.Field
+		GeoByCity    respjson.Field
+		GeoByCountry respjson.Field
+		TimeSeries   respjson.Field
+		TotalClicks  respjson.Field
+		UniqueClicks respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ShortLinkCampaignResultsResponse) RawJSON() string { return r.JSON.raw }
+func (r *ShortLinkCampaignResultsResponse) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ShortLinkCampaignResultsResponseDevice struct {
+	Clicks       float64 `json:"clicks" api:"required"`
+	Name         string  `json:"name" api:"required"`
+	UniqueClicks float64 `json:"uniqueClicks" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Clicks       respjson.Field
+		Name         respjson.Field
+		UniqueClicks respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ShortLinkCampaignResultsResponseDevice) RawJSON() string { return r.JSON.raw }
+func (r *ShortLinkCampaignResultsResponseDevice) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ShortLinkCampaignResultsResponseGeoByCity struct {
+	Clicks       float64 `json:"clicks" api:"required"`
+	Name         string  `json:"name" api:"required"`
+	UniqueClicks float64 `json:"uniqueClicks" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Clicks       respjson.Field
+		Name         respjson.Field
+		UniqueClicks respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ShortLinkCampaignResultsResponseGeoByCity) RawJSON() string { return r.JSON.raw }
+func (r *ShortLinkCampaignResultsResponseGeoByCity) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ShortLinkCampaignResultsResponseGeoByCountry struct {
+	Clicks       float64 `json:"clicks" api:"required"`
+	Name         string  `json:"name" api:"required"`
+	UniqueClicks float64 `json:"uniqueClicks" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Clicks       respjson.Field
+		Name         respjson.Field
+		UniqueClicks respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ShortLinkCampaignResultsResponseGeoByCountry) RawJSON() string { return r.JSON.raw }
+func (r *ShortLinkCampaignResultsResponseGeoByCountry) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ShortLinkCampaignResultsResponseTimeSeries struct {
+	Clicks       float64 `json:"clicks" api:"required"`
+	Period       string  `json:"period" api:"required"`
+	UniqueClicks float64 `json:"uniqueClicks" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Clicks       respjson.Field
+		Period       respjson.Field
+		UniqueClicks respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ShortLinkCampaignResultsResponseTimeSeries) RawJSON() string { return r.JSON.raw }
+func (r *ShortLinkCampaignResultsResponseTimeSeries) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -1302,18 +1541,20 @@ const (
 )
 
 type ShortLinkNewParams struct {
-	// Optional custom code in the shared public short-link namespace.
+	// Custom code for the public URL: 3 to 50 lowercase letters, numbers, and single
+	// hyphens. Codes are shared by every account, so one may already be taken. Omit to
+	// get a generated code.
 	Code param.Opt[string] `json:"code,omitzero"`
-	// Human-readable name. Also sent as the tracked event name on every click/scan.
+	// Human-readable name. Also sent as the tracked event name on every click or scan.
 	Name param.Opt[string] `json:"name,omitzero"`
-	// Destination URL the short link redirects to. Must be a valid URL.
+	// Destination URL the short link redirects to. Must be an http or https URL.
 	RedirectURL param.Opt[string] `json:"redirectUrl,omitzero" format:"uri"`
 	// When enabled, add saved published design campaign tags to the destination after
 	// publishing. Defaults to true when omitted; null is rejected.
 	ForwardUtmToDestination param.Opt[bool] `json:"forwardUtmToDestination,omitzero"`
 	// QR code visual styling.
 	Qr ShortLinkNewParamsQr `json:"qr,omitzero"`
-	// Campaign / UTM tags appended to the tracked short-link URL.
+	// Campaign (UTM) tags recorded when the link is opened.
 	Utm ShortLinkNewParamsUtm `json:"utm,omitzero"`
 	paramObj
 }
@@ -1336,7 +1577,7 @@ type ShortLinkNewParamsQr struct {
 	Logo param.Opt[string] `json:"logo,omitzero"`
 	// Logo size as a fraction of the QR.
 	LogoSizeRatio param.Opt[float64] `json:"logoSizeRatio,omitzero"`
-	// The selected preset theme id, for re-highlighting it in a UI.
+	// The selected preset theme id.
 	Theme param.Opt[string] `json:"theme,omitzero"`
 	// When true, the background is exported transparent.
 	TransparentBackground param.Opt[bool] `json:"transparentBackground,omitzero"`
@@ -1415,9 +1656,9 @@ func init() {
 	)
 }
 
-// Campaign / UTM tags appended to the tracked short-link URL.
+// Campaign (UTM) tags recorded when the link is opened.
 type ShortLinkNewParamsUtm struct {
-	// The `utm_campaign` value appended to the tracked short-link URL.
+	// The `utm_campaign` value recorded for the link.
 	Campaign param.Opt[string] `json:"campaign,omitzero"`
 	// The `utm_content` value.
 	Content param.Opt[string] `json:"content,omitzero"`
@@ -1439,23 +1680,31 @@ func (r *ShortLinkNewParamsUtm) UnmarshalJSON(data []byte) error {
 }
 
 type ShortLinkUpdateParams struct {
+	// Replace the code of a link that has never been published. Once published,
+	// changing it returns 409. Custom code for the public URL: 3 to 50 lowercase
+	// letters, numbers, and single hyphens. Codes are shared by every account, so one
+	// may already be taken. Omit to get a generated code.
 	Code param.Opt[string] `json:"code,omitzero"`
-	// Optional RFC-3339 expiry instant. Send `null` to clear it.
+	// When the link stops redirecting, as an RFC 3339 timestamp with an offset, for
+	// example `2027-06-01T12:00:00Z`. Send `null` to clear it.
 	ExpiresAt param.Opt[time.Time] `json:"expiresAt,omitzero" format:"date-time"`
-	Name      param.Opt[string]    `json:"name,omitzero"`
-	// Destination URL the short link redirects to. Must be a valid URL. Send `null` to
-	// clear it.
+	// Updated human-readable name.
+	Name param.Opt[string] `json:"name,omitzero"`
+	// Destination URL the short link redirects to. Must be an http or https URL. Send
+	// `null` to clear it.
 	RedirectURL param.Opt[string] `json:"redirectUrl,omitzero" format:"uri"`
 	// When enabled, add saved published design campaign tags to the destination after
 	// publishing. Omit to leave unchanged; null is rejected.
-	ForwardUtmToDestination param.Opt[bool]         `json:"forwardUtmToDestination,omitzero"`
-	Qr                      ShortLinkUpdateParamsQr `json:"qr,omitzero"`
-	// Whether the short link resolves at the edge. Send `Enabled` or `Disabled`;
-	// `null` is rejected since storage cannot represent it.
+	ForwardUtmToDestination param.Opt[bool] `json:"forwardUtmToDestination,omitzero"`
+	// QR code visual styling. Replaced as a whole when sent; send `null` to clear.
+	Qr ShortLinkUpdateParamsQr `json:"qr,omitzero"`
+	// Campaign (UTM) tags. Replaced as a whole when sent; send `null` to clear.
+	Utm ShortLinkUpdateParamsUtm `json:"utm,omitzero"`
+	// Whether the short link redirects. Omit to leave it unchanged; `null` is
+	// rejected.
 	//
 	// Any of "Disabled", "Enabled".
 	Status ShortLinkUpdateParamsStatus `json:"status,omitzero"`
-	Utm    ShortLinkUpdateParamsUtm    `json:"utm,omitzero"`
 	paramObj
 }
 
@@ -1467,6 +1716,7 @@ func (r *ShortLinkUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// QR code visual styling. Replaced as a whole when sent; send `null` to clear.
 type ShortLinkUpdateParamsQr struct {
 	// Background color.
 	BgColor param.Opt[string] `json:"bgColor,omitzero"`
@@ -1476,7 +1726,7 @@ type ShortLinkUpdateParamsQr struct {
 	Logo param.Opt[string] `json:"logo,omitzero"`
 	// Logo size as a fraction of the QR.
 	LogoSizeRatio param.Opt[float64] `json:"logoSizeRatio,omitzero"`
-	// The selected preset theme id, for re-highlighting it in a UI.
+	// The selected preset theme id.
 	Theme param.Opt[string] `json:"theme,omitzero"`
 	// When true, the background is exported transparent.
 	TransparentBackground param.Opt[bool] `json:"transparentBackground,omitzero"`
@@ -1555,8 +1805,8 @@ func init() {
 	)
 }
 
-// Whether the short link resolves at the edge. Send `Enabled` or `Disabled`;
-// `null` is rejected since storage cannot represent it.
+// Whether the short link redirects. Omit to leave it unchanged; `null` is
+// rejected.
 type ShortLinkUpdateParamsStatus string
 
 const (
@@ -1564,8 +1814,9 @@ const (
 	ShortLinkUpdateParamsStatusEnabled  ShortLinkUpdateParamsStatus = "Enabled"
 )
 
+// Campaign (UTM) tags. Replaced as a whole when sent; send `null` to clear.
 type ShortLinkUpdateParamsUtm struct {
-	// The `utm_campaign` value appended to the tracked short-link URL.
+	// The `utm_campaign` value recorded for the link.
 	Campaign param.Opt[string] `json:"campaign,omitzero"`
 	// The `utm_content` value.
 	Content param.Opt[string] `json:"content,omitzero"`
@@ -1586,10 +1837,199 @@ func (r *ShortLinkUpdateParamsUtm) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-type ShortLinkResultsParams struct {
-	// Inclusive lower bound of the report window, a UTC calendar day in `YYYY-MM-DD`.
+type ShortLinkBatchParams struct {
+	// The links to create, 1 to 200. Each takes the same fields as a single create.
+	Links []ShortLinkBatchParamsLink `json:"links,omitzero" api:"required"`
+	paramObj
+}
+
+func (r ShortLinkBatchParams) MarshalJSON() (data []byte, err error) {
+	type shadow ShortLinkBatchParams
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ShortLinkBatchParams) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ShortLinkBatchParamsLink struct {
+	// Custom code for the public URL: 3 to 50 lowercase letters, numbers, and single
+	// hyphens. Codes are shared by every account, so one may already be taken. Omit to
+	// get a generated code.
+	Code param.Opt[string] `json:"code,omitzero"`
+	// Human-readable name. Also sent as the tracked event name on every click or scan.
+	Name param.Opt[string] `json:"name,omitzero"`
+	// Destination URL the short link redirects to. Must be an http or https URL.
+	RedirectURL param.Opt[string] `json:"redirectUrl,omitzero" format:"uri"`
+	// When enabled, add saved published design campaign tags to the destination after
+	// publishing. Defaults to true when omitted; null is rejected.
+	ForwardUtmToDestination param.Opt[bool] `json:"forwardUtmToDestination,omitzero"`
+	// QR code visual styling.
+	Qr ShortLinkBatchParamsLinkQr `json:"qr,omitzero"`
+	// Campaign (UTM) tags recorded when the link is opened.
+	Utm ShortLinkBatchParamsLinkUtm `json:"utm,omitzero"`
+	paramObj
+}
+
+func (r ShortLinkBatchParamsLink) MarshalJSON() (data []byte, err error) {
+	type shadow ShortLinkBatchParamsLink
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ShortLinkBatchParamsLink) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// QR code visual styling.
+type ShortLinkBatchParamsLinkQr struct {
+	// Background color.
+	BgColor param.Opt[string] `json:"bgColor,omitzero"`
+	// Foreground (module) color.
+	FgColor param.Opt[string] `json:"fgColor,omitzero"`
+	// Base64 data URL of a centered logo overlay.
+	Logo param.Opt[string] `json:"logo,omitzero"`
+	// Logo size as a fraction of the QR.
+	LogoSizeRatio param.Opt[float64] `json:"logoSizeRatio,omitzero"`
+	// The selected preset theme id.
+	Theme param.Opt[string] `json:"theme,omitzero"`
+	// When true, the background is exported transparent.
+	TransparentBackground param.Opt[bool] `json:"transparentBackground,omitzero"`
+	// Finder (corner) dot shape.
+	//
+	// Any of "square", "dot".
+	CornerDotStyle string `json:"cornerDotStyle,omitzero"`
+	// Finder (corner) square shape.
+	//
+	// Any of "square", "dot", "extra-rounded".
+	CornerSquareStyle string `json:"cornerSquareStyle,omitzero"`
+	// Module shape.
+	//
+	// Any of "square", "rounded", "dots", "classy", "classy-rounded", "extra-rounded".
+	DotStyle string `json:"dotStyle,omitzero"`
+	// Download frame.
+	//
+	// Any of "square", "rounded", "circle".
+	FrameShape string `json:"frameShape,omitzero"`
+	// A two-stop gradient fill for the QR modules.
+	Gradient ShortLinkBatchParamsLinkQrGradient `json:"gradient,omitzero"`
+	paramObj
+}
+
+func (r ShortLinkBatchParamsLinkQr) MarshalJSON() (data []byte, err error) {
+	type shadow ShortLinkBatchParamsLinkQr
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ShortLinkBatchParamsLinkQr) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ShortLinkBatchParamsLinkQr](
+		"cornerDotStyle", "square", "dot",
+	)
+	apijson.RegisterFieldValidator[ShortLinkBatchParamsLinkQr](
+		"cornerSquareStyle", "square", "dot", "extra-rounded",
+	)
+	apijson.RegisterFieldValidator[ShortLinkBatchParamsLinkQr](
+		"dotStyle", "square", "rounded", "dots", "classy", "classy-rounded", "extra-rounded",
+	)
+	apijson.RegisterFieldValidator[ShortLinkBatchParamsLinkQr](
+		"frameShape", "square", "rounded", "circle",
+	)
+}
+
+// A two-stop gradient fill for the QR modules.
+//
+// The properties EndColor, StartColor, Type are required.
+type ShortLinkBatchParamsLinkQrGradient struct {
+	// Gradient end color.
+	EndColor string `json:"endColor" api:"required"`
+	// Gradient start color.
+	StartColor string `json:"startColor" api:"required"`
+	// Gradient type.
+	//
+	// Any of "linear", "radial".
+	Type string `json:"type,omitzero" api:"required"`
+	// Rotation in radians (linear gradients only).
+	Rotation param.Opt[float64] `json:"rotation,omitzero"`
+	paramObj
+}
+
+func (r ShortLinkBatchParamsLinkQrGradient) MarshalJSON() (data []byte, err error) {
+	type shadow ShortLinkBatchParamsLinkQrGradient
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ShortLinkBatchParamsLinkQrGradient) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ShortLinkBatchParamsLinkQrGradient](
+		"type", "linear", "radial",
+	)
+}
+
+// Campaign (UTM) tags recorded when the link is opened.
+type ShortLinkBatchParamsLinkUtm struct {
+	// The `utm_campaign` value recorded for the link.
+	Campaign param.Opt[string] `json:"campaign,omitzero"`
+	// The `utm_content` value.
+	Content param.Opt[string] `json:"content,omitzero"`
+	// The `utm_medium` value.
+	Medium param.Opt[string] `json:"medium,omitzero"`
+	// The `utm_source` value.
+	Source param.Opt[string] `json:"source,omitzero"`
+	// The `utm_term` value.
+	Term param.Opt[string] `json:"term,omitzero"`
+	paramObj
+}
+
+func (r ShortLinkBatchParamsLinkUtm) MarshalJSON() (data []byte, err error) {
+	type shadow ShortLinkBatchParamsLinkUtm
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ShortLinkBatchParamsLinkUtm) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ShortLinkCampaignResultsParams struct {
+	// The campaign tag (`utm.campaign`) the links share. Matches the whole value and
+	// is case-sensitive.
+	Campaign string `query:"campaign" api:"required" json:"-"`
+	// First day of the report, a UTC calendar day in `YYYY-MM-DD`.
 	From string `query:"from" api:"required" json:"-"`
-	// Inclusive upper bound of the report window, a UTC calendar day in `YYYY-MM-DD`.
+	// Last day of the report, a UTC calendar day in `YYYY-MM-DD`. The window can span
+	// up to 92 days, or 31 with hourly buckets.
+	To string `query:"to" api:"required" json:"-"`
+	// Exclude bot traffic from the counts. Defaults to `true`.
+	ExcludeBots param.Opt[bool] `query:"excludeBots,omitzero" json:"-"`
+	// Time-series bucket size. Defaults to `DAILY`.
+	//
+	// Any of "DAILY", "HOURLY".
+	Granularity ShortLinkCampaignResultsParamsGranularity `query:"granularity,omitzero" json:"-"`
+	paramObj
+}
+
+// URLQuery serializes [ShortLinkCampaignResultsParams]'s query parameters as
+// `url.Values`.
+func (r ShortLinkCampaignResultsParams) URLQuery() (v url.Values, err error) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatComma,
+		NestedFormat: apiquery.NestedQueryFormatBrackets,
+	})
+}
+
+// Time-series bucket size. Defaults to `DAILY`.
+type ShortLinkCampaignResultsParamsGranularity string
+
+const (
+	ShortLinkCampaignResultsParamsGranularityDaily  ShortLinkCampaignResultsParamsGranularity = "DAILY"
+	ShortLinkCampaignResultsParamsGranularityHourly ShortLinkCampaignResultsParamsGranularity = "HOURLY"
+)
+
+type ShortLinkResultsParams struct {
+	// First day of the report, a UTC calendar day in `YYYY-MM-DD`.
+	From string `query:"from" api:"required" json:"-"`
+	// Last day of the report, a UTC calendar day in `YYYY-MM-DD`. The window can span
+	// up to 92 days, or 31 with hourly buckets.
 	To string `query:"to" api:"required" json:"-"`
 	// Exclude bot traffic from the counts. Defaults to `true`.
 	ExcludeBots param.Opt[bool] `query:"excludeBots,omitzero" json:"-"`

@@ -196,6 +196,60 @@ func TestShortLinkDelete(t *testing.T) {
 	}
 }
 
+func TestShortLinkBatch(t *testing.T) {
+	baseURL := "http://localhost:4010"
+	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
+		baseURL = envURL
+	}
+	if !testutil.CheckTestServer(t, baseURL) {
+		return
+	}
+	client := oursprivacy.NewClient(
+		option.WithBaseURL(baseURL),
+		option.WithAPIKey("My API Key"),
+	)
+	_, err := client.ShortLinks.Batch(context.TODO(), oursprivacy.ShortLinkBatchParams{
+		Links: []oursprivacy.ShortLinkBatchParamsLink{{
+			Code:                    oursprivacy.String("code"),
+			ForwardUtmToDestination: oursprivacy.Bool(true),
+			Name:                    oursprivacy.String("Spring Sale QR"),
+			Qr: oursprivacy.ShortLinkBatchParamsLinkQr{
+				BgColor:           oursprivacy.String("bgColor"),
+				CornerDotStyle:    "square",
+				CornerSquareStyle: "square",
+				DotStyle:          "square",
+				FgColor:           oursprivacy.String("fgColor"),
+				FrameShape:        "square",
+				Gradient: oursprivacy.ShortLinkBatchParamsLinkQrGradient{
+					EndColor:   "#2563EB",
+					StartColor: "#10B981",
+					Type:       "linear",
+					Rotation:   oursprivacy.Float(0),
+				},
+				Logo:                  oursprivacy.String("logo"),
+				LogoSizeRatio:         oursprivacy.Float(0),
+				Theme:                 oursprivacy.String("theme"),
+				TransparentBackground: oursprivacy.Bool(true),
+			},
+			RedirectURL: oursprivacy.String("https://example.com/spring"),
+			Utm: oursprivacy.ShortLinkBatchParamsLinkUtm{
+				Campaign: oursprivacy.String("spring_sale"),
+				Content:  oursprivacy.String("content"),
+				Medium:   oursprivacy.String("medium"),
+				Source:   oursprivacy.String("source"),
+				Term:     oursprivacy.String("term"),
+			},
+		}},
+	})
+	if err != nil {
+		var apierr *oursprivacy.Error
+		if errors.As(err, &apierr) {
+			t.Log(string(apierr.DumpRequest(true)))
+		}
+		t.Fatalf("err should be nil: %s", err.Error())
+	}
+}
+
 func TestShortLinkClone(t *testing.T) {
 	baseURL := "http://localhost:4010"
 	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
@@ -209,6 +263,34 @@ func TestShortLinkClone(t *testing.T) {
 		option.WithAPIKey("My API Key"),
 	)
 	_, err := client.ShortLinks.Clone(context.TODO(), "id")
+	if err != nil {
+		var apierr *oursprivacy.Error
+		if errors.As(err, &apierr) {
+			t.Log(string(apierr.DumpRequest(true)))
+		}
+		t.Fatalf("err should be nil: %s", err.Error())
+	}
+}
+
+func TestShortLinkCampaignResultsWithOptionalParams(t *testing.T) {
+	baseURL := "http://localhost:4010"
+	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
+		baseURL = envURL
+	}
+	if !testutil.CheckTestServer(t, baseURL) {
+		return
+	}
+	client := oursprivacy.NewClient(
+		option.WithBaseURL(baseURL),
+		option.WithAPIKey("My API Key"),
+	)
+	_, err := client.ShortLinks.CampaignResults(context.TODO(), oursprivacy.ShortLinkCampaignResultsParams{
+		Campaign:    "spring_sale",
+		From:        "2026-06-01",
+		To:          "2026-06-30",
+		ExcludeBots: oursprivacy.Bool(true),
+		Granularity: oursprivacy.ShortLinkCampaignResultsParamsGranularityDaily,
+	})
 	if err != nil {
 		var apierr *oursprivacy.Error
 		if errors.As(err, &apierr) {
