@@ -219,17 +219,27 @@ func redactPairs(text []byte) []byte {
 // isSensitiveEscaped reports whether name is sensitive without the rest of the
 // escape it starts with, such as \n or \u0026.
 func isSensitiveEscaped(name string) bool {
-	return isSensitive(name[1:]) || len(name) > 5 && isSensitive(name[5:])
+	// An escaped backslash, as in \u005cntoken.
+	for len(name) >= 5 && strings.EqualFold(name[:5], "u005c") {
+		name = name[5:]
+	}
+	for _, escape := range []int{0, 1, 5} {
+		if escape < len(name) && isSensitive(name[escape:]) {
+			return true
+		}
+	}
+	return false
 }
 
 // pairEnds keeps the time linear for text that repeats a name. word and line hold
 // where the last such value ended, which is also the end of one that starts inside
-// it. nested counts the bytes scanned for bracketed values.
-type pairEnds struct{ word, line, nested int }
+// it. scanned counts the bytes scanned for quoted and bracketed values.
+type pairEnds struct{ word, line, scanned int }
 
-// maxNestedScans is how many times over a text is scanned for bracketed values. Only
-// text built to be slow needs more, and all of it after that point is redacted.
-const maxNestedScans = 8
+// maxValueScans is how many times over a text is scanned for quoted and bracketed
+// values. Only text built to be slow needs more, and all of it after that point is
+// redacted.
+const maxValueScans = 8
 
 // pairValue returns where the value that follows a sensitive name starts and ends.
 // A quoted value ends at its closing quote. A bare value runs to the end of the line
@@ -237,16 +247,19 @@ const maxNestedScans = 8
 // to the next space or separator, so that the rest of a sentence is kept.
 func (ends *pairEnds) pairValue(text []byte, name int, start int, header bool) (int, int) {
 	value := text[start:]
-	if quote := pairQuote.Find(value); quote != nil {
+	quote := pairQuote.Find(value)
+	if quote != nil || len(value) > 0 && (value[0] == '{' || value[0] == '[') {
 		start += len(quote)
-		return start, start + quotedEnd(text[start:], quote)
-	}
-	if len(value) > 0 && (value[0] == '{' || value[0] == '[') {
-		if ends.nested > maxNestedScans*len(text) {
+		if ends.scanned > maxValueScans*len(text) {
 			return start, len(text)
 		}
-		end := valueEnd(text, start)
-		ends.nested += end - start
+		var end int
+		if quote != nil {
+			end = start + quotedEnd(text[start:], quote)
+		} else {
+			end = valueEnd(text, start)
+		}
+		ends.scanned += end - start
 		return start, end
 	}
 	end := &ends.word
