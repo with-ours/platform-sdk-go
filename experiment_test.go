@@ -31,6 +31,7 @@ func TestExperimentListWithOptionalParams(t *testing.T) {
 		Folder:   oursprivacy.ExperimentListParamsFolder_Unassigned,
 		Limit:    oursprivacy.Int(25),
 		Search:   oursprivacy.String("pricing hero"),
+		Sort:     oursprivacy.ExperimentListParamsSortStartedDesc,
 		Status:   oursprivacy.ExperimentListParamsStatusCompleted,
 		Type:     oursprivacy.ExperimentListParamsTypeAb,
 	})
