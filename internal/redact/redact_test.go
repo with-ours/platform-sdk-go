@@ -52,6 +52,21 @@ func TestStringScansRepeatedPairsOnce(t *testing.T) {
 	}
 }
 
+func TestStringScansValuesQuotedAtDifferentDepthsOnce(t *testing.T) {
+	var text strings.Builder
+	for depth := 1; text.Len() < 1<<24; depth++ {
+		text.WriteString("token:" + strings.Repeat(`\`, depth) + `"`)
+	}
+	start := time.Now()
+	got := String(text.String())
+	if elapsed := time.Since(start); elapsed > 5*time.Second {
+		t.Fatalf("%d bytes took %s", text.Len(), elapsed)
+	}
+	if len(got) >= text.Len() {
+		t.Fatal("the text was not redacted")
+	}
+}
+
 // Text in a JSON string may be JSON too. Each level can double the escapes, so the
 // depth has a limit, past which a string that holds JSON is replaced.
 func TestBodyLimitsJSONInsideStrings(t *testing.T) {
@@ -95,6 +110,8 @@ func TestStringRedactsPairsInText(t *testing.T) {
 		`"token"=>"` + secret + `"`:                         `"token"=>"***"`,
 		`x\ntoken=` + secret:                                `x\ntoken=***`,
 		`x?a=1\u0026token=` + secret:                        `x?a=1\u0026token=***`,
+		`x?a=1\u005cu0026token=` + secret:                   `x?a=1\u005cu0026token=***`,
+		`x\u005cu005cntoken=` + secret:                      `x\u005cu005cntoken=***`,
 		"ok\n  token: two " + secret + "\nkept":             "ok\n  token: ***\nkept",
 		"sent Authorization: Bearer " + secret + "\r\nkept": "sent Authorization: ***\r\nkept",
 		"sent Cookie: a=b; c=" + secret:                     "sent Cookie: ***",
