@@ -31,6 +31,7 @@ func TestShortLinkListWithOptionalParams(t *testing.T) {
 		Limit:        oursprivacy.Int(25),
 		NameContains: oursprivacy.String("nameContains"),
 		Search:       oursprivacy.String("search"),
+		Sort:         oursprivacy.ShortLinkListParamsSortNameAsc,
 		Status:       oursprivacy.ShortLinkListParamsStatusDisabled,
 	})
 	if err != nil {

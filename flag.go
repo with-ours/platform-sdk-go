@@ -223,6 +223,27 @@ func (r *FlagService) Rollout(ctx context.Context, id string, body FlagRolloutPa
 	return res, err
 }
 
+// Count the distinct visitors who got each variant of a flag, in total and per
+// day. Send `goalEvent` to also count how many of them did that event after they
+// first got the variant in the window. These are counts, not a significance test;
+// use an experiment to compare variants. Missing IDs and IDs this credential
+// cannot access return the same 404. Requires API-key scope or current OAuth user
+// permission: experiment:find
+func (r *FlagService) Results(ctx context.Context, id string, query FlagResultsParams, opts ...option.RequestOption) (res *FlagResultsResponse, err error) {
+	opts = slices.Concat(r.Options, opts)
+	if id == "" {
+		err = errors.New("missing required id parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("rest/v1/flags/%s/results", url.PathEscape(id))
+	err = requestconfig.CheckPathSegments(path)
+	if err != nil {
+		return nil, err
+	}
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, query, &res, opts...)
+	return res, err
+}
+
 // Stop serving the released variant so visitors return to their own variants under
 // the rollout percentage. Ending when nothing is released changes nothing. Missing
 // IDs and IDs this credential cannot access return the same 404. Requires API-key
@@ -3126,6 +3147,99 @@ const (
 	FlagRolloutResponsePublishStatusPublished      FlagRolloutResponsePublishStatus = "published"
 )
 
+type FlagResultsResponse struct {
+	// Visitors per day and variant, oldest first. Days with no visitors are omitted.
+	Daily []FlagResultsResponseDaily `json:"daily" api:"required"`
+	// ISO 8601 start of the window.
+	From string `json:"from" api:"required"`
+	// Time zone the days are counted in.
+	TimeZone string `json:"timeZone" api:"required"`
+	// ISO 8601 end of the window.
+	To string `json:"to" api:"required"`
+	// Each of the flag's current variants, including those nobody got.
+	Variants []FlagResultsResponseVariant `json:"variants" api:"required"`
+	// Distinct visitors who got the flag. A visitor who got several variants counts
+	// once here, so this can be less than the sum of `variants`.
+	Visitors int64 `json:"visitors" api:"required"`
+	// Distinct visitors who did `goalEvent` after they first got the variant in the
+	// window. Null without a `goalEvent`.
+	Conversions float64 `json:"conversions" api:"nullable"`
+	// The goal event the conversions count, if you sent one.
+	GoalEvent string `json:"goalEvent" api:"nullable"`
+	// ISO 8601 time a visitor last got the flag in the window. Null when no one did.
+	LastServedAt string `json:"lastServedAt" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Daily        respjson.Field
+		From         respjson.Field
+		TimeZone     respjson.Field
+		To           respjson.Field
+		Variants     respjson.Field
+		Visitors     respjson.Field
+		Conversions  respjson.Field
+		GoalEvent    respjson.Field
+		LastServedAt respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r FlagResultsResponse) RawJSON() string { return r.JSON.raw }
+func (r *FlagResultsResponse) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type FlagResultsResponseDaily struct {
+	// Calendar day in `timeZone`.
+	Date string `json:"date" api:"required"`
+	// Variant ID.
+	VariantID string `json:"variantId" api:"required"`
+	// Distinct visitors who got this variant that day.
+	Visitors int64 `json:"visitors" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Date        respjson.Field
+		VariantID   respjson.Field
+		Visitors    respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r FlagResultsResponseDaily) RawJSON() string { return r.JSON.raw }
+func (r *FlagResultsResponseDaily) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type FlagResultsResponseVariant struct {
+	// Variant ID.
+	VariantID string `json:"variantId" api:"required"`
+	// Code-facing variant key.
+	VariantKey string `json:"variantKey" api:"required"`
+	// Distinct visitors who got this variant.
+	Visitors int64 `json:"visitors" api:"required"`
+	// Visitors who did `goalEvent` after they first got the variant in the window.
+	// Null without a `goalEvent`.
+	Conversions float64 `json:"conversions" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		VariantID   respjson.Field
+		VariantKey  respjson.Field
+		Visitors    respjson.Field
+		Conversions respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r FlagResultsResponseVariant) RawJSON() string { return r.JSON.raw }
+func (r *FlagResultsResponseVariant) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 type FlagEndRolloutResponse struct {
 	// The flag after the change.
 	Flag FlagEndRolloutResponseFlag `json:"flag" api:"required"`
@@ -3943,4 +4057,22 @@ func (r FlagRolloutParams) MarshalJSON() (data []byte, err error) {
 }
 func (r *FlagRolloutParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+type FlagResultsParams struct {
+	// Calendar days to count, ending today, in the organization's reporting time zone.
+	// Defaults to 30.
+	Days param.Opt[int64] `query:"days,omitzero" json:"-"`
+	// Event name that counts as a conversion, for example a booking. Without it, every
+	// `conversions` is null.
+	GoalEvent param.Opt[string] `query:"goalEvent,omitzero" json:"-"`
+	paramObj
+}
+
+// URLQuery serializes [FlagResultsParams]'s query parameters as `url.Values`.
+func (r FlagResultsParams) URLQuery() (v url.Values, err error) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatComma,
+		NestedFormat: apiquery.NestedQueryFormatBrackets,
+	})
 }

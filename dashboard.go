@@ -260,13 +260,17 @@ type DashboardListResponse struct {
 	// names tracked in the last 7 days that are not on the allowed events list, from
 	// the Unapproved Events report. Params: source (js-pixel, server-sdks,
 	// mobile-sdks, hubspot or integrations; omit for all sources) and limit (3 to 10
-	// names shown, default 5). Requires report:unapproved-events.). Widget tile
-	// results are not readable through this API yet; they show on the dashboard, which
-	// requires web-analytics:view plus each surface's permissions. Replaces the
-	// collection on PATCH; removing a tile does not delete its report. Referenced
-	// reports require web-analytics:view; Insights also require variables:find-custom
-	// and Journeys with selected sources require source:view. Replay tile results
-	// require web-analytics:view, like the Session Replay list.
+	// names shown, default 5). Requires report:unapproved-events.); web-traffic
+	// (Visitors, visits and page views for the dashboard dates, each with the previous
+	// period and a small trend, from Web Analytics with bots excluded. Takes no params
+	// and does not support a dashboard filter. Days follow the organization's
+	// reporting time zone.). Widget tile results are not readable through this API
+	// yet; they show on the dashboard, which requires web-analytics:view plus each
+	// surface's permissions. Replaces the collection on PATCH; removing a tile does
+	// not delete its report. Referenced reports require web-analytics:view; Insights
+	// also require variables:find-custom and Journeys with selected sources require
+	// source:view. Replay tile results require web-analytics:view, like the Session
+	// Replay list.
 	Tiles           []DashboardListResponseTileUnion `json:"tiles" api:"required"`
 	UpdatedAt       time.Time                        `json:"updatedAt" api:"required" format:"date-time"`
 	UpdatedByUserID string                           `json:"updatedByUserId" api:"required"`
@@ -275,6 +279,9 @@ type DashboardListResponse struct {
 	// Shared analytics filter, combined with Insight report filters or Funnel and
 	// Journey entry filters. Null clears it; report-specific filters remain in effect.
 	Filter DashboardListResponseFilter `json:"filter" api:"nullable"`
+	// Organization folder this Dashboard is filed in, or `null` when unassigned.
+	// Filter the list by it with `folder`.
+	FolderID string `json:"folderId" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID              respjson.Field
@@ -288,6 +295,7 @@ type DashboardListResponse struct {
 		UpdatedByUserID respjson.Field
 		Description     respjson.Field
 		Filter          respjson.Field
+		FolderID        respjson.Field
 		ExtraFields     map[string]respjson.Field
 		raw             string
 	} `json:"-"`
@@ -1766,13 +1774,17 @@ type DashboardNewResponse struct {
 	// names tracked in the last 7 days that are not on the allowed events list, from
 	// the Unapproved Events report. Params: source (js-pixel, server-sdks,
 	// mobile-sdks, hubspot or integrations; omit for all sources) and limit (3 to 10
-	// names shown, default 5). Requires report:unapproved-events.). Widget tile
-	// results are not readable through this API yet; they show on the dashboard, which
-	// requires web-analytics:view plus each surface's permissions. Replaces the
-	// collection on PATCH; removing a tile does not delete its report. Referenced
-	// reports require web-analytics:view; Insights also require variables:find-custom
-	// and Journeys with selected sources require source:view. Replay tile results
-	// require web-analytics:view, like the Session Replay list.
+	// names shown, default 5). Requires report:unapproved-events.); web-traffic
+	// (Visitors, visits and page views for the dashboard dates, each with the previous
+	// period and a small trend, from Web Analytics with bots excluded. Takes no params
+	// and does not support a dashboard filter. Days follow the organization's
+	// reporting time zone.). Widget tile results are not readable through this API
+	// yet; they show on the dashboard, which requires web-analytics:view plus each
+	// surface's permissions. Replaces the collection on PATCH; removing a tile does
+	// not delete its report. Referenced reports require web-analytics:view; Insights
+	// also require variables:find-custom and Journeys with selected sources require
+	// source:view. Replay tile results require web-analytics:view, like the Session
+	// Replay list.
 	Tiles           []DashboardNewResponseTileUnion `json:"tiles" api:"required"`
 	UpdatedAt       time.Time                       `json:"updatedAt" api:"required" format:"date-time"`
 	UpdatedByUserID string                          `json:"updatedByUserId" api:"required"`
@@ -1781,6 +1793,9 @@ type DashboardNewResponse struct {
 	// Shared analytics filter, combined with Insight report filters or Funnel and
 	// Journey entry filters. Null clears it; report-specific filters remain in effect.
 	Filter DashboardNewResponseFilter `json:"filter" api:"nullable"`
+	// Organization folder this Dashboard is filed in, or `null` when unassigned.
+	// Filter the list by it with `folder`.
+	FolderID string `json:"folderId" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID              respjson.Field
@@ -1794,6 +1809,7 @@ type DashboardNewResponse struct {
 		UpdatedByUserID respjson.Field
 		Description     respjson.Field
 		Filter          respjson.Field
+		FolderID        respjson.Field
 		ExtraFields     map[string]respjson.Field
 		raw             string
 	} `json:"-"`
@@ -3260,13 +3276,17 @@ type DashboardGetResponse struct {
 	// names tracked in the last 7 days that are not on the allowed events list, from
 	// the Unapproved Events report. Params: source (js-pixel, server-sdks,
 	// mobile-sdks, hubspot or integrations; omit for all sources) and limit (3 to 10
-	// names shown, default 5). Requires report:unapproved-events.). Widget tile
-	// results are not readable through this API yet; they show on the dashboard, which
-	// requires web-analytics:view plus each surface's permissions. Replaces the
-	// collection on PATCH; removing a tile does not delete its report. Referenced
-	// reports require web-analytics:view; Insights also require variables:find-custom
-	// and Journeys with selected sources require source:view. Replay tile results
-	// require web-analytics:view, like the Session Replay list.
+	// names shown, default 5). Requires report:unapproved-events.); web-traffic
+	// (Visitors, visits and page views for the dashboard dates, each with the previous
+	// period and a small trend, from Web Analytics with bots excluded. Takes no params
+	// and does not support a dashboard filter. Days follow the organization's
+	// reporting time zone.). Widget tile results are not readable through this API
+	// yet; they show on the dashboard, which requires web-analytics:view plus each
+	// surface's permissions. Replaces the collection on PATCH; removing a tile does
+	// not delete its report. Referenced reports require web-analytics:view; Insights
+	// also require variables:find-custom and Journeys with selected sources require
+	// source:view. Replay tile results require web-analytics:view, like the Session
+	// Replay list.
 	Tiles           []DashboardGetResponseTileUnion `json:"tiles" api:"required"`
 	UpdatedAt       time.Time                       `json:"updatedAt" api:"required" format:"date-time"`
 	UpdatedByUserID string                          `json:"updatedByUserId" api:"required"`
@@ -3275,6 +3295,9 @@ type DashboardGetResponse struct {
 	// Shared analytics filter, combined with Insight report filters or Funnel and
 	// Journey entry filters. Null clears it; report-specific filters remain in effect.
 	Filter DashboardGetResponseFilter `json:"filter" api:"nullable"`
+	// Organization folder this Dashboard is filed in, or `null` when unassigned.
+	// Filter the list by it with `folder`.
+	FolderID string `json:"folderId" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID              respjson.Field
@@ -3288,6 +3311,7 @@ type DashboardGetResponse struct {
 		UpdatedByUserID respjson.Field
 		Description     respjson.Field
 		Filter          respjson.Field
+		FolderID        respjson.Field
 		ExtraFields     map[string]respjson.Field
 		raw             string
 	} `json:"-"`
@@ -4754,13 +4778,17 @@ type DashboardUpdateResponse struct {
 	// names tracked in the last 7 days that are not on the allowed events list, from
 	// the Unapproved Events report. Params: source (js-pixel, server-sdks,
 	// mobile-sdks, hubspot or integrations; omit for all sources) and limit (3 to 10
-	// names shown, default 5). Requires report:unapproved-events.). Widget tile
-	// results are not readable through this API yet; they show on the dashboard, which
-	// requires web-analytics:view plus each surface's permissions. Replaces the
-	// collection on PATCH; removing a tile does not delete its report. Referenced
-	// reports require web-analytics:view; Insights also require variables:find-custom
-	// and Journeys with selected sources require source:view. Replay tile results
-	// require web-analytics:view, like the Session Replay list.
+	// names shown, default 5). Requires report:unapproved-events.); web-traffic
+	// (Visitors, visits and page views for the dashboard dates, each with the previous
+	// period and a small trend, from Web Analytics with bots excluded. Takes no params
+	// and does not support a dashboard filter. Days follow the organization's
+	// reporting time zone.). Widget tile results are not readable through this API
+	// yet; they show on the dashboard, which requires web-analytics:view plus each
+	// surface's permissions. Replaces the collection on PATCH; removing a tile does
+	// not delete its report. Referenced reports require web-analytics:view; Insights
+	// also require variables:find-custom and Journeys with selected sources require
+	// source:view. Replay tile results require web-analytics:view, like the Session
+	// Replay list.
 	Tiles           []DashboardUpdateResponseTileUnion `json:"tiles" api:"required"`
 	UpdatedAt       time.Time                          `json:"updatedAt" api:"required" format:"date-time"`
 	UpdatedByUserID string                             `json:"updatedByUserId" api:"required"`
@@ -4769,6 +4797,9 @@ type DashboardUpdateResponse struct {
 	// Shared analytics filter, combined with Insight report filters or Funnel and
 	// Journey entry filters. Null clears it; report-specific filters remain in effect.
 	Filter DashboardUpdateResponseFilter `json:"filter" api:"nullable"`
+	// Organization folder this Dashboard is filed in, or `null` when unassigned.
+	// Filter the list by it with `folder`.
+	FolderID string `json:"folderId" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID              respjson.Field
@@ -4782,6 +4813,7 @@ type DashboardUpdateResponse struct {
 		UpdatedByUserID respjson.Field
 		Description     respjson.Field
 		Filter          respjson.Field
+		FolderID        respjson.Field
 		ExtraFields     map[string]respjson.Field
 		raw             string
 	} `json:"-"`
@@ -6289,13 +6321,17 @@ type DashboardDuplicateResponse struct {
 	// names tracked in the last 7 days that are not on the allowed events list, from
 	// the Unapproved Events report. Params: source (js-pixel, server-sdks,
 	// mobile-sdks, hubspot or integrations; omit for all sources) and limit (3 to 10
-	// names shown, default 5). Requires report:unapproved-events.). Widget tile
-	// results are not readable through this API yet; they show on the dashboard, which
-	// requires web-analytics:view plus each surface's permissions. Replaces the
-	// collection on PATCH; removing a tile does not delete its report. Referenced
-	// reports require web-analytics:view; Insights also require variables:find-custom
-	// and Journeys with selected sources require source:view. Replay tile results
-	// require web-analytics:view, like the Session Replay list.
+	// names shown, default 5). Requires report:unapproved-events.); web-traffic
+	// (Visitors, visits and page views for the dashboard dates, each with the previous
+	// period and a small trend, from Web Analytics with bots excluded. Takes no params
+	// and does not support a dashboard filter. Days follow the organization's
+	// reporting time zone.). Widget tile results are not readable through this API
+	// yet; they show on the dashboard, which requires web-analytics:view plus each
+	// surface's permissions. Replaces the collection on PATCH; removing a tile does
+	// not delete its report. Referenced reports require web-analytics:view; Insights
+	// also require variables:find-custom and Journeys with selected sources require
+	// source:view. Replay tile results require web-analytics:view, like the Session
+	// Replay list.
 	Tiles           []DashboardDuplicateResponseTileUnion `json:"tiles" api:"required"`
 	UpdatedAt       time.Time                             `json:"updatedAt" api:"required" format:"date-time"`
 	UpdatedByUserID string                                `json:"updatedByUserId" api:"required"`
@@ -6304,6 +6340,9 @@ type DashboardDuplicateResponse struct {
 	// Shared analytics filter, combined with Insight report filters or Funnel and
 	// Journey entry filters. Null clears it; report-specific filters remain in effect.
 	Filter DashboardDuplicateResponseFilter `json:"filter" api:"nullable"`
+	// Organization folder this Dashboard is filed in, or `null` when unassigned.
+	// Filter the list by it with `folder`.
+	FolderID string `json:"folderId" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID              respjson.Field
@@ -6317,6 +6356,7 @@ type DashboardDuplicateResponse struct {
 		UpdatedByUserID respjson.Field
 		Description     respjson.Field
 		Filter          respjson.Field
+		FolderID        respjson.Field
 		ExtraFields     map[string]respjson.Field
 		raw             string
 	} `json:"-"`
@@ -33218,15 +33258,19 @@ func (r *DashboardReplayPreviewResponseWarning) UnmarshalJSON(data []byte) error
 }
 
 type DashboardListParams struct {
-	// Opaque pagination.nextCursor from the previous page, scoped to the account and
-	// search text. Continue while pagination.hasMore is true; changing the search
-	// requires starting without a cursor.
+	// Opaque pagination.nextCursor from the previous page, scoped to the account,
+	// search text, and folder. Continue while pagination.hasMore is true; changing the
+	// search or folder requires starting without a cursor.
 	Cursor param.Opt[string] `query:"cursor,omitzero" json:"-"`
 	// Maximum dashboards to return. Defaults to 20; values above 100 are capped
 	// at 100. Results are in stable ID order.
 	Limit param.Opt[int64] `query:"limit,omitzero" json:"-"`
 	// Case-insensitive substring search on Dashboard names.
 	Search param.Opt[string] `query:"search,omitzero" json:"-"`
+	// Optional folder filter: a folder ID lists only the Dashboards in that folder,
+	// and `__unassigned` lists the Dashboards in no folder. Empty values apply no
+	// filter.
+	Folder DashboardListParamsFolder `query:"folder,omitzero" json:"-"`
 	paramObj
 }
 
@@ -33237,6 +33281,16 @@ func (r DashboardListParams) URLQuery() (v url.Values, err error) {
 		NestedFormat: apiquery.NestedQueryFormatBrackets,
 	})
 }
+
+// Optional folder filter: a folder ID lists only the Dashboards in that folder,
+// and `__unassigned` lists the Dashboards in no folder. Empty values apply no
+// filter.
+type DashboardListParamsFolder string
+
+const (
+	DashboardListParamsFolder_Unassigned DashboardListParamsFolder = "__unassigned"
+	DashboardListParamsFolderEmpty       DashboardListParamsFolder = ""
+)
 
 type DashboardNewParams struct {
 	// Display name for the saved Dashboard.
@@ -33254,13 +33308,17 @@ type DashboardNewParams struct {
 	// names tracked in the last 7 days that are not on the allowed events list, from
 	// the Unapproved Events report. Params: source (js-pixel, server-sdks,
 	// mobile-sdks, hubspot or integrations; omit for all sources) and limit (3 to 10
-	// names shown, default 5). Requires report:unapproved-events.). Widget tile
-	// results are not readable through this API yet; they show on the dashboard, which
-	// requires web-analytics:view plus each surface's permissions. Replaces the
-	// collection on PATCH; removing a tile does not delete its report. Referenced
-	// reports require web-analytics:view; Insights also require variables:find-custom
-	// and Journeys with selected sources require source:view. Replay tile results
-	// require web-analytics:view, like the Session Replay list.
+	// names shown, default 5). Requires report:unapproved-events.); web-traffic
+	// (Visitors, visits and page views for the dashboard dates, each with the previous
+	// period and a small trend, from Web Analytics with bots excluded. Takes no params
+	// and does not support a dashboard filter. Days follow the organization's
+	// reporting time zone.). Widget tile results are not readable through this API
+	// yet; they show on the dashboard, which requires web-analytics:view plus each
+	// surface's permissions. Replaces the collection on PATCH; removing a tile does
+	// not delete its report. Referenced reports require web-analytics:view; Insights
+	// also require variables:find-custom and Journeys with selected sources require
+	// source:view. Replay tile results require web-analytics:view, like the Session
+	// Replay list.
 	Tiles []DashboardNewParamsTileUnion `json:"tiles,omitzero" api:"required"`
 	// Optional description; null clears it.
 	Description param.Opt[string] `json:"description,omitzero"`
@@ -34159,13 +34217,17 @@ type DashboardUpdateParams struct {
 	// names tracked in the last 7 days that are not on the allowed events list, from
 	// the Unapproved Events report. Params: source (js-pixel, server-sdks,
 	// mobile-sdks, hubspot or integrations; omit for all sources) and limit (3 to 10
-	// names shown, default 5). Requires report:unapproved-events.). Widget tile
-	// results are not readable through this API yet; they show on the dashboard, which
-	// requires web-analytics:view plus each surface's permissions. Replaces the
-	// collection on PATCH; removing a tile does not delete its report. Referenced
-	// reports require web-analytics:view; Insights also require variables:find-custom
-	// and Journeys with selected sources require source:view. Replay tile results
-	// require web-analytics:view, like the Session Replay list.
+	// names shown, default 5). Requires report:unapproved-events.); web-traffic
+	// (Visitors, visits and page views for the dashboard dates, each with the previous
+	// period and a small trend, from Web Analytics with bots excluded. Takes no params
+	// and does not support a dashboard filter. Days follow the organization's
+	// reporting time zone.). Widget tile results are not readable through this API
+	// yet; they show on the dashboard, which requires web-analytics:view plus each
+	// surface's permissions. Replaces the collection on PATCH; removing a tile does
+	// not delete its report. Referenced reports require web-analytics:view; Insights
+	// also require variables:find-custom and Journeys with selected sources require
+	// source:view. Replay tile results require web-analytics:view, like the Session
+	// Replay list.
 	Tiles []DashboardUpdateParamsTileUnion `json:"tiles,omitzero"`
 	paramObj
 }
