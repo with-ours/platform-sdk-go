@@ -43,10 +43,11 @@ func NewExperimentService(opts ...option.RequestOption) (r ExperimentService) {
 // List experiments for this account. Each experiment includes its full `variants`
 // array and complete primary and secondary metric definitions with any filtered
 // event matchers, so a single paginated call returns a complete client-side
-// experiment config. Supports cursor pagination and filtering by `status`, `type`,
-// and free-text `search` matched against experiment id, name, and description.
-// Combine filters with AND semantics. Requires API-key scope or current OAuth user
-// permission: experiment:list
+// experiment config. Most recently updated first unless `sort` says otherwise.
+// Supports cursor pagination and filtering by `status`, `type`, and free-text
+// `search` matched against experiment id, name, and description. Combine filters
+// with AND semantics. Requires API-key scope or current OAuth user permission:
+// experiment:list
 func (r *ExperimentService) List(ctx context.Context, query ExperimentListParams, opts ...option.RequestOption) (res *pagination.Cursor[ExperimentListResponse], err error) {
 	var raw *http.Response
 	opts = slices.Concat(r.Options, opts)
@@ -67,10 +68,11 @@ func (r *ExperimentService) List(ctx context.Context, query ExperimentListParams
 // List experiments for this account. Each experiment includes its full `variants`
 // array and complete primary and secondary metric definitions with any filtered
 // event matchers, so a single paginated call returns a complete client-side
-// experiment config. Supports cursor pagination and filtering by `status`, `type`,
-// and free-text `search` matched against experiment id, name, and description.
-// Combine filters with AND semantics. Requires API-key scope or current OAuth user
-// permission: experiment:list
+// experiment config. Most recently updated first unless `sort` says otherwise.
+// Supports cursor pagination and filtering by `status`, `type`, and free-text
+// `search` matched against experiment id, name, and description. Combine filters
+// with AND semantics. Requires API-key scope or current OAuth user permission:
+// experiment:list
 func (r *ExperimentService) ListAutoPaging(ctx context.Context, query ExperimentListParams, opts ...option.RequestOption) *pagination.CursorAutoPager[ExperimentListResponse] {
 	return pagination.NewCursorAutoPager(r.List(ctx, query, opts...))
 }
@@ -40577,6 +40579,13 @@ type ExperimentListParams struct {
 	// and `__unassigned` lists the experiments in no folder. Empty values apply no
 	// filter.
 	Folder ExperimentListParamsFolder `query:"folder,omitzero" json:"-"`
+	// Order of the whole list. Names ignore case and accents and read digits as
+	// numbers. Sorting by start puts experiments that never started last. Empty or
+	// omitted sorts by most recently updated. Keep it the same while paging.
+	//
+	// Any of "CREATED_ASC", "CREATED_DESC", "NAME_ASC", "NAME_DESC", "STARTED_ASC",
+	// "STARTED_DESC", "UPDATED_ASC", "UPDATED_DESC", "".
+	Sort ExperimentListParamsSort `query:"sort,omitzero" json:"-"`
 	// Optional lifecycle-state filter. Empty values apply no filter.
 	//
 	// Any of "completed", "draft", "paused", "running", "".
@@ -40604,6 +40613,23 @@ type ExperimentListParamsFolder string
 const (
 	ExperimentListParamsFolder_Unassigned ExperimentListParamsFolder = "__unassigned"
 	ExperimentListParamsFolderEmpty       ExperimentListParamsFolder = ""
+)
+
+// Order of the whole list. Names ignore case and accents and read digits as
+// numbers. Sorting by start puts experiments that never started last. Empty or
+// omitted sorts by most recently updated. Keep it the same while paging.
+type ExperimentListParamsSort string
+
+const (
+	ExperimentListParamsSortCreatedAsc  ExperimentListParamsSort = "CREATED_ASC"
+	ExperimentListParamsSortCreatedDesc ExperimentListParamsSort = "CREATED_DESC"
+	ExperimentListParamsSortNameAsc     ExperimentListParamsSort = "NAME_ASC"
+	ExperimentListParamsSortNameDesc    ExperimentListParamsSort = "NAME_DESC"
+	ExperimentListParamsSortStartedAsc  ExperimentListParamsSort = "STARTED_ASC"
+	ExperimentListParamsSortStartedDesc ExperimentListParamsSort = "STARTED_DESC"
+	ExperimentListParamsSortUpdatedAsc  ExperimentListParamsSort = "UPDATED_ASC"
+	ExperimentListParamsSortUpdatedDesc ExperimentListParamsSort = "UPDATED_DESC"
+	ExperimentListParamsSortEmpty       ExperimentListParamsSort = ""
 )
 
 // Optional lifecycle-state filter. Empty values apply no filter.
