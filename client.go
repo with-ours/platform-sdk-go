@@ -55,6 +55,7 @@ type Client struct {
 	PersonalizationProperties  PersonalizationPropertyService
 	Flags                      FlagService
 	CustomDomains              CustomDomainService
+	Folders                    FolderService
 	Analytics                  AnalyticsService
 	Dashboards                 DashboardService
 	ReportBranding             ReportBrandingService
@@ -139,6 +140,7 @@ func NewClient(opts ...option.RequestOption) (r Client) {
 	r.PersonalizationProperties = NewPersonalizationPropertyService(opts...)
 	r.Flags = NewFlagService(opts...)
 	r.CustomDomains = NewCustomDomainService(opts...)
+	r.Folders = NewFolderService(opts...)
 	r.Analytics = NewAnalyticsService(opts...)
 	r.Dashboards = NewDashboardService(opts...)
 	r.ReportBranding = NewReportBrandingService(opts...)

@@ -27,6 +27,7 @@ func TestDashboardListWithOptionalParams(t *testing.T) {
 	)
 	_, err := client.Dashboards.List(context.TODO(), oursprivacy.DashboardListParams{
 		Cursor: oursprivacy.String("cursor"),
+		Folder: oursprivacy.DashboardListParamsFolder_Unassigned,
 		Limit:  oursprivacy.Int(0),
 		Search: oursprivacy.String("search"),
 	})

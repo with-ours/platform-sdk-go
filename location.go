@@ -40,10 +40,10 @@ func NewLocationService(opts ...option.RequestOption) (r LocationService) {
 // List every location for this account. Not paginated — each account has a small
 // map-count limit (single digits in practice) so the response always fits in a
 // single page. Requires API-key scope or current OAuth user permission: maps:list
-func (r *LocationService) List(ctx context.Context, opts ...option.RequestOption) (res *LocationListResponse, err error) {
+func (r *LocationService) List(ctx context.Context, query LocationListParams, opts ...option.RequestOption) (res *LocationListResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	path := "rest/v1/locations"
-	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, nil, &res, opts...)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, query, &res, opts...)
 	return res, err
 }
 
@@ -150,6 +150,9 @@ type LocationListResponseEntity struct {
 	CreatedAt string `json:"createdAt" api:"nullable"`
 	// Custom domain used by the map embed.
 	CustomDomain string `json:"customDomain" api:"nullable"`
+	// Organization folder this location is filed in, or `null` when unassigned. Filter
+	// the list by it with `folder`.
+	FolderID string `json:"folderId" api:"nullable"`
 	// Latitude coordinate.
 	Latitude float64 `json:"latitude" api:"nullable"`
 	// First address line.
@@ -184,6 +187,7 @@ type LocationListResponseEntity struct {
 		Country             respjson.Field
 		CreatedAt           respjson.Field
 		CustomDomain        respjson.Field
+		FolderID            respjson.Field
 		Latitude            respjson.Field
 		Line1               respjson.Field
 		Line2               respjson.Field
@@ -294,6 +298,9 @@ type LocationNewResponse struct {
 	CreatedAt string `json:"createdAt" api:"nullable"`
 	// Custom domain used by the map embed.
 	CustomDomain string `json:"customDomain" api:"nullable"`
+	// Organization folder this location is filed in, or `null` when unassigned. Filter
+	// the list by it with `folder`.
+	FolderID string `json:"folderId" api:"nullable"`
 	// Latitude coordinate.
 	Latitude float64 `json:"latitude" api:"nullable"`
 	// First address line.
@@ -328,6 +335,7 @@ type LocationNewResponse struct {
 		Country             respjson.Field
 		CreatedAt           respjson.Field
 		CustomDomain        respjson.Field
+		FolderID            respjson.Field
 		Latitude            respjson.Field
 		Line1               respjson.Field
 		Line2               respjson.Field
@@ -438,6 +446,9 @@ type LocationGetResponse struct {
 	CreatedAt string `json:"createdAt" api:"nullable"`
 	// Custom domain used by the map embed.
 	CustomDomain string `json:"customDomain" api:"nullable"`
+	// Organization folder this location is filed in, or `null` when unassigned. Filter
+	// the list by it with `folder`.
+	FolderID string `json:"folderId" api:"nullable"`
 	// Latitude coordinate.
 	Latitude float64 `json:"latitude" api:"nullable"`
 	// First address line.
@@ -472,6 +483,7 @@ type LocationGetResponse struct {
 		Country             respjson.Field
 		CreatedAt           respjson.Field
 		CustomDomain        respjson.Field
+		FolderID            respjson.Field
 		Latitude            respjson.Field
 		Line1               respjson.Field
 		Line2               respjson.Field
@@ -582,6 +594,9 @@ type LocationUpdateResponse struct {
 	CreatedAt string `json:"createdAt" api:"nullable"`
 	// Custom domain used by the map embed.
 	CustomDomain string `json:"customDomain" api:"nullable"`
+	// Organization folder this location is filed in, or `null` when unassigned. Filter
+	// the list by it with `folder`.
+	FolderID string `json:"folderId" api:"nullable"`
 	// Latitude coordinate.
 	Latitude float64 `json:"latitude" api:"nullable"`
 	// First address line.
@@ -616,6 +631,7 @@ type LocationUpdateResponse struct {
 		Country             respjson.Field
 		CreatedAt           respjson.Field
 		CustomDomain        respjson.Field
+		FolderID            respjson.Field
 		Latitude            respjson.Field
 		Line1               respjson.Field
 		Line2               respjson.Field
@@ -726,6 +742,30 @@ func (r LocationEmbedCodeResponse) RawJSON() string { return r.JSON.raw }
 func (r *LocationEmbedCodeResponse) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
+
+type LocationListParams struct {
+	// Optional folder filter: a folder ID lists only the locations in that folder, and
+	// `__unassigned` lists the locations in no folder. Empty values apply no filter.
+	Folder LocationListParamsFolder `query:"folder,omitzero" json:"-"`
+	paramObj
+}
+
+// URLQuery serializes [LocationListParams]'s query parameters as `url.Values`.
+func (r LocationListParams) URLQuery() (v url.Values, err error) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatComma,
+		NestedFormat: apiquery.NestedQueryFormatBrackets,
+	})
+}
+
+// Optional folder filter: a folder ID lists only the locations in that folder, and
+// `__unassigned` lists the locations in no folder. Empty values apply no filter.
+type LocationListParamsFolder string
+
+const (
+	LocationListParamsFolder_Unassigned LocationListParamsFolder = "__unassigned"
+	LocationListParamsFolderEmpty       LocationListParamsFolder = ""
+)
 
 type LocationNewParams struct {
 	// City.

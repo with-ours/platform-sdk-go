@@ -194,7 +194,9 @@ type SourceListResponse struct {
 	ProbabilisticIdentity SourceListResponseProbabilisticIdentity `json:"probabilisticIdentity" api:"nullable"`
 	ProjectAPIKey         string                                  `json:"projectAPIKey" api:"nullable"`
 	RedirectURL           string                                  `json:"redirectUrl" api:"nullable"`
-	SelectedAccountID     string                                  `json:"selectedAccountId" api:"nullable"`
+	// Derived, read-only credential state.
+	ResolvedValues    SourceListResponseResolvedValues `json:"resolvedValues" api:"nullable"`
+	SelectedAccountID string                           `json:"selectedAccountId" api:"nullable"`
 	// Type-specific source settings. settings.dataImport contains a draft file,
 	// warehouse or HTTP import definition, with transformation, schedule and
 	// credential references. Account publication activates imports.
@@ -222,6 +224,7 @@ type SourceListResponse struct {
 		ProbabilisticIdentity   respjson.Field
 		ProjectAPIKey           respjson.Field
 		RedirectURL             respjson.Field
+		ResolvedValues          respjson.Field
 		SelectedAccountID       respjson.Field
 		Settings                respjson.Field
 		WhitelistDomains        respjson.Field
@@ -314,6 +317,52 @@ func (r *SourceListResponseProbabilisticIdentity) UnmarshalJSON(data []byte) err
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// Derived, read-only credential state.
+type SourceListResponseResolvedValues struct {
+	// Keys of the secrets that hold a stored value. A nested source secret uses its
+	// full path, such as `settings.clientSecret`. Secret values are masked in
+	// responses. On PATCH, send the mask back unchanged to keep a secret, a new value
+	// to replace it, or `null` to clear it.
+	ConfiguredSecretKeys []string `json:"configuredSecretKeys" api:"required"`
+	// Last-four previews for configured secrets with at least 12 printable ASCII
+	// characters. An encrypted secret saved before hints were recorded has none, nor
+	// does a value with whitespace; use `configuredSecretKeys` for state.
+	SecretHints []SourceListResponseResolvedValuesSecretHint `json:"secretHints" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ConfiguredSecretKeys respjson.Field
+		SecretHints          respjson.Field
+		ExtraFields          map[string]respjson.Field
+		raw                  string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r SourceListResponseResolvedValues) RawJSON() string { return r.JSON.raw }
+func (r *SourceListResponseResolvedValues) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type SourceListResponseResolvedValuesSecretHint struct {
+	// The last four characters of the stored value, after a mask.
+	Hint string `json:"hint" api:"required"`
+	// Secret key, as in `configuredSecretKeys`.
+	Key string `json:"key" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Hint        respjson.Field
+		Key         respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r SourceListResponseResolvedValuesSecretHint) RawJSON() string { return r.JSON.raw }
+func (r *SourceListResponseResolvedValuesSecretHint) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 type SourceNewResponse struct {
 	ID string `json:"id" api:"required"`
 	// Organization id that owns this source.
@@ -349,7 +398,9 @@ type SourceNewResponse struct {
 	ProbabilisticIdentity SourceNewResponseProbabilisticIdentity `json:"probabilisticIdentity" api:"nullable"`
 	ProjectAPIKey         string                                 `json:"projectAPIKey" api:"nullable"`
 	RedirectURL           string                                 `json:"redirectUrl" api:"nullable"`
-	SelectedAccountID     string                                 `json:"selectedAccountId" api:"nullable"`
+	// Derived, read-only credential state.
+	ResolvedValues    SourceNewResponseResolvedValues `json:"resolvedValues" api:"nullable"`
+	SelectedAccountID string                          `json:"selectedAccountId" api:"nullable"`
 	// Type-specific source settings. settings.dataImport contains a draft file,
 	// warehouse or HTTP import definition, with transformation, schedule and
 	// credential references. Account publication activates imports.
@@ -377,6 +428,7 @@ type SourceNewResponse struct {
 		ProbabilisticIdentity   respjson.Field
 		ProjectAPIKey           respjson.Field
 		RedirectURL             respjson.Field
+		ResolvedValues          respjson.Field
 		SelectedAccountID       respjson.Field
 		Settings                respjson.Field
 		WhitelistDomains        respjson.Field
@@ -469,6 +521,52 @@ func (r *SourceNewResponseProbabilisticIdentity) UnmarshalJSON(data []byte) erro
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// Derived, read-only credential state.
+type SourceNewResponseResolvedValues struct {
+	// Keys of the secrets that hold a stored value. A nested source secret uses its
+	// full path, such as `settings.clientSecret`. Secret values are masked in
+	// responses. On PATCH, send the mask back unchanged to keep a secret, a new value
+	// to replace it, or `null` to clear it.
+	ConfiguredSecretKeys []string `json:"configuredSecretKeys" api:"required"`
+	// Last-four previews for configured secrets with at least 12 printable ASCII
+	// characters. An encrypted secret saved before hints were recorded has none, nor
+	// does a value with whitespace; use `configuredSecretKeys` for state.
+	SecretHints []SourceNewResponseResolvedValuesSecretHint `json:"secretHints" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ConfiguredSecretKeys respjson.Field
+		SecretHints          respjson.Field
+		ExtraFields          map[string]respjson.Field
+		raw                  string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r SourceNewResponseResolvedValues) RawJSON() string { return r.JSON.raw }
+func (r *SourceNewResponseResolvedValues) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type SourceNewResponseResolvedValuesSecretHint struct {
+	// The last four characters of the stored value, after a mask.
+	Hint string `json:"hint" api:"required"`
+	// Secret key, as in `configuredSecretKeys`.
+	Key string `json:"key" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Hint        respjson.Field
+		Key         respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r SourceNewResponseResolvedValuesSecretHint) RawJSON() string { return r.JSON.raw }
+func (r *SourceNewResponseResolvedValuesSecretHint) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 type SourceGetResponse struct {
 	ID string `json:"id" api:"required"`
 	// Organization id that owns this source.
@@ -504,7 +602,9 @@ type SourceGetResponse struct {
 	ProbabilisticIdentity SourceGetResponseProbabilisticIdentity `json:"probabilisticIdentity" api:"nullable"`
 	ProjectAPIKey         string                                 `json:"projectAPIKey" api:"nullable"`
 	RedirectURL           string                                 `json:"redirectUrl" api:"nullable"`
-	SelectedAccountID     string                                 `json:"selectedAccountId" api:"nullable"`
+	// Derived, read-only credential state.
+	ResolvedValues    SourceGetResponseResolvedValues `json:"resolvedValues" api:"nullable"`
+	SelectedAccountID string                          `json:"selectedAccountId" api:"nullable"`
 	// Type-specific source settings. settings.dataImport contains a draft file,
 	// warehouse or HTTP import definition, with transformation, schedule and
 	// credential references. Account publication activates imports.
@@ -532,6 +632,7 @@ type SourceGetResponse struct {
 		ProbabilisticIdentity   respjson.Field
 		ProjectAPIKey           respjson.Field
 		RedirectURL             respjson.Field
+		ResolvedValues          respjson.Field
 		SelectedAccountID       respjson.Field
 		Settings                respjson.Field
 		WhitelistDomains        respjson.Field
@@ -624,6 +725,52 @@ func (r *SourceGetResponseProbabilisticIdentity) UnmarshalJSON(data []byte) erro
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// Derived, read-only credential state.
+type SourceGetResponseResolvedValues struct {
+	// Keys of the secrets that hold a stored value. A nested source secret uses its
+	// full path, such as `settings.clientSecret`. Secret values are masked in
+	// responses. On PATCH, send the mask back unchanged to keep a secret, a new value
+	// to replace it, or `null` to clear it.
+	ConfiguredSecretKeys []string `json:"configuredSecretKeys" api:"required"`
+	// Last-four previews for configured secrets with at least 12 printable ASCII
+	// characters. An encrypted secret saved before hints were recorded has none, nor
+	// does a value with whitespace; use `configuredSecretKeys` for state.
+	SecretHints []SourceGetResponseResolvedValuesSecretHint `json:"secretHints" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ConfiguredSecretKeys respjson.Field
+		SecretHints          respjson.Field
+		ExtraFields          map[string]respjson.Field
+		raw                  string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r SourceGetResponseResolvedValues) RawJSON() string { return r.JSON.raw }
+func (r *SourceGetResponseResolvedValues) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type SourceGetResponseResolvedValuesSecretHint struct {
+	// The last four characters of the stored value, after a mask.
+	Hint string `json:"hint" api:"required"`
+	// Secret key, as in `configuredSecretKeys`.
+	Key string `json:"key" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Hint        respjson.Field
+		Key         respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r SourceGetResponseResolvedValuesSecretHint) RawJSON() string { return r.JSON.raw }
+func (r *SourceGetResponseResolvedValuesSecretHint) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 type SourceUpdateResponse struct {
 	ID string `json:"id" api:"required"`
 	// Organization id that owns this source.
@@ -659,7 +806,9 @@ type SourceUpdateResponse struct {
 	ProbabilisticIdentity SourceUpdateResponseProbabilisticIdentity `json:"probabilisticIdentity" api:"nullable"`
 	ProjectAPIKey         string                                    `json:"projectAPIKey" api:"nullable"`
 	RedirectURL           string                                    `json:"redirectUrl" api:"nullable"`
-	SelectedAccountID     string                                    `json:"selectedAccountId" api:"nullable"`
+	// Derived, read-only credential state.
+	ResolvedValues    SourceUpdateResponseResolvedValues `json:"resolvedValues" api:"nullable"`
+	SelectedAccountID string                             `json:"selectedAccountId" api:"nullable"`
 	// Type-specific source settings. settings.dataImport contains a draft file,
 	// warehouse or HTTP import definition, with transformation, schedule and
 	// credential references. Account publication activates imports.
@@ -687,6 +836,7 @@ type SourceUpdateResponse struct {
 		ProbabilisticIdentity   respjson.Field
 		ProjectAPIKey           respjson.Field
 		RedirectURL             respjson.Field
+		ResolvedValues          respjson.Field
 		SelectedAccountID       respjson.Field
 		Settings                respjson.Field
 		WhitelistDomains        respjson.Field
@@ -776,6 +926,52 @@ type SourceUpdateResponseProbabilisticIdentity struct {
 // Returns the unmodified JSON received from the API
 func (r SourceUpdateResponseProbabilisticIdentity) RawJSON() string { return r.JSON.raw }
 func (r *SourceUpdateResponseProbabilisticIdentity) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Derived, read-only credential state.
+type SourceUpdateResponseResolvedValues struct {
+	// Keys of the secrets that hold a stored value. A nested source secret uses its
+	// full path, such as `settings.clientSecret`. Secret values are masked in
+	// responses. On PATCH, send the mask back unchanged to keep a secret, a new value
+	// to replace it, or `null` to clear it.
+	ConfiguredSecretKeys []string `json:"configuredSecretKeys" api:"required"`
+	// Last-four previews for configured secrets with at least 12 printable ASCII
+	// characters. An encrypted secret saved before hints were recorded has none, nor
+	// does a value with whitespace; use `configuredSecretKeys` for state.
+	SecretHints []SourceUpdateResponseResolvedValuesSecretHint `json:"secretHints" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ConfiguredSecretKeys respjson.Field
+		SecretHints          respjson.Field
+		ExtraFields          map[string]respjson.Field
+		raw                  string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r SourceUpdateResponseResolvedValues) RawJSON() string { return r.JSON.raw }
+func (r *SourceUpdateResponseResolvedValues) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type SourceUpdateResponseResolvedValuesSecretHint struct {
+	// The last four characters of the stored value, after a mask.
+	Hint string `json:"hint" api:"required"`
+	// Secret key, as in `configuredSecretKeys`.
+	Key string `json:"key" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Hint        respjson.Field
+		Key         respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r SourceUpdateResponseResolvedValuesSecretHint) RawJSON() string { return r.JSON.raw }
+func (r *SourceUpdateResponseResolvedValuesSecretHint) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 

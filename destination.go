@@ -217,7 +217,7 @@ type DestinationListResponse struct {
 	HashingSalt        string   `json:"hashingSalt" api:"nullable"`
 	LimitedToSourceIDs []string `json:"limitedToSourceIds" api:"nullable"`
 	Name               string   `json:"name" api:"nullable"`
-	// Derived, read-only credential state. PATCH ignores it.
+	// Derived, read-only credential state.
 	ResolvedValues DestinationListResponseResolvedValues          `json:"resolvedValues" api:"nullable"`
 	Settings       map[string]DestinationListResponseSettingUnion `json:"settings" api:"nullable"`
 	UpdatedAt      string                                         `json:"updatedAt" api:"nullable"`
@@ -365,11 +365,12 @@ const (
 	DestinationListResponseTypeZoomInfo                     DestinationListResponseType = "ZoomInfo"
 )
 
-// Derived, read-only credential state. PATCH ignores it.
+// Derived, read-only credential state.
 type DestinationListResponseResolvedValues struct {
-	// Secret setting keys that hold a stored value. Their values in `settings` are
-	// masked; send the mask back unchanged to keep a secret, a new value to replace
-	// it, or `null` to clear it.
+	// Keys of the secrets that hold a stored value. A nested source secret uses its
+	// full path, such as `settings.clientSecret`. Secret values are masked in
+	// responses. On PATCH, send the mask back unchanged to keep a secret, a new value
+	// to replace it, or `null` to clear it.
 	ConfiguredSecretKeys []string `json:"configuredSecretKeys" api:"required"`
 	// Last-four previews for configured secrets with at least 12 printable ASCII
 	// characters. An encrypted secret saved before hints were recorded has none, nor
@@ -393,7 +394,7 @@ func (r *DestinationListResponseResolvedValues) UnmarshalJSON(data []byte) error
 type DestinationListResponseResolvedValuesSecretHint struct {
 	// The last four characters of the stored value, after a mask.
 	Hint string `json:"hint" api:"required"`
-	// Secret setting key, as in `settings`.
+	// Secret key, as in `configuredSecretKeys`.
 	Key string `json:"key" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -507,7 +508,7 @@ type DestinationNewResponse struct {
 	HashingSalt        string   `json:"hashingSalt" api:"nullable"`
 	LimitedToSourceIDs []string `json:"limitedToSourceIds" api:"nullable"`
 	Name               string   `json:"name" api:"nullable"`
-	// Derived, read-only credential state. PATCH ignores it.
+	// Derived, read-only credential state.
 	ResolvedValues DestinationNewResponseResolvedValues          `json:"resolvedValues" api:"nullable"`
 	Settings       map[string]DestinationNewResponseSettingUnion `json:"settings" api:"nullable"`
 	UpdatedAt      string                                        `json:"updatedAt" api:"nullable"`
@@ -655,11 +656,12 @@ const (
 	DestinationNewResponseTypeZoomInfo                     DestinationNewResponseType = "ZoomInfo"
 )
 
-// Derived, read-only credential state. PATCH ignores it.
+// Derived, read-only credential state.
 type DestinationNewResponseResolvedValues struct {
-	// Secret setting keys that hold a stored value. Their values in `settings` are
-	// masked; send the mask back unchanged to keep a secret, a new value to replace
-	// it, or `null` to clear it.
+	// Keys of the secrets that hold a stored value. A nested source secret uses its
+	// full path, such as `settings.clientSecret`. Secret values are masked in
+	// responses. On PATCH, send the mask back unchanged to keep a secret, a new value
+	// to replace it, or `null` to clear it.
 	ConfiguredSecretKeys []string `json:"configuredSecretKeys" api:"required"`
 	// Last-four previews for configured secrets with at least 12 printable ASCII
 	// characters. An encrypted secret saved before hints were recorded has none, nor
@@ -683,7 +685,7 @@ func (r *DestinationNewResponseResolvedValues) UnmarshalJSON(data []byte) error 
 type DestinationNewResponseResolvedValuesSecretHint struct {
 	// The last four characters of the stored value, after a mask.
 	Hint string `json:"hint" api:"required"`
-	// Secret setting key, as in `settings`.
+	// Secret key, as in `configuredSecretKeys`.
 	Key string `json:"key" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -797,7 +799,7 @@ type DestinationGetResponse struct {
 	HashingSalt        string   `json:"hashingSalt" api:"nullable"`
 	LimitedToSourceIDs []string `json:"limitedToSourceIds" api:"nullable"`
 	Name               string   `json:"name" api:"nullable"`
-	// Derived, read-only credential state. PATCH ignores it.
+	// Derived, read-only credential state.
 	ResolvedValues DestinationGetResponseResolvedValues          `json:"resolvedValues" api:"nullable"`
 	Settings       map[string]DestinationGetResponseSettingUnion `json:"settings" api:"nullable"`
 	UpdatedAt      string                                        `json:"updatedAt" api:"nullable"`
@@ -945,11 +947,12 @@ const (
 	DestinationGetResponseTypeZoomInfo                     DestinationGetResponseType = "ZoomInfo"
 )
 
-// Derived, read-only credential state. PATCH ignores it.
+// Derived, read-only credential state.
 type DestinationGetResponseResolvedValues struct {
-	// Secret setting keys that hold a stored value. Their values in `settings` are
-	// masked; send the mask back unchanged to keep a secret, a new value to replace
-	// it, or `null` to clear it.
+	// Keys of the secrets that hold a stored value. A nested source secret uses its
+	// full path, such as `settings.clientSecret`. Secret values are masked in
+	// responses. On PATCH, send the mask back unchanged to keep a secret, a new value
+	// to replace it, or `null` to clear it.
 	ConfiguredSecretKeys []string `json:"configuredSecretKeys" api:"required"`
 	// Last-four previews for configured secrets with at least 12 printable ASCII
 	// characters. An encrypted secret saved before hints were recorded has none, nor
@@ -973,7 +976,7 @@ func (r *DestinationGetResponseResolvedValues) UnmarshalJSON(data []byte) error 
 type DestinationGetResponseResolvedValuesSecretHint struct {
 	// The last four characters of the stored value, after a mask.
 	Hint string `json:"hint" api:"required"`
-	// Secret setting key, as in `settings`.
+	// Secret key, as in `configuredSecretKeys`.
 	Key string `json:"key" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -1087,7 +1090,7 @@ type DestinationUpdateResponse struct {
 	HashingSalt        string   `json:"hashingSalt" api:"nullable"`
 	LimitedToSourceIDs []string `json:"limitedToSourceIds" api:"nullable"`
 	Name               string   `json:"name" api:"nullable"`
-	// Derived, read-only credential state. PATCH ignores it.
+	// Derived, read-only credential state.
 	ResolvedValues DestinationUpdateResponseResolvedValues          `json:"resolvedValues" api:"nullable"`
 	Settings       map[string]DestinationUpdateResponseSettingUnion `json:"settings" api:"nullable"`
 	UpdatedAt      string                                           `json:"updatedAt" api:"nullable"`
@@ -1235,11 +1238,12 @@ const (
 	DestinationUpdateResponseTypeZoomInfo                     DestinationUpdateResponseType = "ZoomInfo"
 )
 
-// Derived, read-only credential state. PATCH ignores it.
+// Derived, read-only credential state.
 type DestinationUpdateResponseResolvedValues struct {
-	// Secret setting keys that hold a stored value. Their values in `settings` are
-	// masked; send the mask back unchanged to keep a secret, a new value to replace
-	// it, or `null` to clear it.
+	// Keys of the secrets that hold a stored value. A nested source secret uses its
+	// full path, such as `settings.clientSecret`. Secret values are masked in
+	// responses. On PATCH, send the mask back unchanged to keep a secret, a new value
+	// to replace it, or `null` to clear it.
 	ConfiguredSecretKeys []string `json:"configuredSecretKeys" api:"required"`
 	// Last-four previews for configured secrets with at least 12 printable ASCII
 	// characters. An encrypted secret saved before hints were recorded has none, nor
@@ -1263,7 +1267,7 @@ func (r *DestinationUpdateResponseResolvedValues) UnmarshalJSON(data []byte) err
 type DestinationUpdateResponseResolvedValuesSecretHint struct {
 	// The last four characters of the stored value, after a mask.
 	Hint string `json:"hint" api:"required"`
-	// Secret setting key, as in `settings`.
+	// Secret key, as in `configuredSecretKeys`.
 	Key string `json:"key" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -1377,7 +1381,7 @@ type DestinationCloneResponse struct {
 	HashingSalt        string   `json:"hashingSalt" api:"nullable"`
 	LimitedToSourceIDs []string `json:"limitedToSourceIds" api:"nullable"`
 	Name               string   `json:"name" api:"nullable"`
-	// Derived, read-only credential state. PATCH ignores it.
+	// Derived, read-only credential state.
 	ResolvedValues DestinationCloneResponseResolvedValues          `json:"resolvedValues" api:"nullable"`
 	Settings       map[string]DestinationCloneResponseSettingUnion `json:"settings" api:"nullable"`
 	UpdatedAt      string                                          `json:"updatedAt" api:"nullable"`
@@ -1525,11 +1529,12 @@ const (
 	DestinationCloneResponseTypeZoomInfo                     DestinationCloneResponseType = "ZoomInfo"
 )
 
-// Derived, read-only credential state. PATCH ignores it.
+// Derived, read-only credential state.
 type DestinationCloneResponseResolvedValues struct {
-	// Secret setting keys that hold a stored value. Their values in `settings` are
-	// masked; send the mask back unchanged to keep a secret, a new value to replace
-	// it, or `null` to clear it.
+	// Keys of the secrets that hold a stored value. A nested source secret uses its
+	// full path, such as `settings.clientSecret`. Secret values are masked in
+	// responses. On PATCH, send the mask back unchanged to keep a secret, a new value
+	// to replace it, or `null` to clear it.
 	ConfiguredSecretKeys []string `json:"configuredSecretKeys" api:"required"`
 	// Last-four previews for configured secrets with at least 12 printable ASCII
 	// characters. An encrypted secret saved before hints were recorded has none, nor
@@ -1553,7 +1558,7 @@ func (r *DestinationCloneResponseResolvedValues) UnmarshalJSON(data []byte) erro
 type DestinationCloneResponseResolvedValuesSecretHint struct {
 	// The last four characters of the stored value, after a mask.
 	Hint string `json:"hint" api:"required"`
-	// Secret setting key, as in `settings`.
+	// Secret key, as in `configuredSecretKeys`.
 	Key string `json:"key" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {

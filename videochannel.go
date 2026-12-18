@@ -444,12 +444,14 @@ type VideoChannelMediaResponseEntity struct {
 	CaptionsUpdatedByName string  `json:"captionsUpdatedByName" api:"nullable"`
 	Description           string  `json:"description" api:"nullable"`
 	Duration              float64 `json:"duration" api:"nullable"`
-	HasVideoUpload        bool    `json:"hasVideoUpload" api:"nullable"`
-	Height                float64 `json:"height" api:"nullable"`
-	Name                  string  `json:"name" api:"nullable"`
-	SourceLanguageCode    string  `json:"sourceLanguageCode" api:"nullable"`
-	UpdatedAt             string  `json:"updatedAt" api:"nullable"`
-	Width                 float64 `json:"width" api:"nullable"`
+	// Organization folder this video is filed in, or `null` when unassigned.
+	FolderID           string  `json:"folderId" api:"nullable"`
+	HasVideoUpload     bool    `json:"hasVideoUpload" api:"nullable"`
+	Height             float64 `json:"height" api:"nullable"`
+	Name               string  `json:"name" api:"nullable"`
+	SourceLanguageCode string  `json:"sourceLanguageCode" api:"nullable"`
+	UpdatedAt          string  `json:"updatedAt" api:"nullable"`
+	Width              float64 `json:"width" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID                    respjson.Field
@@ -461,6 +463,7 @@ type VideoChannelMediaResponseEntity struct {
 		CaptionsUpdatedByName respjson.Field
 		Description           respjson.Field
 		Duration              respjson.Field
+		FolderID              respjson.Field
 		HasVideoUpload        respjson.Field
 		Height                respjson.Field
 		Name                  respjson.Field

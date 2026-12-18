@@ -39,12 +39,13 @@ func NewShortLinkService(opts ...option.RequestOption) (r ShortLinkService) {
 	return
 }
 
-// List links managed through Short Links for this account, newest first. Ordinary
-// Redirect Tracking sources and legacy links without a saved short-link design are
-// excluded. Supports cursor pagination and optional `status`, `nameContains`, and
-// `search` filters. Search matches names, destinations, and codes. Each entity
-// bundles the destination URL, code, path format, and QR/campaign design. Requires
-// API-key scope or current OAuth user permission: source:list
+// List links managed through Short Links for this account, newest first unless
+// `sort` says otherwise. Ordinary Redirect Tracking sources and legacy links
+// without a saved short-link design are excluded. Supports cursor pagination and
+// optional `status`, `nameContains`, and `search` filters. Search matches names,
+// destinations, and codes. Each entity bundles the destination URL, code, path
+// format, and QR/campaign design. Requires API-key scope or current OAuth user
+// permission: source:list
 func (r *ShortLinkService) List(ctx context.Context, query ShortLinkListParams, opts ...option.RequestOption) (res *pagination.Cursor[ShortLinkListResponse], err error) {
 	var raw *http.Response
 	opts = slices.Concat(r.Options, opts)
@@ -62,12 +63,13 @@ func (r *ShortLinkService) List(ctx context.Context, query ShortLinkListParams, 
 	return res, nil
 }
 
-// List links managed through Short Links for this account, newest first. Ordinary
-// Redirect Tracking sources and legacy links without a saved short-link design are
-// excluded. Supports cursor pagination and optional `status`, `nameContains`, and
-// `search` filters. Search matches names, destinations, and codes. Each entity
-// bundles the destination URL, code, path format, and QR/campaign design. Requires
-// API-key scope or current OAuth user permission: source:list
+// List links managed through Short Links for this account, newest first unless
+// `sort` says otherwise. Ordinary Redirect Tracking sources and legacy links
+// without a saved short-link design are excluded. Supports cursor pagination and
+// optional `status`, `nameContains`, and `search` filters. Search matches names,
+// destinations, and codes. Each entity bundles the destination URL, code, path
+// format, and QR/campaign design. Requires API-key scope or current OAuth user
+// permission: source:list
 func (r *ShortLinkService) ListAutoPaging(ctx context.Context, query ShortLinkListParams, opts ...option.RequestOption) *pagination.CursorAutoPager[ShortLinkListResponse] {
 	return pagination.NewCursorAutoPager(r.List(ctx, query, opts...))
 }
@@ -1517,6 +1519,12 @@ type ShortLinkListParams struct {
 	// Case-insensitive search across name, destination URL, and public code. Use it to
 	// find the link behind a code or URL.
 	Search param.Opt[string] `query:"search,omitzero" json:"-"`
+	// Order of the whole list. Names ignore case and accents and read digits as
+	// numbers. Omitted sorts newest first. Keep it the same while paging.
+	//
+	// Any of "NAME_ASC", "NAME_DESC", "CREATED_ASC", "CREATED_DESC", "UPDATED_ASC",
+	// "UPDATED_DESC".
+	Sort ShortLinkListParamsSort `query:"sort,omitzero" json:"-"`
 	// Filter by short link status.
 	//
 	// Any of "Disabled", "Enabled".
@@ -1531,6 +1539,19 @@ func (r ShortLinkListParams) URLQuery() (v url.Values, err error) {
 		NestedFormat: apiquery.NestedQueryFormatBrackets,
 	})
 }
+
+// Order of the whole list. Names ignore case and accents and read digits as
+// numbers. Omitted sorts newest first. Keep it the same while paging.
+type ShortLinkListParamsSort string
+
+const (
+	ShortLinkListParamsSortNameAsc     ShortLinkListParamsSort = "NAME_ASC"
+	ShortLinkListParamsSortNameDesc    ShortLinkListParamsSort = "NAME_DESC"
+	ShortLinkListParamsSortCreatedAsc  ShortLinkListParamsSort = "CREATED_ASC"
+	ShortLinkListParamsSortCreatedDesc ShortLinkListParamsSort = "CREATED_DESC"
+	ShortLinkListParamsSortUpdatedAsc  ShortLinkListParamsSort = "UPDATED_ASC"
+	ShortLinkListParamsSortUpdatedDesc ShortLinkListParamsSort = "UPDATED_DESC"
+)
 
 // Filter by short link status.
 type ShortLinkListParamsStatus string
