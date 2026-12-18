@@ -66,9 +66,9 @@ func (r *VideoService) ListAutoPaging(ctx context.Context, query VideoListParams
 }
 
 // Create a video record and return a temporary upload target for the original MP4
-// or WebM file. Upload the file directly using the returned URL and matching
-// content type, then poll the video to observe processing progress. Requires
-// API-key scope or current OAuth user permission: media:create
+// or WebM file. PUT the file to the returned URL with the exact `Content-Type`
+// header in `upload.contentType`, then poll the video to observe processing
+// progress. Requires API-key scope or current OAuth user permission: media:create
 func (r *VideoService) New(ctx context.Context, body VideoNewParams, opts ...option.RequestOption) (res *VideoNewResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	path := "rest/v1/videos"
@@ -130,9 +130,9 @@ func (r *VideoService) Delete(ctx context.Context, id string, opts ...option.Req
 }
 
 // Return a temporary upload target for replacing this video’s original MP4 or WebM
-// source. Upload the file directly using the returned URL and matching content
-// type, then poll the video to observe processing progress. Requires API-key scope
-// or current OAuth user permission: media:update
+// source. PUT the file to the returned URL with the exact `Content-Type` header in
+// `contentType`, then poll the video to observe processing progress. Requires
+// API-key scope or current OAuth user permission: media:update
 func (r *VideoService) Upload(ctx context.Context, id string, body VideoUploadParams, opts ...option.RequestOption) (res *VideoUploadResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {
@@ -405,11 +405,16 @@ func (r *VideoNewResponseCaptionTrack) UnmarshalJSON(data []byte) error {
 }
 
 type VideoNewResponseUpload struct {
+	// Required Content-Type header for the signed PUT.
+	//
+	// Any of "video/mp4", "video/webm".
+	ContentType string `json:"contentType" api:"required"`
 	// Any of "MP4", "WEBM".
 	MimeType VideoNewResponseUploadMimeType `json:"mimeType" api:"required"`
 	URL      string                         `json:"url" api:"required" format:"uri"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
+		ContentType respjson.Field
 		MimeType    respjson.Field
 		URL         respjson.Field
 		ExtraFields map[string]respjson.Field
@@ -602,11 +607,16 @@ func (r *VideoDeleteResponse) UnmarshalJSON(data []byte) error {
 }
 
 type VideoUploadResponse struct {
+	// Required Content-Type header for the signed PUT.
+	//
+	// Any of "video/mp4", "video/webm".
+	ContentType VideoUploadResponseContentType `json:"contentType" api:"required"`
 	// Any of "MP4", "WEBM".
 	MimeType VideoUploadResponseMimeType `json:"mimeType" api:"required"`
 	URL      string                      `json:"url" api:"required" format:"uri"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
+		ContentType respjson.Field
 		MimeType    respjson.Field
 		URL         respjson.Field
 		ExtraFields map[string]respjson.Field
@@ -619,6 +629,14 @@ func (r VideoUploadResponse) RawJSON() string { return r.JSON.raw }
 func (r *VideoUploadResponse) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
+
+// Required Content-Type header for the signed PUT.
+type VideoUploadResponseContentType string
+
+const (
+	VideoUploadResponseContentTypeVideoMP4  VideoUploadResponseContentType = "video/mp4"
+	VideoUploadResponseContentTypeVideoWebm VideoUploadResponseContentType = "video/webm"
+)
 
 type VideoUploadResponseMimeType string
 
@@ -993,7 +1011,7 @@ func (r VideoListParams) URLQuery() (v url.Values, err error) {
 }
 
 type VideoNewParams struct {
-	// Content type for the original video upload: `MP4` or `WEBM`.
+	// Format of the original video upload: `MP4` or `WEBM`.
 	//
 	// Any of "MP4", "WEBM".
 	MimeType    VideoNewParamsMimeType `json:"mimeType,omitzero" api:"required"`
@@ -1012,7 +1030,7 @@ func (r *VideoNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Content type for the original video upload: `MP4` or `WEBM`.
+// Format of the original video upload: `MP4` or `WEBM`.
 type VideoNewParamsMimeType string
 
 const (
@@ -1039,7 +1057,7 @@ func (r *VideoUpdateParams) UnmarshalJSON(data []byte) error {
 }
 
 type VideoUploadParams struct {
-	// Content type for the replacement original video: `MP4` or `WEBM`.
+	// Format of the replacement original video: `MP4` or `WEBM`.
 	//
 	// Any of "MP4", "WEBM".
 	MimeType           VideoUploadParamsMimeType `json:"mimeType,omitzero" api:"required"`
@@ -1055,7 +1073,7 @@ func (r *VideoUploadParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Content type for the replacement original video: `MP4` or `WEBM`.
+// Format of the replacement original video: `MP4` or `WEBM`.
 type VideoUploadParamsMimeType string
 
 const (
