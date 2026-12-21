@@ -1508,12 +1508,12 @@ func (r *ShortLinkResultsResponseTimeSeries) UnmarshalJSON(data []byte) error {
 }
 
 type ShortLinkListParams struct {
-	// Maximum number of items to return. Defaults to 25; values below 1 are clamped to
-	// 1 and values above 100 are clamped to 100.
-	Limit param.Opt[int64] `query:"limit,omitzero" json:"-"`
 	// Opaque pagination cursor from pagination.nextCursor in the previous response. Do
 	// not decode or modify it. Malformed cursors return 400 Bad Request.
 	Cursor param.Opt[string] `query:"cursor,omitzero" json:"-"`
+	// Maximum number of items to return. Defaults to 25. Must be at least 1; values
+	// above 100 are clamped to 100.
+	Limit param.Opt[int64] `query:"limit,omitzero" json:"-"`
 	// Case-insensitive substring filter on the short link name.
 	NameContains param.Opt[string] `query:"nameContains,omitzero" json:"-"`
 	// Case-insensitive search across name, destination URL, and public code. Use it to

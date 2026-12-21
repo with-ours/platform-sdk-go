@@ -11266,13 +11266,14 @@ type ConsentSettingPageAnalysisParams struct {
 	// `YYYY-MM-DD` format. Count both selected dates: at most 180 days for `DAILY`,
 	// 365 for `WEEKLY`, 365 for `MONTHLY`, or 14 for `HOURLY`.
 	To string `query:"to" api:"required" json:"-"`
-	// Maximum number of pages to return. Defaults to 50; clamped to 1–200.
-	Limit param.Opt[int64] `query:"limit,omitzero" json:"-"`
 	// Opaque cursor from pagination.nextCursor. Omit for the first page.
 	Cursor param.Opt[string] `query:"cursor,omitzero" json:"-"`
 	// JSON-encoded versioned analytics filter. Uses the shared analytics catalog
 	// property IDs and operators, including event, session, and custom properties.
 	Filter param.Opt[string] `query:"filter,omitzero" json:"-"`
+	// Maximum number of pages to return. Defaults to 50. Must be at least 1; values
+	// above 200 are clamped to 200.
+	Limit param.Opt[int64] `query:"limit,omitzero" json:"-"`
 	// Case-sensitive substring match against the page path.
 	Search param.Opt[string] `query:"search,omitzero" json:"-"`
 	// Reporting interval: DAILY (default), WEEKLY (UTC weeks starting Monday), MONTHLY

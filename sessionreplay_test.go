@@ -32,7 +32,7 @@ func TestSessionReplayListWithOptionalParams(t *testing.T) {
 		Cursor:      oursprivacy.String("x"),
 		EventName:   oursprivacy.String("x"),
 		Filter:      oursprivacy.String(`{"version":1,"filter":{"kind":"predicate","property":"event.source_id","operator":"eq","value":"source-1"}}`),
-		Limit:       oursprivacy.Int(0),
+		Limit:       oursprivacy.Int(1),
 		Pathname:    oursprivacy.String("x"),
 		SessionIDs:  oursprivacy.String("sessionIds"),
 		UtmCampaign: oursprivacy.String("x"),

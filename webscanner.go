@@ -2534,12 +2534,12 @@ func (r WebScannerVerificationRunsParams) URLQuery() (v url.Values, err error) {
 }
 
 type WebScannerRunsParams struct {
-	// Maximum number of items to return. Defaults to 25; values below 1 are clamped to
-	// 1 and values above 100 are clamped to 100.
-	Limit param.Opt[int64] `query:"limit,omitzero" json:"-"`
 	// Opaque pagination cursor from pagination.nextCursor in the previous response. Do
 	// not decode or modify it. Malformed cursors return 400 Bad Request.
 	Cursor param.Opt[string] `query:"cursor,omitzero" json:"-"`
+	// Maximum number of items to return. Defaults to 25. Must be at least 1; values
+	// above 100 are clamped to 100.
+	Limit param.Opt[int64] `query:"limit,omitzero" json:"-"`
 	paramObj
 }
 
@@ -2616,9 +2616,6 @@ func (r WebScannerSummaryParams) URLQuery() (v url.Values, err error) {
 }
 
 type WebScannerDecisionQueueParams struct {
-	// Maximum number of items to return. Defaults to 25; values below 1 are clamped to
-	// 1 and values above 100 are clamped to 100.
-	Limit            param.Opt[int64]  `query:"limit,omitzero" json:"-"`
 	CoverageRevision param.Opt[string] `query:"coverageRevision,omitzero" json:"-"`
 	// Opaque pagination cursor from pagination.nextCursor in the previous response. Do
 	// not decode or modify it. Malformed cursors return 400 Bad Request.
@@ -2627,7 +2624,10 @@ type WebScannerDecisionQueueParams struct {
 	// only the UTC day is used. A day with no run returns 400; list run days with
 	// `GET /rest/v1/web-scanners/{id}/runs`. Defaults to the most recent run when
 	// omitted.
-	Date        param.Opt[string] `query:"date,omitzero" json:"-"`
+	Date param.Opt[string] `query:"date,omitzero" json:"-"`
+	// Maximum number of items to return. Defaults to 25. Must be at least 1; values
+	// above 100 are clamped to 100.
+	Limit       param.Opt[int64]  `query:"limit,omitzero" json:"-"`
 	RunRevision param.Opt[string] `query:"runRevision,omitzero" json:"-"`
 	paramObj
 }

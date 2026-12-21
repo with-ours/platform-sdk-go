@@ -2597,13 +2597,13 @@ type MappingListParams struct {
 	// Filter mappings by their parent entity id. Must be a destination id or source
 	// id.
 	EntityID string `query:"entityId" api:"required" json:"-"`
-	// Maximum number of mappings to return. Defaults to 1000; values below 1 are
-	// clamped to 1 and values above 1000 are clamped to 1000. Most accounts can fetch
-	// the full list in one request.
-	Limit param.Opt[int64] `query:"limit,omitzero" json:"-"`
 	// Opaque pagination cursor from pagination.nextCursor in the previous response. Do
 	// not decode or modify it. Malformed cursors return 400 Bad Request.
 	Cursor param.Opt[string] `query:"cursor,omitzero" json:"-"`
+	// Maximum number of mappings to return. Defaults to 1000. Must be at least 1;
+	// values above 1000 are clamped to 1000. Most accounts can fetch the full list in
+	// one request.
+	Limit param.Opt[int64] `query:"limit,omitzero" json:"-"`
 	paramObj
 }
 

@@ -350,9 +350,6 @@ type HeatmapPageListParams struct {
 	// `YYYY-MM-DD` format. The window between `from` and `to` must be 60 days or
 	// fewer.
 	To string `query:"to" api:"required" json:"-"`
-	// Maximum number of items to return. Defaults to 25; values below 1 are clamped to
-	// 1 and values above 100 are clamped to 100.
-	Limit param.Opt[int64] `query:"limit,omitzero" json:"-"`
 	// Filter by browser name as captured on events.
 	BrowserName param.Opt[string] `query:"browserName,omitzero" json:"-"`
 	// Filter by visitor country (ISO country name or code as stored on events).
@@ -360,6 +357,9 @@ type HeatmapPageListParams struct {
 	// Opaque pagination cursor from pagination.nextCursor in the previous response. Do
 	// not decode or modify it. Malformed cursors return 400 Bad Request.
 	Cursor param.Opt[string] `query:"cursor,omitzero" json:"-"`
+	// Maximum number of items to return. Defaults to 25. Must be at least 1; values
+	// above 100 are clamped to 100.
+	Limit param.Opt[int64] `query:"limit,omitzero" json:"-"`
 	// Filter heatmap events by one URL query parameter, such as
 	// {"name":"p","values":["Contact Details"]}. Send as JSON in an HTTP query string
 	// and as an object in MCP. Matches any listed decoded value; values: [] matches

@@ -27,7 +27,7 @@ func TestAttributionReportListWithOptionalParams(t *testing.T) {
 	)
 	_, err := client.AttributionReports.List(context.TODO(), oursprivacy.AttributionReportListParams{
 		Cursor: oursprivacy.String("cursor"),
-		Limit:  oursprivacy.Int(0),
+		Limit:  oursprivacy.Int(1),
 		Search: oursprivacy.String("search"),
 	})
 	if err != nil {

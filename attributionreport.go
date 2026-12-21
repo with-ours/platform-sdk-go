@@ -4758,9 +4758,9 @@ type AttributionReportListParams struct {
 	// search text. Continue while pagination.hasMore is true; changing the search
 	// requires starting without a cursor.
 	Cursor param.Opt[string] `query:"cursor,omitzero" json:"-"`
-	// Maximum attribution reports to return. Defaults to 20; values above 100 are
-	// capped at 100. Each page scans at most 100 reports in stable ID order, so pages
-	// may be short even when more results exist.
+	// Maximum number of attribution reports to return. Defaults to 20. Must be at
+	// least 1; values above 100 are clamped to 100. Each page scans at most 100
+	// reports in stable ID order, so pages may be short even when more results exist.
 	Limit param.Opt[int64] `query:"limit,omitzero" json:"-"`
 	// Case-insensitive substring search on attribution report names.
 	Search param.Opt[string] `query:"search,omitzero" json:"-"`

@@ -309,10 +309,10 @@ func (r *ExperimentService) Winner(ctx context.Context, id string, body Experime
 	return res, err
 }
 
-// Pause a running experiment. Stops new variant assignments while preserving
-// existing ones; the experiment can later be resumed. The request body is
-// optional. Requires API-key scope or current OAuth user permission:
-// experiment:stop
+// Pause a running experiment. Once published, every visitor sees the original page
+// until the experiment is resumed. A paused personalization can have its variant
+// content edited. The request body is optional. Requires API-key scope or current
+// OAuth user permission: experiment:stop
 func (r *ExperimentService) Pause(ctx context.Context, id string, body ExperimentPauseParams, opts ...option.RequestOption) (res *ExperimentPauseResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {
@@ -328,9 +328,10 @@ func (r *ExperimentService) Pause(ctx context.Context, id string, body Experimen
 	return res, err
 }
 
-// Resume a previously-paused experiment so new visitors can be assigned again. The
-// request body is optional. Requires API-key scope or current OAuth user
-// permission: experiment:start
+// Resume a paused experiment so visitors can see it again. A stopped
+// personalization can also be resumed, because it has no results to keep final; a
+// stopped A/B test cannot. The request body is optional. Requires API-key scope or
+// current OAuth user permission: experiment:start
 func (r *ExperimentService) Resume(ctx context.Context, id string, body ExperimentResumeParams, opts ...option.RequestOption) (res *ExperimentResumeResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {
@@ -40565,15 +40566,15 @@ func (r *ExperimentSessionReplaysResponsePagination) UnmarshalJSON(data []byte) 
 }
 
 type ExperimentListParams struct {
-	// Maximum number of items to return. Defaults to 25; values below 1 are clamped to
-	// 1 and values above 100 are clamped to 100.
-	Limit param.Opt[int64] `query:"limit,omitzero" json:"-"`
 	// Omit or send `false` to list unarchived experiments; send `true` to list only
 	// archived ones.
 	Archived param.Opt[bool] `query:"archived,omitzero" json:"-"`
 	// Opaque pagination cursor from pagination.nextCursor in the previous response. Do
 	// not decode or modify it. Malformed cursors return 400 Bad Request.
 	Cursor param.Opt[string] `query:"cursor,omitzero" json:"-"`
+	// Maximum number of experiments to return. Defaults to 25. Must be at least 1;
+	// values above 100 are clamped to 100.
+	Limit param.Opt[int64] `query:"limit,omitzero" json:"-"`
 	// Optional case-insensitive text search matched against experiment ID, name, and
 	// description.
 	Search param.Opt[string] `query:"search,omitzero" json:"-"`
@@ -43019,12 +43020,12 @@ func (r ExperimentResultsTimeSeriesParams) URLQuery() (v url.Values, err error) 
 }
 
 type ExperimentSessionReplaysParams struct {
-	// Maximum number of items to return. Defaults to 25; values below 1 are clamped to
-	// 1 and values above 100 are clamped to 100.
-	Limit param.Opt[int64] `query:"limit,omitzero" json:"-"`
 	// Opaque pagination cursor from pagination.nextCursor in the previous response. Do
 	// not decode or modify it. Malformed cursors return 400 Bad Request.
 	Cursor param.Opt[string] `query:"cursor,omitzero" json:"-"`
+	// Maximum number of sessions to return. Defaults to 25. Must be at least 1; values
+	// above 100 are clamped to 100.
+	Limit param.Opt[int64] `query:"limit,omitzero" json:"-"`
 	// Optional filter to a single variant ID. Returns sessions for all variants when
 	// omitted.
 	VariantID param.Opt[string] `query:"variant_id,omitzero" json:"-"`
