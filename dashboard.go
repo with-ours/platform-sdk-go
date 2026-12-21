@@ -33262,8 +33262,8 @@ type DashboardListParams struct {
 	// search text, and folder. Continue while pagination.hasMore is true; changing the
 	// search or folder requires starting without a cursor.
 	Cursor param.Opt[string] `query:"cursor,omitzero" json:"-"`
-	// Maximum dashboards to return. Defaults to 20; values above 100 are capped
-	// at 100. Results are in stable ID order.
+	// Maximum number of dashboards to return. Defaults to 20. Must be at least 1;
+	// values above 100 are clamped to 100. Results are in stable ID order.
 	Limit param.Opt[int64] `query:"limit,omitzero" json:"-"`
 	// Case-insensitive substring search on Dashboard names.
 	Search param.Opt[string] `query:"search,omitzero" json:"-"`

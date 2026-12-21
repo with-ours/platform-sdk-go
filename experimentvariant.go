@@ -802,13 +802,13 @@ const (
 type ExperimentVariantListParams struct {
 	// Required. List variants belonging to this parent experiment.
 	ExperimentID string `query:"experimentId" api:"required" json:"-"`
-	// Maximum number of variants to return. Defaults to 200; values below 1 are
-	// clamped to 1 and values above 200 are clamped to 200. Variants per experiment
-	// are capped at 200 server-side, so a single request returns the full set.
-	Limit param.Opt[int64] `query:"limit,omitzero" json:"-"`
 	// Opaque pagination cursor from pagination.nextCursor in the previous response. Do
 	// not decode or modify it. Malformed cursors return 400 Bad Request.
 	Cursor param.Opt[string] `query:"cursor,omitzero" json:"-"`
+	// Maximum number of variants to return. Defaults to 200. Must be at least 1;
+	// values above 200 are clamped to 200. An experiment has at most 200 variants, so
+	// a single request returns the full set.
+	Limit param.Opt[int64] `query:"limit,omitzero" json:"-"`
 	paramObj
 }
 

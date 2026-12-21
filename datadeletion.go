@@ -505,8 +505,8 @@ type DataDeletionNewParams struct {
 	// trims and keeps up to 2,000 characters). Up to 2,000 across visitorIds, emails,
 	// and externalIds together.
 	ExternalIDs []string `json:"externalIds,omitzero"`
-	// Ours visitor IDs to delete. Up to 2,000 across visitorIds, emails, and
-	// externalIds together.
+	// Exact Ours visitor IDs to delete. Leading and trailing spaces are significant.
+	// Up to 2,000 across visitorIds, emails, and externalIds together.
 	VisitorIDs []string `json:"visitorIds,omitzero"`
 	paramObj
 }

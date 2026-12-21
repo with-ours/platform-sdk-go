@@ -1906,11 +1906,12 @@ type IssueListParams struct {
 	//
 	// Any of "OPEN", "SNOOZED", "RESOLVED", "IGNORED".
 	State IssueListParamsState `query:"state,omitzero" api:"required" json:"-"`
-	// Maximum number of issues to return. Defaults to 25 and is capped at 25.
-	Limit param.Opt[int64] `query:"limit,omitzero" json:"-"`
 	// Opaque pagination cursor from pagination.nextCursor in the previous response.
 	// Malformed cursors return 400 Bad Request.
 	Cursor param.Opt[string] `query:"cursor,omitzero" json:"-"`
+	// Maximum number of issues to return. Defaults to 25. Must be at least 1; values
+	// above 25 are clamped to 25.
+	Limit param.Opt[int64] `query:"limit,omitzero" json:"-"`
 	// Only issues in this product area.
 	//
 	// Any of "CONSENT", "WEB_SCANNER", "DESTINATIONS", "SOURCES", "DATA_GOVERNANCE",
