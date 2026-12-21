@@ -434,11 +434,12 @@ const (
 )
 
 type FolderListParams struct {
-	// Maximum folders to return. Defaults to 100; values are clamped to 1 to 500.
-	Limit param.Opt[int64] `query:"limit,omitzero" json:"-"`
 	// Opaque pagination.nextCursor from the previous page. It belongs to one search
 	// and entityKind; changing either needs a new list without a cursor.
 	Cursor param.Opt[string] `query:"cursor,omitzero" json:"-"`
+	// Maximum number of folders to return. Defaults to 100. Must be at least 1; values
+	// above 500 are clamped to 500.
+	Limit param.Opt[int64] `query:"limit,omitzero" json:"-"`
 	// Case-insensitive substring match on the folder name.
 	Search param.Opt[string] `query:"search,omitzero" json:"-"`
 	// Count only items of this kind in itemCount, and list folders that hold some

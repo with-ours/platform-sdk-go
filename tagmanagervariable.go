@@ -1645,12 +1645,12 @@ type TagManagerVariableListParams struct {
 	// Parent tag manager whose variables should be returned. Variables are always
 	// scoped to one tag manager; discover ids with `GET /tag-managers`.
 	TagManagerID string `query:"tagManagerId" api:"required" json:"-"`
-	// Maximum number of variables to return. Defaults to 25; values below 1 are
-	// clamped to 1 and values above 1000 are clamped to 1000.
-	Limit param.Opt[int64] `query:"limit,omitzero" json:"-"`
 	// Opaque pagination cursor from pagination.nextCursor in the previous response. Do
 	// not decode or modify it. Malformed cursors return 400 Bad Request.
 	Cursor param.Opt[string] `query:"cursor,omitzero" json:"-"`
+	// Maximum number of variables to return. Defaults to 25. Must be at least 1;
+	// values above 1000 are clamped to 1000.
+	Limit param.Opt[int64] `query:"limit,omitzero" json:"-"`
 	paramObj
 }
 

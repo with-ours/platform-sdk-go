@@ -802,7 +802,7 @@ func TestConsentSettingPageAnalysisWithOptionalParams(t *testing.T) {
 			Cursor:      oursprivacy.String("cursor"),
 			Filter:      oursprivacy.String(`{"version":1,"filter":{"kind":"predicate","property":"event.source_id","operator":"eq","value":"source-1"}}`),
 			Granularity: oursprivacy.ConsentSettingPageAnalysisParamsGranularityDaily,
-			Limit:       oursprivacy.Int(0),
+			Limit:       oursprivacy.Int(1),
 			Search:      oursprivacy.String("/checkout"),
 		},
 	)
